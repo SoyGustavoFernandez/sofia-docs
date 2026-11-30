@@ -3,13 +3,21 @@
 | | |
 |---|---|
 | **Sistema** | SOFIA — Sistema Optimizado Farmacéutico con Inteligencia Artificial |
-| **Versión del documento** | 1.4 |
-| **Fecha** | 2026-11-21 |
-| **Backend** | `sofia-apis`, rama `main`, commit `0678e40` |
-| **Frontend** | `sofia-web-spa`, rama `main`, commit `37048ea`; las fichas de Empleados, Roles y Cuentas están reconciliadas con `37d053d` y `7070e1a` |
-| **Método** | Lectura de código del árbol de trabajo del SPA (componentes, plantillas, servicios, modelos e i18n). Del backend solo se abrieron los controladores y validadores necesarios para anotar permisos y comparar validaciones. No se usó el navegador ni la API local. Ninguna carpeta de esta parte tiene cambios sin commitear. La versión 1.1 reconcilia el documento (escrito sobre `sofia-apis` `00991bc` y `sofia-web-spa` `31af681`) con el código actual. |
+| **Versión del documento** | 1.5 |
+| **Fecha** | 2026-11-30 |
+| **Backend** | `sofia-apis`, rama `main`, commit `736de09` |
+| **Frontend** | `sofia-web-spa`, rama `main`, commit `2791cb9` |
+| **Método** | Lectura de código de los snapshots limpios del SPA y del backend (`sofia-apis` `736de09`, `sofia-web-spa` `2791cb9`) y contraste con los inventarios generados (`_inventario/*.csv`). No se usó el navegador ni la API local. |
 
 ## Historial de cambios
+
+### Versión 1.5 (2026-11-30)
+
+Reconciliación contra `sofia-apis` `736de09` y `sofia-web-spa` `2791cb9`:
+- **Estados vacíos (`<app-empty-state>`) en las búsquedas de administración (`c5cc8a6`, `269112f`):** en `/sucursales` (§2.1), `/empleados` (§3.1), `/roles` (§4.1), `/cuentas` (§5.1) y `/series-fiscales` (§6.1) se comprueba al entrar (`comprobarSiHayRegistros()`) si la empresa aún no tiene registros en el módulo (`sinRegistros`) para mostrar el estado vacío inicial (`empty.title`, `empty.text` y botón `empty.action` protegido con `*appPermiso="'Crear'"`), diferenciándolo de una búsqueda con filtros sin coincidencias (`empty.noMatchTitle`, `empty.noMatchText` y botón `empty.clearFilters`); cuando `totalCount() === 0` se ocultan la tabla y la barra inferior (botón «Exportar» y paginador).
+- **Series fiscales (`526bc8f`):** actualización del texto de ayuda `seriesFiscales.detail.prefijo-hint` («4 caracteres en mayúsculas. Boletas: empiezan con B. Facturas: con F. Notas de crédito: B si anulan boletas, F si anulan facturas.») y hoja de estilos `series-fiscales-detail.component.scss` (§6, §6.2).
+- **Catálogo de permisos en Roles (§4.2):** `GET /api/v1/roles/permissions/catalog` devuelve ahora 105 pares módulo/acción (106 en `permisos.csv` menos `Empresas:Leer`, que usa `[HasPermissionOrPlataforma]`), al sumarse `Servicios:Crear`.
+- **Cobertura, conteos i18n y citas (§8, §9, §10):** usos de `*appPermiso` en este alcance actualizados de 18 a 23 (+5 botones `empty.action`); conteos de claves i18n actualizados (`sucursales` 27, `empleados` 38, `roles` 100, `cuentas` 66, `series-fiscales` 49, `suscripcion` 39); recálculo y verificación de todas las citas `archivo:línea`.
 
 ### Versión 1.4 (2026-11-21)
 
@@ -44,14 +52,14 @@ Revisión de consistencia (`calidad/revision-de-consistencia.md`) y reconciliaci
 | 8 | §9 Claves i18n sin uso | `empresa` (95 claves), `sucursales` (20 claves) | `empresa` (100 claves: se suman `register.direccionSede`, `register.direccionSedePlaceholder`, `register.direccionSedeHint`, `form.maxLength255`, `notifications.direccionSedeInvalida`, todas usadas por `empresa-register`); `sucursales` (21 claves: se suma `detail.delete-in-use`, usada). Las listas de claves sin uso no cambian | `2f82346`, `01b8260` |
 | 9 | §10 Fuentes | Backend sin `DeleteSucursal` ni `Sucursal.cs` | Se agregan `DeleteSucursalCommandHandler.cs` y `Sucursal.cs` | `27597cd`, `41f0a05` |
 
-Este documento es la parte B de seis del inventario de pantallas. Cubre los seis módulos de administración: Empresa, Sucursales, Empleados, Roles y permisos, Cuentas de usuario y Series fiscales (19 rutas). Lo compartido (guards, interceptor, `page-header`, `confirm-dialog`, `autocomplete-input`, carga masiva común, textos de la raíz) lo documenta la [parte A](acceso-layout-y-compartidos.md); aquí se remite a ella y se repite el texto exacto de cada etiqueta, botón y mensaje que aparece en estas pantallas. Las reglas de negocio de cada módulo están en [`negocio/reglas/administracion-y-seguridad`](../../negocio/reglas/administracion-y-seguridad.md) y los permisos por endpoint en [`tecnico/seguridad/matriz-de-permisos`](../../tecnico/seguridad/matriz-de-permisos.md).
+Este documento es la parte B de seis del inventario de pantallas. Cubre los seis módulos de administración: Empresa, Sucursales, Empleados, Roles y permisos, Cuentas de usuario y Series fiscales, además de Configuración de Pago del operador de plataforma (20 rutas en total). Lo compartido (guards, interceptor, `page-header`, `confirm-dialog`, `autocomplete-input`, `empty-state`, carga masiva común, textos de la raíz) lo documenta la [parte A](acceso-layout-y-compartidos.md); aquí se remite a ella y se repite el texto exacto de cada etiqueta, botón y mensaje que aparece en estas pantallas. Las reglas de negocio de cada módulo están en [`negocio/reglas/administracion-y-seguridad`](../../negocio/reglas/administracion-y-seguridad.md) y los permisos por endpoint en [`tecnico/seguridad/matriz-de-permisos`](../../tecnico/seguridad/matriz-de-permisos.md).
 
 Convenciones: las rutas de archivo son relativas a `sofia-web-spa/` salvo que empiecen por `sofia-apis/`. Entre paréntesis va la clave i18n; las claves de scope se escriben con su prefijo real (por ejemplo `empresa.fields.nombre` está en `public/i18n/empresa/es.json`, clave `fields.nombre`). `app/` abrevia `src/app/`. Las plantillas de los módulos de este documento abren con `*transloco="let t; scope: '<scope>'; read: '<scope>'"`, así que `t('x')` equivale a `<scope>.x`.
 
 ## Contenido
 
 0. Comportamientos comunes a las pantallas de este documento
-1. Empresa: `/empresas`, `/empresas/:id`
+1. Empresa: `/empresas`, `/empresas/:id`, `/configuracion-pago`
 2. Sucursales: `/sucursales`, `/sucursales/nueva`, `/sucursales/carga-masiva`, `/sucursales/:id`
 3. Empleados: `/empleados`, `/empleados/nueva`, `/empleados/:id`
 4. Roles y permisos: `/roles`, `/roles/nueva`, `/roles/carga-masiva`, `/roles/:id`
@@ -66,11 +74,14 @@ Convenciones: las rutas de archivo son relativas a `sofia-web-spa/` salvo que em
 
 ## 0. Comportamientos comunes a las pantallas de este documento
 
-- **Cómo se decide el permiso de ruta.** Todas cuelgan de `canActivateChild: [passwordChangeGuard, permissionGuard]` (`app/app.routes.ts:38`) y de `loadChildren` (`app.routes.ts:51-84`). El `permissionGuard` toma el primer segmento de la URL y busca su módulo en `ROUTE_PERMISSIONS` (`app/core/auth/route-permissions.ts:2-27`): `empresas` → `Empresas`, `sucursales` → `Sucursales`, `empleados` → `Empleados`, `roles` y `cuentas` → `Seguridad`, `series-fiscales` → `SeriesFiscales`. Exige siempre `Leer` y, si el segundo segmento es `nueva`, `nuevo` o `carga-masiva`, además `Crear` (`route-permissions.ts:44,79-83`); `/x/:id` solo exige `Leer`. Sin permiso: snackbar «No tienes permisos para acceder a esta pantalla.» (`errors.forbiddenPage`) y redirección a `/dashboard` (`app/core/auth/permission.guard.ts:21-24,28-29`). Detalle en [`producto/pantallas/acceso-layout-y-compartidos` §5.3](acceso-layout-y-compartidos.md).
-- **Menú.** Las cinco primeras opciones (`Empresa`, `Sucursales`, `Empleados`, `Roles & Permisos`, `Cuentas de Usuario`) están en el grupo «Administración» (`app/matdash/layouts/full/vertical/sidebar/sidebar-data.ts:16-52`), con título de sección «Administración» (`breadcrumbs.administracion`). `Series Fiscales` está en el grupo «SUNAT» (`sidebar-data.ts:178-189`), con título de sección «SUNAT» (`breadcrumbs.sunat`). Una opción solo se muestra si el usuario tiene `Leer` del módulo de su ruta (`sidebar.component.ts:29-36`, `visible-nav-items.ts`); un grupo sin opciones visibles se oculta.
-- **Directiva `*appPermiso`.** Con un solo valor (`'Crear'`, `'Actualizar'`, `'Eliminar'`) toma el módulo de la URL actual (`ROUTE_PERMISSIONS`) y exige esa acción; el rol `Admin` pasa siempre (`app/shared/directives/permiso.directive.ts:20-25`, `route-permissions.ts:58-66`). Ver [`producto/pantallas/acceso-layout-y-compartidos` §7.1](acceso-layout-y-compartidos.md).
+- **Cómo se decide el permiso de ruta.** Todas cuelgan de `canActivateChild: [passwordChangeGuard, permissionGuard]` (`app/app.routes.ts:38`) y de `loadChildren` / `loadComponent` (`app.routes.ts:51-82,173-177`). El `permissionGuard` toma el primer segmento de la URL y busca su módulo en `ROUTE_PERMISSIONS` (`app/core/auth/route-permissions.ts:2-28`): `empresas` → `Empresas`, `sucursales` → `Sucursales`, `empleados` → `Empleados`, `roles` y `cuentas` → `Seguridad`, `series-fiscales` → `SeriesFiscales`. Exige siempre `Leer` y, si el segundo segmento es `nueva`, `nuevo` o `carga-masiva`, además `Crear` (`route-permissions.ts:45,80-84`); `/x/:id` solo exige `Leer`. Sin permiso: snackbar «No tienes permisos para acceder a esta pantalla.» (`errors.forbiddenPage`) y redirección a `/dashboard` (`app/core/auth/permission.guard.ts:21-24,28-29`). Detalle en [`producto/pantallas/acceso-layout-y-compartidos` §5.3](acceso-layout-y-compartidos.md).
+- **Menú.** Las cinco primeras opciones (`Empresa`, `Sucursales`, `Empleados`, `Roles & Permisos`, `Cuentas de Usuario`) y `Configuración de Pago` (solo operador de plataforma) están en el grupo «Administración» (`app/matdash/layouts/full/vertical/sidebar/sidebar-data.ts:16-57`), con título de sección «Administración» (`breadcrumbs.administracion`). `Series Fiscales` está en el grupo «SUNAT» (`sidebar-data.ts:188-199`), con título de sección «SUNAT» (`breadcrumbs.sunat`). Una opción solo se muestra si el usuario tiene `Leer` del módulo de su ruta (`sidebar.component.ts:29-36`, `visible-nav-items.ts`); un grupo sin opciones visibles se oculta.
+- **Directiva `*appPermiso`.** Con un solo valor (`'Crear'`, `'Actualizar'`, `'Eliminar'`) toma el módulo de la URL actual (`ROUTE_PERMISSIONS`) y exige esa acción; el rol `Admin` pasa siempre (`app/shared/directives/permiso.directive.ts:20-25`, `route-permissions.ts:58-71`). Ver [`producto/pantallas/acceso-layout-y-compartidos` §7.1](acceso-layout-y-compartidos.md).
 - **Aviso al usuario.** Todos los avisos son snackbar con el botón «Cerrar» (`actions.close`): error 5 s, éxito 3 s (`app/core/services/shared/error-notifier.service.ts:26-32`). No hay interceptor global de errores: cada pantalla decide el mensaje. Un `401` lo maneja el `authInterceptor` ([`producto/pantallas/acceso-layout-y-compartidos` §5.4](acceso-layout-y-compartidos.md)).
 - **Estado de la búsqueda.** Las pantallas de búsqueda guardan filtros, página y tamaño de página en un `Map` en memoria (`SearchStateService`, `app/core/services/shared/search-state.service.ts:10-28`) con la URL (sin query) como clave. Al volver a la pantalla desde el detalle se restauran y se repite la búsqueda. No usa `localStorage` ni `sessionStorage`; se pierde al recargar el navegador. «Limpiar» borra ese estado.
+- **Estados vacíos (`<app-empty-state>`) en las búsquedas de Sucursales, Empleados, Roles, Cuentas y Series Fiscales (`c5cc8a6`, `269112f`).** Al entrar (`ngOnInit`), cada una de estas cinco pantallas llama a `comprobarSiHayRegistros()` (`search({ pageNumber: 1, pageSize: 1 })` sin filtros) para determinar si la empresa aún no tiene ningún registro en el módulo (`sinRegistros` = `result.totalCount === 0`; un fallo en esta comprobación se ignora sin mostrar error).
+  - **Sin registros en la empresa (`sinRegistros()` verdadero):** bajo la tarjeta de filtros se muestra `<app-empty-state>` (`app/shared/components/empty-state/empty-state.component.ts:15-23`, dentro de `.sofia-results-card` con `data-testid="sin-registros"`) con el icono del menú de la ruta (`menuRoute`), el título `t('empty.title')`, el texto `t('empty.text')` y un botón primario con icono `add` (`t('empty.action')`, `data-testid="crear-primero"`, condicionado por `*appPermiso="'Crear'"`) que ejecuta `goToNew()`.
+  - **Búsqueda con filtros sin coincidencias (`sinRegistros()` falso, `showResults()` verdadero y `totalCount() === 0`):** dentro de la tarjeta de resultados, debajo de «Resultados (0)», se muestra `<app-empty-state>` (`data-testid="sin-coincidencias"`) con `t('empty.noMatchTitle')`, `t('empty.noMatchText')` y un botón secundario «Limpiar filtros» (`t('empty.clearFilters')`, `data-testid="limpiar-filtros"`, sin `*appPermiso`) que ejecuta `clear()`. El contenedor de la tabla se oculta con `[hidden]="totalCount() === 0"` y la barra inferior (botón «Exportar» y paginador) se oculta con `[class.d-none]="totalCount() === 0"` (`[class.d-flex]="totalCount() > 0"`). Cuando una búsqueda devuelve al menos un registro (`result.totalCount > 0`), `sinRegistros` pasa a `false`. Empresa (`/empresas`, §1.1) es la única pantalla de búsqueda de este documento que no usa `<app-empty-state>`.
 - **Tamaños de página** de todas las tablas de resultados: 10, 25 y 50 (`[pageSizeOptions]="[10, 25, 50]"`, con botones primera/última), pagina por defecto de 10. Textos del paginador en [`producto/pantallas/acceso-layout-y-compartidos` §6.9](acceso-layout-y-compartidos.md).
 - **Texto «Resultados (N)»** sobre la tabla: «Resultados» (`generic-labels.results`) seguido del total entre paréntesis. Subtítulo de las tarjetas de búsqueda: «Ingresa los criterios de búsqueda» (`generic-labels.search-subtitle`). Subtítulo de las fichas en modo ver: «Datos del registro» (`generic-labels.detail-subtitle`).
 - **Modo ver / editar.** Las pantallas de detalle abren en modo ver (formulario deshabilitado) y el botón «Editar» (`actions.edit`) lo habilita; «Cancelar» restaura la copia leída (`snapshot`) y vuelve a deshabilitar. Los botones «Guardar» y «Eliminar» solo aparecen en modo editar.
@@ -95,7 +106,7 @@ Resumen de lo que el usuario puede hacer en una empresa (comprobado en las ficha
 - **Componente:** `EmpresaSearchComponent` (`app/pages/empresa/empresa-search/empresa-search.component.ts`, `empresa-search.component.html`). Scope `empresa`.
 - **Para qué sirve:** buscar empresas por nombre, estado de suscripción y rango de fecha de vencimiento, ver el resultado en una tabla y exportarlo a Excel.
 - **Cómo se llega:** menú lateral, grupo «Administración» → «Empresa» (`nav.empresa`, `sidebar-data.ts:21-25`); migas de `/empresas/:id` («Empresa») y botón volver del detalle (`backRoute="/empresas"`, `empresa-detail.component.html:7`).
-- **Permiso de ruta:** `Empresas:Leer` (`route-permissions.ts:3`); el operador de plataforma lo cumple sin necesitar rol (`PLATFORM_OPERATOR_GRANTS`, `route-permissions.ts:50`; `auth.service.ts:148`). Sin permiso: aviso y redirección a `/dashboard`.
+- **Permiso de ruta:** `Empresas:Leer` (`route-permissions.ts:3`); el operador de plataforma lo cumple sin necesitar rol (`PLATFORM_OPERATOR_GRANTS`, `route-permissions.ts:55`; `auth.service.ts:148`). Sin permiso: aviso y redirección a `/dashboard`.
 - **Migas y cabecera:** título «Empresas» (`empresa.title`); migas «Inicio» (`breadcrumbs.home`, enlaza a `/dashboard`) / «Administración» (`breadcrumbs.administracion`) / «Empresa» (`breadcrumbs.empresa`, activa). Sin botón volver (`empresa-search.component.html:3-6`, `.ts:59-63`). Tarjeta de filtros con título «Búsqueda de Empresas» (`empresa.search.title`) y el subtítulo común.
 - **Modos:** uno solo (búsqueda). Los resultados no se cargan al entrar: solo se muestran tras pulsar «Buscar» o si hay estado guardado de una visita anterior (`ngOnInit`, `.ts:71-79`).
 
@@ -148,8 +159,8 @@ No hay mapa de códigos del backend: cualquier error muestra el mismo texto.
 
 | Cuándo | Método del servicio | Verbo y URL | Permiso del endpoint |
 |---|---|---|---|
-| Buscar o cambiar de página | `EmpresaService.search` (`app/pages/empresa/services/empresa.service.ts:16-26`) | `GET /api/v1/empresas?pageNumber&pageSize[&nombre][&estado][&fechaVencimientoDesde][&fechaVencimientoHasta]` (solo envía los filtros con valor; `estado` 0 sí se envía) | `Empresas:Leer` o operador de plataforma (`[HasPermissionOrPlataforma]`, `EmpresasController.cs:39-40`) |
-| Exportar | `EmpresaService.exportar` (`:44-46`) | `POST /api/v1/empresas/exportar` (respuesta blob) | `Empresas:Leer` o operador de plataforma (`EmpresasController.cs:110-111`) |
+| Buscar o cambiar de página | `EmpresaService.search` (`app/pages/empresa/services/empresa.service.ts:19-28`) | `GET /api/v1/empresas?pageNumber&pageSize[&nombre][&estado][&fechaVencimientoDesde][&fechaVencimientoHasta]` (solo envía los filtros con valor; `estado` 0 sí se envía) | `Empresas:Leer` o operador de plataforma (`[HasPermissionOrPlataforma]`, `EmpresasController.cs:39-40`) |
+| Exportar | `EmpresaService.exportar` (`:60-62`) | `POST /api/v1/empresas/exportar` (respuesta blob) | `Empresas:Leer` o operador de plataforma (`EmpresasController.cs:110-111`) |
 
 **Exportación**
 - Cuerpo enviado (`EmpresaExportRequest`, `empresa.model.ts:50-58`): `headers` con 7 textos traducidos, en este orden: «Empresa» (`empresa.cols.nombre`), «RUC» (`empresa.cols.ruc`), «Estado» (`empresa.cols.estado`), «Vigente» (`empresa.cols.estaVigente`), «Inicio Trial» (`empresa.fields.fechaInicioTrial`), «Vencimiento» (`empresa.fields.fechaVencimiento`), «Sucursales» (`empresa.fields.sucursalesCount`); `yesLabel` «Sí» (`generic-labels.yes`) y `noLabel` «No» (`generic-labels.no`); y los filtros actuales del formulario (`nombre`, `estado`, `fechaVencimientoDesde`, `fechaVencimientoHasta`). No envía formato de fecha.
@@ -162,7 +173,7 @@ No hay mapa de códigos del backend: cualquier error muestra el mismo texto.
 - Los dos selectores de fecha son de solo lectura: solo se eligen con el calendario.
 
 **Observaciones**
-- La fila de «sin resultados» muestra «Resultados» (`generic-labels.results`) en lugar de «Sin resultados» (`generic-labels.no-results`), que sí existe en la raíz (`empresa-search.component.html:141`; en Sucursales se usa `no-results`, `sucursales-search.component.html:131`).
+- La fila de «sin resultados» muestra «Resultados» (`generic-labels.results`) en lugar de «Sin resultados» (`generic-labels.no-results`), que sí existe en la raíz (`empresa-search.component.html:141`); es la única búsqueda de este documento que aún usa `*matNoDataRow` en vez de `<app-empty-state>`.
 - Las claves `empresa.cols.fechaVencimiento` y `empresa.cols.cantidadSucursales` y varias de `form.*`, `notifications.*` y `help.*` no se usan en estas pantallas; ver §9.
 
 ### 1.2 `/empresas/:id` — Empresas (detalle de la empresa)
@@ -207,7 +218,7 @@ No hay campo para «Vigente» en la plantilla: `estaVigenteDisplay` se asigna (`
 No hay botón «Eliminar». Los cuatro botones de suscripción y «Editar» comparten la fila de botones (con salto de línea si no caben); el operador mirando su propia empresa ve «Activar suscripción», «Extender prueba» (si está en prueba) y «Editar», pero no «Suspender» ni «Cancelar suscripción» (RN-EMP-021, RN-EMP-022).
 
 **Diálogos que abre:**
-- `SuscripcionFechaDialogComponent` (`app/pages/empresa/dialogs/suscripcion-fecha-dialog/`, 480 px), para «Activar suscripción» y «Extender prueba»: título «Activar suscripción» (`empresa.suscripcion.activarTitulo`) o «Extender prueba» (`extenderTitulo`); mensaje «Elige hasta qué día queda activa la suscripción de {{empresa}}. Al llegar esa fecha el acceso se bloquea solo.» (`activarMensaje`) o «Elige hasta qué día dura el periodo de prueba de {{empresa}}.» (`extenderMensaje`); un campo «Vigente hasta» (`empresa.suscripcion.vigenteHasta`) con calendario (`mat-datepicker`, solo lectura, obligatorio con «Este campo es obligatorio», sin fechas anteriores a mañana) cuyo valor inicial es un mes después de la fecha base (el vencimiento actual si sigue en el futuro; si ya venció, hoy); atajos «1 mes», «3 meses», «6 meses» y «12 meses» (`atajoUnMes`, `atajoMeses`; suman meses a la fecha base y un día 31 cae en el último día del mes de destino); botones «Cancelar» (`actions.cancel`) y «Confirmar» (`actions.confirm`). La fecha enviada es el final del día elegido (23:59:59 hora local) en ISO (`suscripcion-fecha-dialog.component.ts:16-36,52-61`). RN-EMP-028.
+- `SuscripcionFechaDialogComponent` (`app/pages/empresa/dialogs/suscripcion-fecha-dialog/`, 480 px), para «Activar suscripción» y «Extender prueba»: título «Activar suscripción» (`empresa.suscripcion.activarTitulo`) o «Extender prueba» (`extenderTitulo`); mensaje «Elige hasta qué día queda activa la suscripción de {{empresa}}. Al llegar esa fecha el acceso se bloquea solo.» (`activarMensaje`) o «Elige hasta qué día dura el periodo de prueba de {{empresa}}.» (`extenderMensaje`); un campo «Vigente hasta» (`empresa.suscripcion.vigenteHasta`) con calendario (`mat-datepicker`, solo lectura, obligatorio con «Este campo es obligatorio», sin fechas anteriores a mañana) cuyo valor inicial es un mes después de la fecha base (el vencimiento actual si sigue en el futuro; si ya venció, hoy); atajos «1 mes», «3 meses», «6 meses» y «12 meses» (`atajoUnMes`, `atajoMeses`; suman meses a la fecha base y un día 31 cae en el último día del mes de destino); botones «Cancelar» (`actions.cancel`) y «Confirmar» (`actions.confirm`). La fecha enviada es el final del día elegido (23:59:59 hora local) en ISO (`suscripcion-fecha-dialog.component.ts:16-36,52-67`). RN-EMP-028.
 - `ConfirmDialogComponent` (420 px) para «Suspender» («Suspender empresa» / «{{empresa}} perderá el acceso de inmediato. Puedes devolvérselo activando su suscripción.», `suspenderTitulo`, `suspenderMensaje`) y «Cancelar suscripción» («Cancelar suscripción» / «{{empresa}} perderá el acceso de inmediato y quedará como cancelada. Puedes devolvérselo activando su suscripción.», `cancelarTitulo`, `cancelarMensaje`).
 
 **Mensajes al usuario**
@@ -233,11 +244,11 @@ No usa `saveErrorKey`: ningún código del backend se traduce (por ejemplo el RU
 
 | Cuándo | Método del servicio | Verbo y URL | Permiso del endpoint |
 |---|---|---|---|
-| Al abrir y tras guardar | `EmpresaService.getById` (`empresa.service.ts:28-30`) | `GET /api/v1/empresas/{id}` | `Empresas:Leer` o operador de plataforma (`EmpresasController.cs:61-62`) |
-| Guardar | `EmpresaService.update` (`:32-34`) | `PUT /api/v1/empresas/{id}` | `Empresas:Actualizar` (`EmpresasController.cs:69-70`) |
-| «Activar suscripción» | `EmpresaService.activarSuscripcion` (`empresa.service.ts:45-47`) | `PUT /api/v1/empresas/{id}/suscripcion/activar` con `{ fechaVencimiento }` | Solo operador de plataforma (política `PLATAFORMA_ADMIN`, `EmpresasController.cs:78-84`); 204; 404 `Empresa.NotFound`; 400 si la fecha no es futura |
-| «Extender prueba» | `extenderPrueba` (`:49-51`) | `PUT …/suscripcion/extender-prueba` con `{ fechaVencimiento }` | Ídem (`:86-92`); 409 `Empresa.Suscripcion.NoEstaEnPrueba` si no está en prueba |
-| «Suspender» / «Cancelar suscripción» | `suspender` (`:53-55`), `cancelar` (`:57-59`) | `PUT …/suscripcion/suspender` y `PUT …/suscripcion/cancelar`, sin cuerpo | Ídem (`:94-108`); 409 `Empresa.Suscripcion.PropiaEmpresa` si es la empresa del operador |
+| Al abrir y tras guardar | `EmpresaService.getById` (`empresa.service.ts:30-32`) | `GET /api/v1/empresas/{id}` | `Empresas:Leer` o operador de plataforma (`EmpresasController.cs:61-62`) |
+| Guardar | `EmpresaService.update` (`:34-36`) | `PUT /api/v1/empresas/{id}` | `Empresas:Actualizar` (`EmpresasController.cs:69-70`) |
+| «Activar suscripción» | `EmpresaService.activarSuscripcion` (`empresa.service.ts:44-46`) | `PUT /api/v1/empresas/{id}/suscripcion/activar` con `{ fechaVencimiento }` | Solo operador de plataforma (política `PLATAFORMA_ADMIN`, `EmpresasController.cs:78-84`); 204; 404 `Empresa.NotFound`; 400 si la fecha no es futura |
+| «Extender prueba» | `extenderPrueba` (`:48-50`) | `PUT …/suscripcion/extender-prueba` con `{ fechaVencimiento }` | Ídem (`:86-92`); 409 `Empresa.Suscripcion.NoEstaEnPrueba` si no está en prueba |
+| «Suspender» / «Cancelar suscripción» | `suspender` (`:52-54`), `cancelar` (`:56-58`) | `PUT …/suscripcion/suspender` y `PUT …/suscripcion/cancelar`, sin cuerpo | Ídem (`:94-108`); 409 `Empresa.Suscripcion.PropiaEmpresa` si es la empresa del operador |
 
 **Exportación y carga masiva:** no hay en esta pantalla.
 
@@ -275,22 +286,22 @@ El QR publicado (o el recién elegido) se muestra a la derecha con el texto alte
 
 | Texto (clave) | Dónde | Visible cuando | Deshabilitado cuando | Qué hace |
 |---|---|---|---|---|
-| Editar (`actions.edit`) | Encabezado de la tarjeta, derecha | Modo ver | Nunca | `enterEditMode()` (`.ts:92`): habilita el formulario |
-| Elegir imagen (`qrElegir`) o Cambiar imagen (`qrCambiar`), icono `upload` | Panel del QR | Modo editar (con imagen publicada o elegida dice «Cambiar imagen») | Nunca | Abre el selector de archivos; `onQrSelected` valida tipo y tamaño (`.ts:104-123`) |
-| Cancelar (`actions.cancel`) | Pie, derecha | Modo editar | Nunca | `cancelEdit()` (`.ts:97`): descarta la imagen elegida, restaura los valores guardados y deshabilita |
-| Guardar (`actions.save`); spinner mientras guarda | Pie, derecha | Modo editar | `saving()` | `save()` (`.ts:125-154`): si el formulario es inválido marca todo como tocado y no envía; si no, `PUT /api/v1/plataforma/pago` como `multipart/form-data` con `whatsappNumero`, `yapeNumero` y `instrucciones` (solo si tienen valor) y `qr` (solo si se eligió una imagen nueva; sin él el servidor conserva el QR guardado) |
+| Editar (`actions.edit`) | Encabezado de la tarjeta, derecha | Modo ver | Nunca | `enterEditMode()` (`.ts:91`): habilita el formulario |
+| Elegir imagen (`qrElegir`) o Cambiar imagen (`qrCambiar`), icono `upload` | Panel del QR | Modo editar (con imagen publicada o elegida dice «Cambiar imagen») | Nunca | Abre el selector de archivos; `onQrSelected` valida tipo y tamaño (`.ts:103-122`) |
+| Cancelar (`actions.cancel`) | Pie, derecha | Modo editar | Nunca | `cancelEdit()` (`.ts:96`): descarta la imagen elegida, restaura los valores guardados y deshabilita |
+| Guardar (`actions.save`); spinner mientras guarda | Pie, derecha | Modo editar | `saving()` | `save()` (`.ts:124-153`): si el formulario es inválido marca todo como tocado y no envía; si no, `PUT /api/v1/plataforma/pago` como `multipart/form-data` con `whatsappNumero`, `yapeNumero` y `instrucciones` (solo si tienen valor) y `qr` (solo si se eligió una imagen nueva; sin él el servidor conserva el QR guardado) |
 
 **Mensajes al usuario**
 
 | Situación | Tipo | Texto exacto (clave) | Fuente |
 |---|---|---|---|
-| Guardado correcto | Éxito | «Configuración de pago guardada.» (`suscripcion.config.saveSuccess`); vuelve a modo ver y recarga | `.ts:140-147` |
+| Guardado correcto | Éxito | «Configuración de pago guardada.» (`suscripcion.config.saveSuccess`); vuelve a modo ver y recarga | `.ts:139-146` |
 | Falla la carga | Error | «No se pudo cargar la configuración de pago.» (`loadError`) | `.ts:77-80` |
 | `GuardarConfiguracionPagoCommand.WhatsappNumero` o `ConfiguracionPago.WhatsappNumero` | Error | «Ingresa de 8 a 15 dígitos, con código de país y sin espacios ni signos» | `.ts:12-20` |
 | `GuardarConfiguracionPagoCommand.YapeNumero` o `ConfiguracionPago.YapeNumero` | Error | «Ingresa exactamente 9 dígitos» | `.ts:12-20` |
 | `GuardarConfiguracionPagoCommand.QrImagen` o `ConfiguracionPago.Qr.Tamano` | Error | «La imagen no puede pesar más de 1 MB.» | `.ts:12-20` |
 | `ConfiguracionPago.Qr.Formato` | Error | «La imagen debe ser PNG o JPG.» | `.ts:12-20` |
-| Cualquier otro error al guardar | Error | «No se pudo guardar la configuración de pago.» (`saveError`) | `.ts:148-152` |
+| Cualquier otro error al guardar | Error | «No se pudo guardar la configuración de pago.» (`saveError`) | `.ts:147-151` |
 
 `ConfiguracionPago.Instrucciones` no tiene mensaje propio en el SPA: cae en «No se pudo guardar la configuración de pago.» (el formulario ya limita a 500 caracteres).
 
@@ -315,10 +326,10 @@ Carpeta `app/pages/sucursales`, scope i18n `sucursales`. Componentes enrutados: 
 - **Para qué sirve:** buscar sucursales de la empresa por nombre, licencia y dirección, abrirlas, exportar la lista, y entrar a crear o a cargar sucursales masivamente.
 - **Cómo se llega:** menú lateral, grupo «Administración» → «Sucursales» (`nav.sucursales`, `sidebar-data.ts:26-30`); botón volver y migas del detalle y de la carga masiva; redirección tras crear o eliminar una sucursal.
 - **Permiso de ruta:** `Sucursales:Leer` (`route-permissions.ts:4`).
-- **Migas y cabecera:** título «Sucursales» (`sucursales.title`); migas «Inicio» / «Administración» / «Sucursales» (`breadcrumbs.sucursales`, activa); sin botón volver. Tarjeta «Búsqueda de Sucursales» (`sucursales.search.title`) con el subtítulo común (`sucursales-search.component.html:3-16`, `.ts:43-47`).
-- **Modos:** uno solo. Los resultados aparecen tras «Buscar» o por estado guardado (§0).
+- **Migas y cabecera:** título «Sucursales» (`sucursales.title`); migas «Inicio» / «Administración» / «Sucursales» (`breadcrumbs.sucursales`, activa); sin botón volver. Tarjeta «Búsqueda de Sucursales» (`sucursales.search.title`) con el subtítulo común (`sucursales-search.component.html:3-15`, `.ts:44-48`).
+- **Modos:** uno solo. Al entrar comprueba si existen sucursales (`comprobarSiHayRegistros()`, `.ts:57,68-73`); si no hay ninguna (`sinRegistros()`), muestra el estado vacío inicial; los resultados aparecen tras «Buscar» o por estado guardado (§0).
 
-**Filtros de búsqueda** (`.ts:37-41`, `.html:37-65`)
+**Filtros de búsqueda** (`.ts:38-42`, `.html:36-65`)
 
 | Etiqueta (clave) | Control | Tipo | Formato | Valor inicial |
 |---|---|---|---|---|
@@ -326,9 +337,9 @@ Carpeta `app/pages/sucursales`, scope i18n `sucursales`. Componentes enrutados: 
 | Nº de Licencia (`sucursales.fields.numeroLicencia`) | `numeroLicencia` | Texto con lupa; Enter busca | Texto libre | Vacío |
 | Dirección Física (`sucursales.fields.direccionFisica`) | `direccionFisica` | Texto con lupa; Enter busca | Texto libre | Vacío |
 
-«Limpiar» vacía los tres campos, oculta la tabla, vuelve a la página 1 y borra el estado guardado (`.ts:95-102`).
+«Limpiar» vacía los tres campos, oculta la tabla, vuelve a la página 1 y borra el estado guardado (`.ts:105-112`).
 
-**Tabla de resultados** (`.html:85-151`)
+**Tabla de resultados y estados vacíos** (`.html:85-179`)
 
 | Encabezado (clave) | Dato | Formato | Enlace |
 |---|---|---|---|
@@ -337,7 +348,9 @@ Carpeta `app/pages/sucursales`, scope i18n `sucursales`. Componentes enrutados: 
 | Dirección Física (`sucursales.table.direccionFisica`) | `direccionFisica` | Texto | No |
 | Gerente (`sucursales.table.gerenteNombre`) | `gerenteNombre` | Texto; «—» si es nulo | No |
 
-Encabezado «Resultados (N)». Paginación 10/25/50. Sin resultados: «Sin resultados» (`generic-labels.no-results`). Bajo la tabla: botón «Exportar» (icono `download`) y paginador.
+- **Sin registros en la empresa (`sinRegistros()` verdadero, `.html:85-100`):** `<app-empty-state menuRoute="/sucursales">` con título «Aún no tienes sucursales registradas» (`sucursales.empty.title`), texto «Son los locales donde vendes y guardas tu mercadería.» (`sucursales.empty.text`) y botón «Crear primera sucursal» (`sucursales.empty.action`, con `*appPermiso="'Crear'"`).
+- **Búsqueda sin coincidencias (`showResults()` verdadero y `totalCount() === 0`, `.html:106-120`):** bajo el encabezado «Resultados (0)», `<app-empty-state menuRoute="/sucursales">` con título «Ninguna sucursal coincide con tu búsqueda» (`sucursales.empty.noMatchTitle`), texto «Prueba con menos filtros o revisa lo que escribiste.» (`sucursales.empty.noMatchText`) y botón «Limpiar filtros» (`sucursales.empty.clearFilters`); la tabla (`.html:121`) y la barra inferior con «Exportar» y el paginador (`.html:162-177`) se ocultan.
+- **Con resultados (`totalCount() > 0`):** encabezado «Resultados (N)», tabla, botón «Exportar» (icono `download`) y paginador 10/25/50.
 
 **Botones y acciones**
 
@@ -345,9 +358,11 @@ Encabezado «Resultados (N)». Paginación 10/25/50. Sin resultados: «Sin resul
 |---|---|---|---|---|
 | Carga Masiva (`carga-masiva.btn`, raíz), icono `upload` | Encabezado de la tarjeta de filtros, derecha | `*appPermiso="'Crear'"` (= `Sucursales:Crear`, `.html:19`) | Nunca | Navega a `carga-masiva` relativo → `/sucursales/carga-masiva` |
 | Nuevo (`actions.new`), icono `add` | Igual, a su derecha | `*appPermiso="'Crear'"` (`.html:27`) | Nunca | `goToNew()` → `/sucursales/nueva` |
+| Crear primera sucursal (`sucursales.empty.action`), icono `add` | `<app-empty-state>` de `sinRegistros()` | `sinRegistros()` y `*appPermiso="'Crear'"` (`.html:92`) | Nunca | `goToNew()` → `/sucursales/nueva` |
 | Limpiar (`actions.clear`) | Pie de filtros | Siempre | Nunca | `clear()` |
 | Buscar (`actions.search`) | Pie de filtros | Siempre | `loading()` | `search()` → `GET /api/v1/sucursales` |
-| Exportar (`actions.export`) | Bajo la tabla | Tras buscar | Nunca | `exportar()` → `POST /api/v1/sucursales/exportar`, descarga `sucursales.xlsx` |
+| Limpiar filtros (`sucursales.empty.clearFilters`) | `<app-empty-state>` de búsqueda sin coincidencias | `showResults()` y `totalCount() === 0` (`.html:112-118`) | Nunca | `clear()` |
+| Exportar (`actions.export`) | Bajo la tabla | `showResults()` y `totalCount() > 0` (`.html:162-168`) | Nunca | `exportar()` → `POST /api/v1/sucursales/exportar`, descarga `sucursales.xlsx` |
 
 **Diálogos que abre:** ninguno.
 
@@ -355,32 +370,33 @@ Encabezado «Resultados (N)». Paginación 10/25/50. Sin resultados: «Sin resul
 
 | Situación | Tipo | Texto exacto (clave) | Fuente |
 |---|---|---|---|
-| Falla la búsqueda o la exportación | Error | «Error al buscar sucursales» (`sucursales.search.search-error`) | `sucursales-search.component.ts:90,138` |
+| Falla la búsqueda o la exportación | Error | «Error al buscar sucursales» (`sucursales.search.search-error`) | `sucursales-search.component.ts:100,147` |
 
 **Llamadas a la API**
 
 | Cuándo | Método del servicio | Verbo y URL | Permiso del endpoint |
 |---|---|---|---|
-| Buscar o paginar | `SucursalService.search` (`app/pages/sucursales/services/sucursal.service.ts:22-30`) | `GET /api/v1/sucursales?pageNumber&pageSize[&nombre][&numeroLicencia][&direccionFisica]` | `Sucursales:Leer` (`SucursalesController.cs:56`) |
+| Al entrar (`comprobarSiHayRegistros`) | `SucursalService.search` (`app/pages/sucursales/services/sucursal.service.ts:22-30`) | `GET /api/v1/sucursales?pageNumber=1&pageSize=1` | `Sucursales:Leer` (`SucursalesController.cs:56`) |
+| Buscar o paginar | `SucursalService.search` (`:22-30`) | `GET /api/v1/sucursales?pageNumber&pageSize[&nombre][&numeroLicencia][&direccionFisica]` | `Sucursales:Leer` (`SucursalesController.cs:56`) |
 | Exportar | `SucursalService.exportar` (`:52-57`) | `POST /api/v1/sucursales/exportar` | `Sucursales:Leer` (`SucursalesController.cs:81`) |
 
 **Exportación**
-- Cuerpo: `{ headers, nombre?, numeroLicencia?, direccionFisica? }`. `headers` (4, en orden): «Nombre» (`sucursales.table.nombre`), «Dirección Física» (`sucursales.table.direccionFisica`), «Nº de Licencia» (`sucursales.table.numeroLicencia`), «Gerente» (`sucursales.table.gerenteNombre`) (`.ts:114-121`). No envía fechas ni textos sí/no.
+- Cuerpo: `{ headers, nombre?, numeroLicencia?, direccionFisica? }`. `headers` (4, en orden): «Nombre» (`sucursales.table.nombre`), «Dirección Física» (`sucursales.table.direccionFisica`), «Nº de Licencia» (`sucursales.table.numeroLicencia`), «Gerente» (`sucursales.table.gerenteNombre`) (`.ts:125-131`). No envía fechas ni textos sí/no.
 - Archivo: «sucursales.xlsx» (`sucursales.search.export-filename`).
 - Carga masiva: botón «Carga Masiva» → §2.3.
 
 **Comportamientos particulares**
-- `search()` no vuelve a la página 1: usa el índice de página actual (`pageIndex() + 1`, `.ts:73`). Si estás en la página 3 y cambias un filtro y pulsas «Buscar», se pide la página 3 de los nuevos filtros. Empresa sí reinicia a la página 1 (§1.1).
+- `search()` no vuelve a la página 1: usa el índice de página actual (`pageIndex() + 1`, `.ts:84`). Si estás en la página 3 y cambias un filtro y pulsas «Buscar», se pide la página 3 de los nuevos filtros. Empresa sí reinicia a la página 1 (§1.1).
 
 **Observaciones**
-- Se muestra «Nuevo» y «Carga Masiva» a quien tiene `Sucursales:Crear`.
+- Se muestra «Nuevo», «Carga Masiva» y «Crear primera sucursal» a quien tiene `Sucursales:Crear`.
 
 ### 2.2 `/sucursales/nueva` y `/sucursales/:id` — Sucursales (detalle)
 
 - **Componente:** `SucursalesDetailComponent` (`app/pages/sucursales/sucursales-detail/sucursales-detail.component.ts`, `.html`). Scope `sucursales`. Las dos rutas usan el mismo componente.
 - **Para qué sirve:** crear una sucursal, ver sus datos y, con permisos, editarla o eliminarla.
 - **Cómo se llega:** `/sucursales/nueva`: botón «Nuevo» de la búsqueda. `/sucursales/:id`: enlace del nombre en la búsqueda.
-- **Permiso de ruta:** `/sucursales/nueva` → `Sucursales:Leer` + `Sucursales:Crear`; `/sucursales/:id` → `Sucursales:Leer` (`route-permissions.ts:79-83`).
+- **Permiso de ruta:** `/sucursales/nueva` → `Sucursales:Leer` + `Sucursales:Crear`; `/sucursales/:id` → `Sucursales:Leer` (`route-permissions.ts:80-84`).
 - **Migas y cabecera:** título «Sucursales» (`sucursales.title`); migas «Inicio» / «Administración» / «Sucursales» (con enlace a `/sucursales`); botón volver a `/sucursales` (`.html:3-7`, `.ts:66-70`). Misma cabecera en crear y en ver.
 - **Modos** (`ngOnInit`, `.ts:77-87`): sin parámetro `id` → **crear** (`isNew` e `isEditMode` verdaderos, formulario habilitado); con `id` → **ver** (formulario deshabilitado, carga datos) y «Editar» lo habilita.
 
@@ -423,7 +439,7 @@ El buscador del gerente llama a `GET /api/v1/empleados?pageNumber=1&pageSize=20&
 | `Db.Duplicado`, `Db.ReferenciaInvalida`, `Db.ValorInvalido` (vía `saveErrorKey`) | Error | «Ya existe un registro con ese mismo valor. Revisa los datos e inténtalo de nuevo.» / «El registro hace referencia a datos que ya no existen o todavía está en uso.» / «Uno de los valores está fuera del rango permitido.» (`errors.dbDuplicado`, `errors.dbReferenciaInvalida`, `errors.dbValorInvalido`) | `save-error-key.util.ts:4-9` |
 | Cualquier otro error al guardar | Error | «Error al guardar la sucursal» (`sucursales.detail.save-error`) | `.ts:157,171` |
 | Eliminación correcta | Éxito | «Sucursal eliminada correctamente» (`sucursales.detail.delete-success`); navega a `/sucursales` | `.ts:194` |
-| Eliminar una sucursal en uso: la API responde HTTP 409 (`Sucursal.InUse`); el SPA decide por el estado HTTP, no por el código | Error | «No puedes eliminar esta sucursal porque tiene empleados, usuarios, roles, stock, ventas u otros registros asociados.» (`sucursales.detail.delete-in-use`) | `.ts:199-202`; `public/i18n/sucursales/es.json:14` |
+| Eliminar una sucursal en uso: la API responde HTTP 409 (`Sucursal.InUse`); el SPA decide por el estado HTTP, no por el código | Error | «No puedes eliminar esta sucursal porque tiene empleados, usuarios, roles, stock, ventas u otros registros asociados.» (`sucursales.detail.delete-in-use`) | `.ts:199-202`; `public/i18n/sucursales/es.json:22` |
 | Cualquier error al eliminar cuyo estado HTTP no sea 409 (por ejemplo 404 `Sucursal.NotFound`, 403, 500 o sin conexión) | Error | «Error al eliminar la sucursal» (`sucursales.detail.delete-error`) | `.ts:199-202` |
 | Error al cargar | Error | «Error al cargar la sucursal» (`sucursales.detail.load-error`) | `.ts:105` |
 
@@ -445,14 +461,14 @@ El buscador del gerente llama a `GET /api/v1/empleados?pageNumber=1&pageSize=20&
 **Observaciones**
 - Las validaciones del formulario coinciden con las de la API (100, 255, 50; RN-SUC-002 a 004).
 - La API también rechaza la licencia duplicada en la edición con el mismo código (`UpdateSucursalCommandHandler.cs:25`).
-- La sede principal que se crea al registrar la empresa nace con el número de licencia vacío si en el registro no se envía licencia (`Sucursal.CreateSedePrincipal`, `sofia-apis/src/SOFIA.Domain/Entities/Sucursal.cs:56-76`; `RegistrarEmpresaCommandHandler.cs:85-91`); la pantalla de registro del SPA no envía licencia (ver [`producto/pantallas/acceso-layout-y-compartidos`, `/auth/register`](acceso-layout-y-compartidos.md)). Al abrir esa sede en `/sucursales/:id` el campo «Nº de Licencia» aparece vacío y, como es obligatorio (`required`, `.ts:63`) y la API también lo exige al editar (`Sucursal.cs:94-97`, `UpdateSucursalCommandValidator.cs:23-25`), solo se puede guardar tras completarlo. En la tabla de `/sucursales` esa celda se muestra en blanco (no «—», `sucursales-search.component.html:105`).
+- La sede principal que se crea al registrar la empresa nace con el número de licencia vacío si en el registro no se envía licencia (`Sucursal.CreateSedePrincipal`, `sofia-apis/src/SOFIA.Domain/Entities/Sucursal.cs:56-76`; `RegistrarEmpresaCommandHandler.cs:85-91`); la pantalla de registro del SPA no envía licencia (ver [`producto/pantallas/acceso-layout-y-compartidos`, `/auth/register`](acceso-layout-y-compartidos.md)). Al abrir esa sede en `/sucursales/:id` el campo «Nº de Licencia» aparece vacío y, como es obligatorio (`required`, `.ts:63`) y la API también lo exige al editar (`Sucursal.cs:94-97`, `UpdateSucursalCommandValidator.cs:23-25`), solo se puede guardar tras completarlo. En la tabla de `/sucursales` esa celda se muestra en blanco (no «—», `sucursales-search.component.html:136`).
 
 ### 2.3 `/sucursales/carga-masiva` — Carga Masiva (sucursales)
 
 - **Componente:** `SucursalesCargaMasivaComponent` (`app/pages/sucursales/sucursales-carga-masiva/sucursales-carga-masiva.component.ts`, plantilla en línea `<app-carga-masiva-page [config]="config()" />`). Scope `sucursales`; los textos los resuelve el componente común contra la raíz `carga-masiva.*`.
 - **Para qué sirve:** cargar varias sucursales desde un Excel. El flujo común (descargar plantilla, elegir archivo, vista previa, guardar válidos) está en [`producto/pantallas/acceso-layout-y-compartidos` §6.5](acceso-layout-y-compartidos.md); aquí solo la configuración que pasa esta pantalla.
 - **Cómo se llega:** botón «Carga Masiva» de `/sucursales` (§2.1).
-- **Permiso de ruta:** `Sucursales:Leer` + `Sucursales:Crear` (segundo segmento `carga-masiva`, `route-permissions.ts:44,79-83`).
+- **Permiso de ruta:** `Sucursales:Leer` + `Sucursales:Crear` (segundo segmento `carga-masiva`, `route-permissions.ts:45,80-84`).
 - **Migas y cabecera:** título «Carga Masiva» (`carga-masiva.title`); migas «Inicio» / «Administración» / «Sucursales» (enlace a `/sucursales`) / «Carga Masiva» (`breadcrumbs.carga-masiva`, activa); botón volver a `/sucursales` (`.ts:23-27`).
 
 **Configuración que pasa** (`CargaMasivaConfig`, `.ts:18-34`)
@@ -490,9 +506,9 @@ Carpeta `app/pages/empleados`, scope i18n `empleados`. Componentes enrutados: `E
 - **Cómo se llega:** menú lateral, grupo «Administración» → «Empleados» (`nav.empleados`, `sidebar-data.ts:31-35`); volver desde el detalle.
 - **Permiso de ruta:** `Empleados:Leer` (`route-permissions.ts:5`).
 - **Migas y cabecera:** título «Empleados» (`empleados.title`); migas «Inicio» / «Administración» / «Empleados» (`breadcrumbs.empleados`, activa); sin botón volver. Tarjeta «Búsqueda de Empleados» (`empleados.search.title`) con subtítulo común.
-- **Modos:** uno. Resultados tras «Buscar» o con estado guardado (§0).
+- **Modos:** uno. Al entrar comprueba si existen empleados (`comprobarSiHayRegistros()`, `.ts:88,102-107`); si no hay ninguno (`sinRegistros()`), muestra el estado vacío inicial; los resultados aparecen tras «Buscar» o con estado guardado (§0).
 
-**Filtros de búsqueda** (`.ts:52-58`, `.html:29-101`)
+**Filtros de búsqueda** (`.ts:54-60`, `.html:28-101`)
 
 | Etiqueta (clave) | Control | Tipo | Formato | Valor inicial |
 |---|---|---|---|---|
@@ -500,47 +516,52 @@ Carpeta `app/pages/empleados`, scope i18n `empleados`. Componentes enrutados: `E
 | Apellido Paterno (`empleados.fields.apellidoPaterno`) | `apellidoPaterno` | Texto con lupa, Enter busca | Libre | Vacío |
 | Apellido Materno (`empleados.fields.apellidoMaterno`) | `apellidoMaterno` | Texto con lupa, Enter busca | Libre | Vacío |
 | Licencia Profesional (`empleados.fields.licencia`) | `licencia` | Texto con lupa, Enter busca | Libre | Vacío |
-| Sucursal Base (`empleados.fields.sucursal`) | `sucursalNombre` | Texto con lupa y autocompletado (`mat-autocomplete`); placeholder «Buscar sucursal...» (`empleados.autocomplete.sucursal-placeholder`) | Escribir ofrece hasta 20 sucursales cuyo nombre contenga el texto (espera 300 ms); elegir una pone su nombre en el campo. Si no hay coincidencias muestra la opción deshabilitada «Sin resultados» (`empleados.autocomplete.no-results`). El filtro enviado es el **texto** del campo, haya o no una opción elegida (`.ts:109`) | Vacío |
+| Sucursal Base (`empleados.fields.sucursal`) | `sucursalNombre` | Texto con lupa y autocompletado (`mat-autocomplete`); placeholder «Buscar sucursal...» (`empleados.autocomplete.sucursal-placeholder`) | Escribir ofrece hasta 20 sucursales cuyo nombre contenga el texto (espera 300 ms); elegir una pone su nombre en el campo. Si no hay coincidencias muestra la opción deshabilitada «Sin resultados» (`empleados.autocomplete.no-results`). El filtro enviado es el **texto** del campo, haya o no una opción elegida (`.ts:119`) | Vacío |
 
-«Limpiar» vacía el formulario, la lista de sugerencias y la tabla, vuelve a la página 1 y borra el estado guardado (`.ts:132-140`).
+«Limpiar» vacía el formulario, la lista de sugerencias y la tabla, vuelve a la página 1 y borra el estado guardado (`.ts:141-149`).
 
-**Tabla de resultados** (`.html:121-205`)
+**Tabla de resultados y estados vacíos** (`.html:121-232`)
 
 | Encabezado (clave) | Dato | Formato | Enlace |
 |---|---|---|---|
 | Nombre Completo (`empleados.table.nombreCompleto`) | `nombre_Completo` | Texto | Sí → `/empleados/:id` |
 | Apellido Paterno (`empleados.table.apellidoPaterno`) | `apellido_Paterno` | Texto | No |
-| Apellido Materno (`empleados.table.apellidoMaterno`) | `apellido_Materno` | Texto; celda vacía si es nulo (no usa «—», `.html:150`) | No |
+| Apellido Materno (`empleados.table.apellidoMaterno`) | `apellido_Materno` | Texto; celda vacía si es nulo (no usa «—», `.html:181`) | No |
 | Licencia Profesional (`empleados.table.licencia`) | `licencia_Prof` | Texto; «—» si es nulo | No |
 | Correo electrónico (`empleados.table.email`) | `email` | Texto; «—» si es nulo | No |
 | Sucursal Base (`empleados.table.sucursal`) | `sucursalNombre` | Texto | No |
 
-Encabezado «Resultados (N)». Paginación 10/25/50. Sin resultados: «Sin resultados» (`generic-labels.no-results`). Botón «Exportar» bajo la tabla.
+- **Sin registros en la empresa (`sinRegistros()` verdadero, `.html:121-136`):** `<app-empty-state menuRoute="/empleados">` con título «Aún no tienes empleados registrados» (`empleados.empty.title`), texto «Son las personas que trabajan en tus locales.» (`empleados.empty.text`) y botón «Crear primer empleado» (`empleados.empty.action`, con `*appPermiso="'Crear'"`).
+- **Búsqueda sin coincidencias (`showResults()` verdadero y `totalCount() === 0`, `.html:142-156`):** bajo «Resultados (0)», `<app-empty-state menuRoute="/empleados">` con título «Ningún empleado coincide con tu búsqueda» (`empleados.empty.noMatchTitle`), texto «Prueba con menos filtros o revisa lo que escribiste.» (`empleados.empty.noMatchText`) y botón «Limpiar filtros» (`empleados.empty.clearFilters`); se ocultan la tabla (`.html:157`) y la barra inferior (`.html:215-230`).
+- **Con resultados (`totalCount() > 0`):** encabezado «Resultados (N)», tabla, botón «Exportar» y paginador 10/25/50.
 
 **Botones y acciones**
 
 | Texto (clave) | Dónde | Visible cuando | Deshabilitado cuando | Qué hace |
 |---|---|---|---|---|
 | Nuevo (`actions.new`), icono `add` | Encabezado de la tarjeta de filtros | `*appPermiso="'Crear'"` (= `Empleados:Crear`, `.html:19`) | Nunca | `goToNew()` → `/empleados/nueva` |
+| Crear primer empleado (`empleados.empty.action`), icono `add` | `<app-empty-state>` de `sinRegistros()` | `sinRegistros()` y `*appPermiso="'Crear'"` (`.html:128`) | Nunca | `goToNew()` → `/empleados/nueva` |
 | Limpiar (`actions.clear`) | Pie de filtros | Siempre | Nunca | `clear()` |
 | Buscar (`actions.search`) | Pie de filtros | Siempre | `loading()` | `search()` → `GET /api/v1/empleados` |
-| Exportar (`actions.export`) | Bajo la tabla | Tras buscar | Nunca | `exportar()` → `POST /api/v1/empleados/exportar`, descarga `empleados.xlsx` |
+| Limpiar filtros (`empleados.empty.clearFilters`) | `<app-empty-state>` de búsqueda sin coincidencias | `showResults()` y `totalCount() === 0` (`.html:148-154`) | Nunca | `clear()` |
+| Exportar (`actions.export`) | Bajo la tabla | `showResults()` y `totalCount() > 0` (`.html:215-221`) | Nunca | `exportar()` → `POST /api/v1/empleados/exportar`, descarga `empleados.xlsx` |
 
 No hay botón de carga masiva.
 
 **Diálogos que abre:** ninguno.
 
-**Mensajes al usuario:** falla la búsqueda o la exportación → error «Error al buscar empleados» (`empleados.search.search-error`, `.ts:127,180`). Sin mapa de códigos.
+**Mensajes al usuario:** falla la búsqueda o la exportación → error «Error al buscar empleados» (`empleados.search.search-error`, `.ts:136,189`). Sin mapa de códigos.
 
 **Llamadas a la API**
 
 | Cuándo | Método | Verbo y URL | Permiso |
 |---|---|---|---|
-| Buscar / paginar | `EmpleadoService.search` (`app/pages/empleados/services/empleado.service.ts:18-28`) | `GET /api/v1/empleados?pageNumber&pageSize[&nombres][&apellidoPaterno][&apellidoMaterno][&licencia][&sucursalNombre]` | `Empleados:Leer` (`EmpleadosController.cs:16`) |
+| Al entrar (`comprobarSiHayRegistros`) | `EmpleadoService.search` (`app/pages/empleados/services/empleado.service.ts:18-28`) | `GET /api/v1/empleados?pageNumber=1&pageSize=1` | `Empleados:Leer` (`EmpleadosController.cs:16`) |
+| Buscar / paginar | `EmpleadoService.search` (`:18-28`) | `GET /api/v1/empleados?pageNumber&pageSize[&nombres][&apellidoPaterno][&apellidoMaterno][&licencia][&sucursalNombre]` | `Empleados:Leer` (`EmpleadosController.cs:16`) |
 | Escribir en Sucursal Base | `SucursalService.search` | `GET /api/v1/sucursales?pageNumber=1&pageSize=20&nombre=…` | `Sucursales:Leer` (`SucursalesController.cs:56`) |
 | Exportar | `EmpleadoService.exportar` (`:46-57`) | `POST /api/v1/empleados/exportar` | `Empleados:Leer` (`:64`) |
 
-**Exportación:** cuerpo `{ headers, nombres?, apellidoPaterno?, apellidoMaterno?, licencia?, sucursalNombre? }` con los filtros actuales del formulario. `headers` (6, en orden): «Nombres» (`empleados.table.nombres`), «Apellido Paterno», «Apellido Materno», «Licencia Profesional», «Correo electrónico», «Sucursal Base» (`empleados.table.*`, `.ts:154-161`). Archivo «empleados.xlsx» (`empleados.search.export-filename`). No envía formato de fecha (no hay fechas).
+**Exportación:** cuerpo `{ headers, nombres?, apellidoPaterno?, apellidoMaterno?, licencia?, sucursalNombre? }` con los filtros actuales del formulario. `headers` (6, en orden): «Nombres» (`empleados.table.nombres`), «Apellido Paterno», «Apellido Materno», «Licencia Profesional», «Correo electrónico», «Sucursal Base» (`empleados.table.*`, `.ts:163-170`). Archivo «empleados.xlsx» (`empleados.search.export-filename`). No envía formato de fecha (no hay fechas).
 
 **Comportamientos particulares:** `search()` no reinicia la página (igual que Sucursales, §2.1). Un usuario sin `Sucursales:Leer` no recibirá sugerencias en Sucursal Base (el endpoint lo exige); el SPA no lo comprueba. «No verificado» qué ve en ese caso.
 
@@ -595,7 +616,7 @@ Detalle: el buscador de sucursal solo consulta cuando el usuario escribe (el cam
 | Código `Empleado.Email.Duplicado` | Error | «Ya existe un empleado con ese correo electrónico en tu empresa.» (`empleados.detail.duplicate-email`) | `.ts:21` |
 | Código `Empleado.Email.Invalido` | Error | «Ingresa un correo electrónico válido.» (`empleados.detail.invalid-email`) | `.ts:22` |
 | `Db.Duplicado` / `Db.ReferenciaInvalida` / `Db.ValorInvalido` | Error | Textos de `errors.dbDuplicado`, `errors.dbReferenciaInvalida`, `errors.dbValorInvalido` | `save-error-key.util.ts:4-9` |
-| Código `Empleado.SucursalBase.AutoAsignacion` (RN-EPL-011; desde `sofia-web-spa` `37d053d`) | Error | «No puedes cambiar tu propia sucursal base.» (`empleados.detail.sucursal-base-auto-asignacion`, `public/i18n/empleados/es.json:15`) | `.ts:23` |
+| Código `Empleado.SucursalBase.AutoAsignacion` (RN-EPL-011; desde `sofia-web-spa` `37d053d`) | Error | «No puedes cambiar tu propia sucursal base.» (`empleados.detail.sucursal-base-auto-asignacion`, `public/i18n/empleados/es.json:23`) | `.ts:23` |
 | Cualquier otro error al guardar (por ejemplo `Sucursal.NotFound`) | Error | «Error al guardar el empleado» (`empleados.detail.save-error`) | `.ts:196` |
 | Eliminación correcta | Éxito | «Empleado eliminado correctamente» (`empleados.detail.delete-success`); navega a `/empleados` | `.ts:222` |
 | Eliminar con respuesta HTTP 409 (gerente de sucursal, RN-EPL-014) | Error | «No se puede eliminar un empleado que gerencia una sucursal. Asigna otro gerente primero.» (`empleados.detail.delete-manager`) | `.ts:227-231` |
@@ -634,7 +655,7 @@ Resumen de lo que se puede hacer sobre un rol (comprobado en las fichas):
 - **Crear:** nombre, descripción y nivel de jerarquía. Los permisos y las sucursales se definen después, al editar el rol (el bloque «Configuración del Rol» no aparece al crear).
 - **Editar:** solo descripción y nivel; el nombre queda bloqueado. Además, con `Seguridad:GestionarPermisos`: permisos (matriz por módulo y acción) y sucursales del rol, que se guardan todos juntos con «Guardar».
 - **Eliminar** y **carga masiva** con sus permisos.
-- **Rol `Admin`:** en las pantallas de roles el SPA **no tiene ninguna regla visible** sobre un rol llamado `Admin` (no oculta, bloquea ni avisa; ver búsqueda `Admin` en `app/pages/roles`: solo aparece en un comentario). Lo que sí existe está en la API: `Rol.AdminReservado` al asignar o quitar el rol Admin a una cuenta (`sofia-apis/src/SOFIA.Application/Security/Commands/Roles/AssignRol/AssignRolToUserCommandHandler.cs:36-38`, ver §5.2) y `Rol.PermisosPropios` al ampliar los permisos de un rol que uno mismo tiene asignado sin ser Admin (`AssignPermissionToRolCommandHandler.cs:26`, RN-ROL-010). En la vista previa del menú de un rol llamado «Admin» todas las pantallas salen activas porque la comprobación trata ese nombre como administrador (`roles-detail.component.ts:73-79`, `route-permissions.ts:64`).
+- **Rol `Admin`:** en las pantallas de roles el SPA **no tiene ninguna regla visible** sobre un rol llamado `Admin` (no oculta, bloquea ni avisa; ver búsqueda `Admin` en `app/pages/roles`: solo aparece en un comentario). Lo que sí existe está en la API: `Rol.AdminReservado` al asignar o quitar el rol Admin a una cuenta (`sofia-apis/src/SOFIA.Application/Security/Commands/Roles/AssignRol/AssignRolToUserCommandHandler.cs:36-38`, ver §5.2) y `Rol.PermisosPropios` al ampliar los permisos de un rol que uno mismo tiene asignado sin ser Admin (`AssignPermissionToRolCommandHandler.cs:26`, RN-ROL-010). En la vista previa del menú de un rol llamado «Admin» todas las pantallas salen activas porque la comprobación trata ese nombre como administrador (`roles-detail.component.ts:82-89`, `route-permissions.ts:64`).
 
 ### 4.1 `/roles` — Roles (búsqueda)
 
@@ -643,19 +664,19 @@ Resumen de lo que se puede hacer sobre un rol (comprobado en las fichas):
 - **Cómo se llega:** menú lateral, grupo «Administración» → «Roles & Permisos» (`nav.rolesPermisos`, `sidebar-data.ts:36-40`); volver desde el detalle y la carga masiva.
 - **Permiso de ruta:** `Seguridad:Leer`.
 - **Migas y cabecera:** título «Roles» (`roles.title`); migas «Inicio» / «Administración» / «Roles & Permisos» (`breadcrumbs.roles`, activa); sin botón volver. Tarjeta «Búsqueda de Roles» (`roles.search.title`) con subtítulo común.
-- **Modos:** uno. Resultados tras «Buscar» o con estado guardado (§0).
+- **Modos:** uno. Al entrar comprueba si existen roles (`comprobarSiHayRegistros()`, `.ts:70,81-86`); si no hay ninguno (`sinRegistros()`), muestra el estado vacío inicial; los resultados aparecen tras «Buscar» o con estado guardado (§0).
 
-**Filtros de búsqueda** (`.ts:52-55`, `.html:37-68`)
+**Filtros de búsqueda** (`.ts:52-55`, `.html:36-68`)
 
 | Etiqueta (clave) | Control | Tipo | Formato | Valor inicial |
 |---|---|---|---|---|
 | Nombre del Rol (`roles.fields.nombreRol`) | `nombreRol` | Texto con lupa, Enter busca | Libre | Vacío |
 | Descripción (`roles.fields.descripcion`) | `descripcion` | Texto con lupa, Enter busca | Libre | Vacío |
-| Nivel de Jerarquía (`roles.fields.nivelJerarquia`) | señales `nivelMin` / `nivelMax` (no es `formControlName`) | Deslizador de rango (`app-range-slider-field`, [`producto/pantallas/acceso-layout-y-compartidos` §6.4](acceso-layout-y-compartidos.md)) | Mínimo 0, máximo 100, paso 1 (`NIVEL_MIN`, `NIVEL_MAX`, `.ts:40-41`). El filtro «desde» solo se envía si es distinto de 0 y «hasta» solo si es distinto de 100 (`.ts:85-86`) | 0 – 100 |
+| Nivel de Jerarquía (`roles.fields.nivelJerarquia`) | señales `nivelMin` / `nivelMax` (no es `formControlName`) | Deslizador de rango (`app-range-slider-field`, [`producto/pantallas/acceso-layout-y-compartidos` §6.4](acceso-layout-y-compartidos.md)) | Mínimo 0, máximo 100, paso 1 (`NIVEL_MIN`, `NIVEL_MAX`, `.ts:39-40`). El filtro «desde» solo se envía si es distinto de 0 y «hasta» solo si es distinto de 100 (`.ts:94-95`) | 0 – 100 |
 
-«Limpiar» vacía los textos, devuelve el deslizador a 0–100, oculta la tabla, vuelve a la página 1 y borra el estado guardado (`.ts:109-118`). El deslizador no se guarda en el estado restaurado (`SearchPageState.formValues` solo contiene los dos textos); al volver a la pantalla se restauran los textos pero el rango vuelve a 0–100.
+«Limpiar» vacía los textos, devuelve el deslizador a 0–100, oculta la tabla, vuelve a la página 1 y borra el estado guardado (`.ts:121-130`). El deslizador no se guarda en el estado restaurado (`SearchPageState.formValues` solo contiene los dos textos); al volver a la pantalla se restauran los textos pero el rango vuelve a 0–100.
 
-**Tabla de resultados** (`.html:88-149`)
+**Tabla de resultados y estados vacíos** (`.html:88-175`)
 
 | Encabezado (clave) | Dato | Formato | Enlace |
 |---|---|---|---|
@@ -663,7 +684,9 @@ Resumen de lo que se puede hacer sobre un rol (comprobado en las fichas):
 | Descripción (`roles.table.descripcion`) | `descripcion` | Texto; «—» si es nulo | No |
 | Nivel de Jerarquía (`roles.table.nivelJerarquia`) | `nivelJerarquia` | Número | No |
 
-Encabezado «Resultados (N)». Paginación 10/25/50. **Sin resultados** la fila vacía dice «Resultados» (`generic-labels.results`, `.html:129`), no «Sin resultados». Bajo la tabla: «Exportar» y paginador.
+- **Sin registros en la empresa (`sinRegistros()` verdadero, `.html:88-103`):** `<app-empty-state menuRoute="/roles">` con título «Aún no tienes roles registrados» (`roles.empty.title`), texto «Un rol define qué puede ver y hacer cada persona en el sistema.» (`roles.empty.text`) y botón «Crear primer rol» (`roles.empty.action`, con `*appPermiso="'Crear'"`).
+- **Búsqueda sin coincidencias (`showResults()` verdadero y `totalCount() === 0`, `.html:109-123`):** bajo «Resultados (0)», `<app-empty-state menuRoute="/roles">` con título «Ningún rol coincide con tu búsqueda» (`roles.empty.noMatchTitle`), texto «Prueba con menos filtros o revisa lo que escribiste.» (`roles.empty.noMatchText`) y botón «Limpiar filtros» (`roles.empty.clearFilters`); se ocultan la tabla (`.html:124`) y la barra inferior (`.html:158-173`).
+- **Con resultados (`totalCount() > 0`):** encabezado «Resultados (N)», tabla, «Exportar» y paginador 10/25/50.
 
 **Botones y acciones**
 
@@ -671,26 +694,29 @@ Encabezado «Resultados (N)». Paginación 10/25/50. **Sin resultados** la fila 
 |---|---|---|---|---|
 | Carga Masiva (`carga-masiva.btn`), icono `upload` | Encabezado de la tarjeta de filtros | `*appPermiso="'Crear'"` (= `Seguridad:Crear`, `.html:19`) | Nunca | Navega a `/roles/carga-masiva` |
 | Nuevo (`actions.new`), icono `add` | Ídem, a su derecha | `*appPermiso="'Crear'"` (`.html:27`) | Nunca | `goToNew()` → `/roles/nueva` |
+| Crear primer rol (`roles.empty.action`), icono `add` | `<app-empty-state>` de `sinRegistros()` | `sinRegistros()` y `*appPermiso="'Crear'"` (`.html:95`) | Nunca | `goToNew()` → `/roles/nueva` |
 | Limpiar (`actions.clear`) | Pie de filtros | Siempre | Nunca | `clear()` |
 | Buscar (`actions.search`) | Pie de filtros | Siempre | `loading()` | `search()` → `GET /api/v1/roles` |
-| Exportar (`actions.export`) | Bajo la tabla | Tras buscar | Nunca | `exportar()` → `POST /api/v1/roles/exportar`, descarga `roles.xlsx` |
+| Limpiar filtros (`roles.empty.clearFilters`) | `<app-empty-state>` de búsqueda sin coincidencias | `showResults()` y `totalCount() === 0` (`.html:115-121`) | Nunca | `clear()` |
+| Exportar (`actions.export`) | Bajo la tabla | `showResults()` y `totalCount() > 0` (`.html:158-164`) | Nunca | `exportar()` → `POST /api/v1/roles/exportar`, descarga `roles.xlsx` |
 
 **Diálogos que abre:** ninguno.
 
-**Mensajes al usuario:** falla la búsqueda o la exportación → «Error al buscar roles» (`roles.search.search-error`, `.ts:104,153`). Sin mapa de códigos.
+**Mensajes al usuario:** falla la búsqueda o la exportación → «Error al buscar roles» (`roles.search.search-error`, `.ts:116,165`). Sin mapa de códigos.
 
 **Llamadas a la API**
 
 | Cuándo | Método | Verbo y URL | Permiso |
 |---|---|---|---|
-| Buscar / paginar | `RolService.search` (`app/pages/roles/services/rol.service.ts:12-21`) | `GET /api/v1/roles?pageNumber&pageSize[&nombreRol][&descripcion][&nivelJerarquiaDesde][&nivelJerarquiaHasta]` | `Seguridad:Leer` (`RolesController.cs:27`) |
+| Al entrar (`comprobarSiHayRegistros`) | `RolService.search` (`app/pages/roles/services/rol.service.ts:12-21`) | `GET /api/v1/roles?pageNumber=1&pageSize=1` | `Seguridad:Leer` (`RolesController.cs:27`) |
+| Buscar / paginar | `RolService.search` (`:12-21`) | `GET /api/v1/roles?pageNumber&pageSize[&nombreRol][&descripcion][&nivelJerarquiaDesde][&nivelJerarquiaHasta]` | `Seguridad:Leer` (`RolesController.cs:27`) |
 | Exportar | `RolService.exportar` (`:39-41`) | `POST /api/v1/roles/exportar` | `Seguridad:Leer` (`:161`) |
 
 **Exportación:** cuerpo `{ headers, nombreRol?, descripcion?, nivelJerarquiaDesde?, nivelJerarquiaHasta? }` (filtros actuales; mismas reglas de 0/100). `headers` (3, en orden): «Nombre del Rol», «Descripción», «Nivel de Jerarquía» (`roles.table.*`). Archivo «roles.xlsx» (`roles.search.export-filename`). Carga masiva: §4.3.
 
 **Comportamientos particulares:** `search()` no reinicia la página (§2.1).
 
-**Observaciones:** la fila de «sin resultados» muestra «Resultados» (igual que Empresa, §1.1).
+**Observaciones:** el filtro de rango `nivelMin`/`nivelMax` no se persiste en `SearchStateService` (solo se guardan `nombreRol` y `descripcion`, `.ts:107-111`).
 
 ### 4.2 `/roles/nueva` y `/roles/:id` — Roles (detalle y configuración)
 
@@ -699,35 +725,35 @@ Encabezado «Resultados (N)». Paginación 10/25/50. **Sin resultados** la fila 
 - **Cómo se llega:** «Nuevo» (crear) o el enlace del nombre en la búsqueda (ver/editar).
 - **Permiso de ruta:** `/roles/nueva` → `Seguridad:Leer` + `Seguridad:Crear`; `/roles/:id` → `Seguridad:Leer`.
 - **Migas y cabecera:** título «Roles»; migas «Inicio» / «Administración» / «Roles & Permisos» (con enlace a `/roles`); botón volver a `/roles`.
-- **Modos** (`ngOnInit`, `.ts:101-113`): sin `id` → **crear**; con `id` → **ver** (formulario deshabilitado; carga rol, permisos y sucursales) y «Editar» → **editar**.
+- **Modos** (`ngOnInit`, `.ts:111-123`): sin `id` → **crear**; con `id` → **ver** (formulario deshabilitado; carga rol, permisos y sucursales) y «Editar» → **editar**.
 
 | Aspecto | Crear | Ver | Editar |
 |---|---|---|---|
 | Encabezado «Roles» + «Datos del registro» + «Editar» | No | Sí (botón solo con `Seguridad:Actualizar`) | No |
 | Nombre del Rol | Editable | Deshabilitado | Deshabilitado (no se puede cambiar) |
-| Nivel de Jerarquía y Descripción | Editables | Deshabilitados | Editables (`enterEditMode`, `.ts:241-245`) |
+| Nivel de Jerarquía y Descripción | Editables | Deshabilitados | Editables (`enterEditMode`, `.ts:251-255`) |
 | Tarjeta «Configuración del Rol» (Menú, Permisos, Sucursales) | **No se muestra** (`@if (!isNew())`, `.html:71`) | Sí, solo lectura | Sí; casillas editables solo con `Seguridad:GestionarPermisos` |
 | Botones | Cancelar, Guardar (tarjeta aparte, `.html:317-336`) | Editar | Cancelar, Guardar, Eliminar (al pie de la tarjeta de configuración, `.html:289-315`) |
 
-**Campos del formulario** (`.ts:89-93`, `.html:37-68`)
+**Campos del formulario** (`.ts:99-103`, `.html:37-68`)
 
 | Etiqueta (clave) | `formControlName` | Control | Obligatorio | Validaciones | Mensaje de error | Crear / Editar |
 |---|---|---|---|---|---|---|
-| Nombre del Rol (`roles.fields.nombreRol`) | `nombreRol` | `matInput`, `maxlength="100"` | Sí | `required`, `maxLength(100)` (`.ts:90`) | «Este campo es obligatorio» (`general.errors.required`) | Sí / No |
-| Nivel de Jerarquía (`roles.fields.nivelJerarquia`) | `nivelJerarquia` | `matInput type="number" min="1"` | Sí | `required`, `min(1)` (`.ts:92`); sin máximo | «Este campo es obligatorio» (`general.errors.required`) para cualquiera de las dos validaciones | Sí / Sí. Valor inicial 0, que es inválido: hay que indicar un entero ≥ 1 |
-| Descripción (`roles.fields.descripcion`) | `descripcion` | `textarea` de 3 filas, `maxlength="255"` | No | `maxLength(255)` (`.ts:91`) | — | Sí / Sí |
+| Nombre del Rol (`roles.fields.nombreRol`) | `nombreRol` | `matInput`, `maxlength="100"` | Sí | `required`, `maxLength(100)` (`.ts:100`) | «Este campo es obligatorio» (`general.errors.required`) | Sí / No |
+| Nivel de Jerarquía (`roles.fields.nivelJerarquia`) | `nivelJerarquia` | `matInput type="number" min="1"` | Sí | `required`, `min(1)` (`.ts:102`); sin máximo | «Este campo es obligatorio» (`general.errors.required`) para cualquiera de las dos validaciones | Sí / Sí. Valor inicial 0, que es inválido: hay que indicar un entero ≥ 1 |
+| Descripción (`roles.fields.descripcion`) | `descripcion` | `textarea` de 3 filas, `maxlength="255"` | No | `maxLength(255)` (`.ts:101`) | — | Sí / Sí |
 
 La clave `roles.detail.nombreRolHint` («El nombre del rol es un identificador del sistema y no puede modificarse.») existe pero la plantilla no la usa: el usuario no ve ninguna explicación de por qué el nombre está bloqueado.
 
 **Tarjeta «Configuración del Rol»** (solo `/roles/:id`, `.html:71-316`): título «Configuración del Rol» (`roles.configuracion.title`), subtítulo «Define el menú, permisos y sucursales para este rol.» (`roles.configuracion.subtitle`) y, a la derecha, un aviso amarillo con icono `info`: «Los cambios se aplican de inmediato. Los usuarios conectados verán su menú actualizado al recargar la página.» (`roles.permisos.cache-warning`). Tres pestañas (`mat-tab-group`):
 
-1. **«Menú»** (`roles.configuracion.tab-menu`): vista previa de solo lectura del menú lateral real. Texto: «Vista previa del menú real: una pantalla aparece cuando el rol tiene el permiso «Leer» de su módulo.» (`roles.configuracion.menu-preview-hint`). Se construye con la misma lista del menú (`navItems`, `sidebar-data.ts`) y una tarjeta por grupo del menú, con el título de la sección (por ejemplo «Administración») y cada pantalla con icono `check_circle` (visible) o `radio_button_unchecked` (oculta) (`menu-preview.ts:16-29`, `.html:104-188`). Una pantalla se marca visible si no tiene módulo asignado (Dashboard) o si los permisos **marcados en ese momento** del rol incluyen `Leer` de su módulo (`.ts:72-79`); por eso la vista previa cambia al marcar casillas en la pestaña Permisos sin guardar. Mientras se cargan los permisos muestra un spinner.
+1. **«Menú»** (`roles.configuracion.tab-menu`): vista previa de solo lectura del menú lateral real. Texto: «Vista previa del menú real: una pantalla aparece cuando el rol tiene el permiso «Leer» de su módulo.» (`roles.configuracion.menu-preview-hint`). Se construye con la misma lista del menú (`navItems`, `sidebar-data.ts`) y una tarjeta por grupo del menú, con el título de la sección (por ejemplo «Administración») y cada pantalla con icono `check_circle` (visible) o `radio_button_unchecked` (oculta) (`menu-preview.ts:16-29`, `.html:104-188`). Una pantalla se marca visible si no tiene módulo asignado (Dashboard) o si los permisos **marcados en ese momento** del rol incluyen `Leer` de su módulo (`.ts:82-89`); por eso la vista previa cambia al marcar casillas en la pestaña Permisos sin guardar. Mientras se cargan los permisos muestra un spinner.
 2. **«Permisos»** (`roles.configuracion.tab-permisos`): matriz en un acordeón de paneles (`mat-accordion multi`, varios abiertos a la vez), uno por módulo.
-   - **Catálogo:** viene de la API (`GET /api/v1/roles/permissions/catalog`, `Seguridad:Leer`), que lo arma con los pares módulo/acción declarados en los controladores con `[HasPermission]` (RN-ROL-016; `RolesController.cs:102-116` solo recorre `HasPermissionAttribute`). **Comportamiento actual desde `sofia-apis` `6f6b837`:** `Empresas:Leer` ya no aparece en este catálogo, porque `EmpresasController` lo declara con `[HasPermissionOrPlataforma]` (`EmpresasController.cs:39,61,110`); en la fila «Empresa» de la matriz solo queda `Actualizar` (`EmpresasController.cs:69`). Un rol que no sea `Admin` ya no puede recibir `Empresas:Leer` desde esta pantalla, aunque sí lo conserva si ya lo tenía asignado; el menú «Empresa» y `/empresas` siguen exigiendo ese permiso a los usuarios de empresa (`route-permissions.ts:3`). Los permisos que tiene el rol vienen de `GET /api/v1/roles/{id}/permissions`. Se cargan en paralelo (`forkJoin`, `.ts:155-172`).
-   - **Textos:** el nombre de cada módulo y acción se traduce con `roles.permisos.modulo.<Módulo>` y `roles.permisos.accion.<Acción>` (`.ts:182-186`); si no hay traducción se muestra el nombre técnico. Los 27 módulos y las 20 acciones distintas que usa hoy la API tienen traducción (verificado contra `docs/_inventario/permisos.csv`). Tabla de textos abajo.
-   - **Orden:** módulos y acciones se ordenan alfabéticamente por el texto que ve el usuario, no por el nombre técnico (`.ts:82-86`).
+   - **Catálogo:** viene de la API (`GET /api/v1/roles/permissions/catalog`, `Seguridad:Leer`), que lo arma con los pares módulo/acción declarados en los controladores con `[HasPermission]` (RN-ROL-016; `RolesController.cs:102-116` solo recorre `HasPermissionAttribute`). Devuelve **105 pares módulo/acción** (de los 106 registrados en `docs/_inventario/permisos.csv`, incluidos `Servicios:Crear` en `CatalogoServiciosController.cs:35` y `CitasController.cs:53`), porque `Empresas:Leer` se declara con `[HasPermissionOrPlataforma]` (`EmpresasController.cs:39,61,110`) y en la fila «Empresa» de la matriz solo queda `Actualizar` (`EmpresasController.cs:69`). Un rol que no sea `Admin` ya no puede recibir `Empresas:Leer` desde esta pantalla, aunque sí lo conserva si ya lo tenía asignado; el menú «Empresa» y `/empresas` siguen exigiendo ese permiso a los usuarios de empresa (`route-permissions.ts:3`). Los permisos que tiene el rol vienen de `GET /api/v1/roles/{id}/permissions`. Se cargan en paralelo (`forkJoin`, `.ts:165-182`).
+   - **Textos:** el nombre de cada módulo y acción se traduce con `roles.permisos.modulo.<Módulo>` y `roles.permisos.accion.<Acción>` (`.ts:184-197`); si no hay traducción se muestra el nombre técnico. Los 27 módulos y las 20 acciones distintas que usa hoy la API tienen traducción (verificado contra `docs/_inventario/permisos.csv`). Tabla de textos abajo.
+   - **Orden:** módulos y acciones se ordenan alfabéticamente por el texto que ve el usuario, no por el nombre técnico (`.ts:92-96`).
    - **Selección:** cada panel tiene una casilla de módulo en el encabezado (marca o desmarca todas las acciones; se ve «indeterminada» si hay algunas) y a la derecha el contador «N/M acciones» (`roles.permisos.acciones` = «acciones»). Dentro, una casilla por acción en 4 columnas (2 en móvil). No hay casilla global «seleccionar todo» para todos los módulos.
-   - **Cuándo se pueden marcar:** solo en modo editar **y** con `Seguridad:GestionarPermisos` (`[disabled]="!isEditMode() || !puedeGestionarPermisos()"`, `.html:217,242`). Sin ese permiso las casillas quedan deshabilitadas y «Guardar» no envía permisos ni sucursales (`.ts:287-288`).
+   - **Cuándo se pueden marcar:** solo en modo editar **y** con `Seguridad:GestionarPermisos` (`[disabled]="!isEditMode() || !puedeGestionarPermisos()"`, `.html:217,242`). Sin ese permiso las casillas quedan deshabilitadas y «Guardar» no envía permisos ni sucursales (`.ts:297-298`).
 3. **«Sucursales»** (`roles.configuracion.tab-sucursales`): lista de casillas con el nombre de **todas** las sucursales de la empresa, marcadas las asignadas al rol (`GET /api/v1/roles/{id}/sucursales`, `Seguridad:Leer`; RN-ROL-018). Mismo criterio de habilitación que los permisos. Si no hay sucursales: «No hay sucursales disponibles» (`roles.configuracion.sucursales-no-data`). Estas sucursales son las que podrán usar las cuentas que tengan el rol (ver §5.2).
 
 **Textos de módulos** (`roles.permisos.modulo.*`): Auditoria → «Auditoría de Seguridad»; Delivery → «Despachos Delivery»; Devoluciones → «Devoluciones»; DIGEMID → «DIGEMID»; Empleados → «Empleados»; Empresas → «Empresa»; FormulacionesClinicas → «Formulaciones Clínicas»; IngredientesActivos → «Ingredientes Activos»; Inventarios → «Inventario»; JerarquiasUoM → «Jerarquías de Unidades»; Laboratorios → «Laboratorios»; Magistrales → «Órdenes Magistrales»; Medicamentos → «Medicamentos»; Pacientes → «Pacientes»; POS → «Sesiones de Caja»; PresentacionesVenta → «Presentaciones de Venta»; ProfesionalesSalud → «Profesionales de Salud»; Proveedores → «Proveedores»; Recetas → «Recetas Médicas»; Seguridad → «Roles y Cuentas de Usuario»; Seguros → «Aseguradoras»; SeriesFiscales → «Series Fiscales»; Servicios → «Servicios»; Sucursales → «Sucursales»; Transferencias → «Transferencias»; UnidadesMedida → «Unidades de Medida»; Ventas → «Ventas».
@@ -741,8 +767,8 @@ La clave `roles.detail.nombreRolHint` («El nombre del rol es un identificador d
 | Editar (`actions.edit`) | Encabezado de la primera tarjeta | Modo ver y `*appPermiso="'Actualizar'"` (= `Seguridad:Actualizar`, `.html:27`) | Nunca | `enterEditMode()` |
 | Casillas de módulo y de acción | Pestaña Permisos | Siempre (con `/roles/:id`) | `!isEditMode()` o sin `Seguridad:GestionarPermisos` | `toggleModulo` / `togglePermiso`: solo cambian el estado en pantalla (`permisosActivos`); nada se envía hasta «Guardar» |
 | Casillas de sucursal | Pestaña Sucursales | Siempre | Ídem | `toggleSucursal`: cambia el estado en pantalla |
-| Cancelar (`actions.cancel`) | Pie | Crear o editar | Nunca | `cancelEdit()`: en crear navega a `/roles`; en editar restaura descripción, nivel, sucursales y permisos a lo leído (`.ts:247-261`) |
-| Guardar (`actions.save`) | Pie | Crear o editar | `saving()` | `save()` (`.ts:263-308`): si el formulario es inválido marca todo y no envía. **Crear:** `POST /api/v1/roles` con `{ nombreRol, descripcion?, nivelJerarquia }`, aviso y navega a `/roles`. **Editar:** en secuencia (a) `PUT /api/v1/roles/{id}` con `{ descripcion, nivelJerarquia }`; (b) solo con `GestionarPermisos`: `PUT /api/v1/roles/{id}/sucursales` con `{ sucursalIds }` (siempre, aunque no hayas tocado nada; una lista vacía quita todas); (c) solo con `GestionarPermisos`: calcula la diferencia contra lo leído y envía en paralelo un `POST /api/v1/roles/permissions` por cada permiso agregado y un `DELETE /api/v1/roles/permissions/{permisoId}` por cada permiso quitado (si no hay diferencias no llama nada). Al terminar: aviso, vuelve a modo ver y recarga rol, sucursales y permisos |
+| Cancelar (`actions.cancel`) | Pie | Crear o editar | Nunca | `cancelEdit()`: en crear navega a `/roles`; en editar restaura descripción, nivel, sucursales y permisos a lo leído (`.ts:257-271`) |
+| Guardar (`actions.save`) | Pie | Crear o editar | `saving()` | `save()` (`.ts:273-318`): si el formulario es inválido marca todo y no envía. **Crear:** `POST /api/v1/roles` con `{ nombreRol, descripcion?, nivelJerarquia }`, aviso y navega a `/roles`. **Editar:** en secuencia (a) `PUT /api/v1/roles/{id}` con `{ descripcion, nivelJerarquia }`; (b) solo con `GestionarPermisos`: `PUT /api/v1/roles/{id}/sucursales` con `{ sucursalIds }` (siempre, aunque no hayas tocado nada; una lista vacía quita todas); (c) solo con `GestionarPermisos`: calcula la diferencia contra lo leído y envía en paralelo un `POST /api/v1/roles/permissions` por cada permiso agregado y un `DELETE /api/v1/roles/permissions/{permisoId}` por cada permiso quitado (si no hay diferencias no llama nada). Al terminar: aviso, vuelve a modo ver y recarga rol, sucursales y permisos |
 | Eliminar (`actions.delete`) | Pie, tras Guardar | Solo editar de un rol existente y `*appPermiso="'Eliminar'"` (= `Seguridad:Eliminar`, `.html:307`) | `deleting()` | `confirmDelete()` |
 | Botón volver | Cabecera | Siempre | — | `/roles` |
 
@@ -754,20 +780,20 @@ Los pasos de guardado no son atómicos: si falla un paso intermedio, los anterio
 
 | Situación | Tipo | Texto exacto (clave) | Fuente |
 |---|---|---|---|
-| Crear o editar correctamente | Éxito | «Rol guardado correctamente» (`roles.detail.save-success`) | `.ts:276,291` |
-| Al crear o editar, la API responde `Rol.PermisosPropios` (no ampliar los permisos de un rol que tú tienes asignado; desde `37d053d` también al crear) | Error | «No se pueden ampliar los permisos de un rol que la propia cuenta tiene asignado» (`roles.detail.permisos-propios-error`) | `.ts:23-27`, `:293`, `:313` |
-| Al crear o editar, la API responde `Rol.DuplicateName` (desde `37d053d`) | Error | «Ya existe un rol con ese nombre.» (`roles.detail.duplicate-name`, `public/i18n/roles/es.json:15`) | `.ts:23-27`, `:293`, `:313` |
-| Al crear o editar, la API responde `Permiso.Duplicate` (desde `37d053d`) | Error | «Ese permiso ya está asignado al rol.» (`roles.detail.permiso-duplicado`, `es.json:16`) | `.ts:23-27`, `:293`, `:313` |
+| Crear o editar correctamente | Éxito | «Rol guardado correctamente» (`roles.detail.save-success`) | `.ts:286,301` |
+| Al crear o editar, la API responde `Rol.PermisosPropios` (no ampliar los permisos de un rol que tú tienes asignado; desde `37d053d` también al crear) | Error | «No se pueden ampliar los permisos de un rol que la propia cuenta tiene asignado» (`roles.detail.permisos-propios-error`) | `.ts:23-27`, `:291`, `:311` |
+| Al crear o editar, la API responde `Rol.DuplicateName` (desde `37d053d`) | Error | «Ya existe un rol con ese nombre.» (`roles.detail.duplicate-name`, `public/i18n/roles/es.json:23`) | `.ts:23-27`, `:291`, `:311` |
+| Al crear o editar, la API responde `Permiso.Duplicate` (desde `37d053d`) | Error | «Ese permiso ya está asignado al rol.» (`roles.detail.permiso-duplicado`, `es.json:24`) | `.ts:23-27`, `:291`, `:311` |
 | `Db.Duplicado` / `Db.ReferenciaInvalida` / `Db.ValorInvalido` al guardar (vía `saveErrorKey`, desde `37d053d`) | Error | Textos de `errors.dbDuplicado`, `errors.dbReferenciaInvalida`, `errors.dbValorInvalido` | `save-error-key.util.ts:4-9` |
-| Cualquier otro error al crear o editar | Error | «Error al guardar el rol» (`roles.detail.save-error`) | `.ts:293`, `:313` |
+| Cualquier otro error al crear o editar | Error | «Error al guardar el rol» (`roles.detail.save-error`) | `.ts:291`, `:311` |
 | Eliminación correcta | Éxito | «Rol eliminado correctamente» (`roles.detail.delete-success`); navega a `/roles` | `.ts:336` |
-| Error al eliminar con `Rol.InUse` (cuentas vinculadas, RN-ROL-008; desde `37d053d`) | Error | «No se puede eliminar el rol porque tiene cuentas de usuario vinculadas.» (`roles.detail.delete-in-use`, `es.json:19`) | `.ts:30-32`, `:341` |
+| Error al eliminar con `Rol.InUse` (cuentas vinculadas, RN-ROL-008; desde `37d053d`) | Error | «No se puede eliminar el rol porque tiene cuentas de usuario vinculadas.» (`roles.detail.delete-in-use`, `es.json:27`) | `.ts:30-32`, `:341` |
 | Otro error al eliminar | Error | «Error al eliminar el rol» (`roles.detail.delete-error`) | `.ts:341` |
-| Error al cargar el rol | Error | «Error al cargar el rol» (`roles.detail.load-error`) | `.ts:130` |
-| Error al cargar permisos | Error (con referencia de seguimiento si la respuesta trae `traceId`) | «Error al cargar los permisos» (`roles.permisos.load-error`) | `.ts:169` |
-| Error al cargar sucursales | Error (ídem) | «Error al cargar las sucursales» (`roles.configuracion.sucursales-load-error`) | `.ts:145` |
+| Error al cargar el rol | Error | «Error al cargar el rol» (`roles.detail.load-error`) | `.ts:140` |
+| Error al cargar permisos | Error (con referencia de seguimiento si la respuesta trae `traceId`) | «Error al cargar los permisos» (`roles.permisos.load-error`) | `.ts:179` |
+| Error al cargar sucursales | Error (ídem) | «Error al cargar las sucursales» (`roles.configuracion.sucursales-load-error`) | `.ts:155` |
 
-Desde `37d053d` esta pantalla usa `saveErrorKey` (con los mapas `SAVE_ERROR_KEYS` y `DELETE_ERROR_KEYS`), de modo que los códigos `Db.*` sí se traducen al guardar y al eliminar. Las demás citas de línea de `roles-detail.component.ts` de esta ficha (fuera de la tabla de mensajes) corresponden a `eeffbb6`: ese commit las desplazó unas 9 a 12 líneas y no se recalcularon.
+Desde `37d053d` esta pantalla usa `saveErrorKey` (con los mapas `SAVE_ERROR_KEYS` y `DELETE_ERROR_KEYS`), de modo que los códigos `Db.*` sí se traducen al guardar y al eliminar.
 
 **Llamadas a la API**
 
@@ -836,9 +862,9 @@ Resumen de lo que se puede hacer sobre una cuenta (comprobado en las fichas):
 - **Cómo se llega:** menú lateral, grupo «Administración» → «Cuentas de Usuario» (`nav.cuentasUsuario`, `sidebar-data.ts:41-45`); volver desde el detalle.
 - **Permiso de ruta:** `Seguridad:Leer`.
 - **Migas y cabecera:** título «Cuentas de Usuario» (`cuentas.title`); migas «Inicio» / «Administración» / «Cuentas de Usuario» (`breadcrumbs.cuentas`, activa); sin botón volver. Tarjeta «Búsqueda de Cuentas» (`cuentas.search.title`) con subtítulo común.
-- **Modos:** uno. Resultados tras «Buscar» o con estado guardado (§0).
+- **Modos:** uno. Al entrar comprueba si existen cuentas (`comprobarSiHayRegistros()`, `.ts:66,77-82`); si no hay ninguna (`sinRegistros()`), muestra el estado vacío inicial; los resultados aparecen tras «Buscar» o con estado guardado (§0).
 
-**Filtros de búsqueda** (`.ts:45-50`, `.html:27-77`)
+**Filtros de búsqueda** (`.ts:46-51`, `.html:26-77`)
 
 | Etiqueta (clave) | Control | Tipo | Opciones o formato | Valor inicial |
 |---|---|---|---|---|
@@ -847,35 +873,40 @@ Resumen de lo que se puede hacer sobre una cuenta (comprobado en las fichas):
 | Cuenta Activa (`cuentas.fields.cuentaActiva`) | `cuentaActiva` | Select | «—» (sin filtro), «Activa» (`cuentas.status.active`), «Inactiva» (`cuentas.status.inactive`) | Nulo (sin filtro) |
 | Bloqueado (`cuentas.fields.bloqueado`) | `bloqueado` | Select | «—», «Sí» (`generic-labels.yes`), «No» (`generic-labels.no`) | Nulo |
 
-«Limpiar» vacía los cuatro filtros, oculta la tabla, vuelve a la página 1 y borra el estado guardado.
+«Limpiar» vacía los cuatro filtros, oculta la tabla, vuelve a la página 1 y borra el estado guardado (`.ts:117-124`).
 
-**Tabla de resultados** (`.html:97-194`)
+**Tabla de resultados y estados vacíos** (`.html:97-220`)
 
 | Encabezado (clave) | Dato | Formato | Enlace |
 |---|---|---|---|
 | Usuario (`cuentas.table.nombreUsuario`) | `nombreUsuario` | Texto | Sí → `/cuentas/:id` |
 | Empleado (`cuentas.table.empleado`) | `nombreEmpleado` | Texto | No |
 | Estado (`cuentas.table.cuentaActiva`) | `cuentaActiva` | Solo icono: `check_circle` (activa) o `cancel` (inactiva) | No |
-| Bloqueado (`cuentas.table.bloqueado`) | `bloqueadoHasta` | Solo icono: `lock` si la fecha de bloqueo es posterior a la hora actual del navegador (`isBloqueado`, `.ts:123-126`), `lock_open` si no | No |
+| Bloqueado (`cuentas.table.bloqueado`) | `bloqueadoHasta` | Solo icono: `lock` si la fecha de bloqueo es posterior a la hora actual del navegador (`isBloqueado`, `.ts:136-139`), `lock_open` si no | No |
 | Intentos (`cuentas.table.intentosFallidos`) | `intentosFallidos` | Número | No |
 
-Encabezado «Resultados (N)». Paginación 10/25/50. **Sin resultados** la fila vacía dice «Resultados» (`generic-labels.results`, `.html:178`). No hay botón «Exportar»; el paginador va solo, a la derecha.
+- **Sin registros en la empresa (`sinRegistros()` verdadero, `.html:97-112`):** `<app-empty-state menuRoute="/cuentas">` con título «Aún no tienes cuentas de usuario registradas» (`cuentas.empty.title`), texto «Con una cuenta, un empleado puede iniciar sesión.» (`cuentas.empty.text`) y botón «Crear primera cuenta» (`cuentas.empty.action`, con `*appPermiso="'Crear'"`).
+- **Búsqueda sin coincidencias (`showResults()` verdadero y `totalCount() === 0`, `.html:118-132`):** bajo «Resultados (0)», `<app-empty-state menuRoute="/cuentas">` con título «Ninguna cuenta coincide con tu búsqueda» (`cuentas.empty.noMatchTitle`), texto «Prueba con menos filtros o revisa lo que escribiste.» (`cuentas.empty.noMatchText`) y botón «Limpiar filtros» (`cuentas.empty.clearFilters`); se ocultan la tabla (`.html:133`) y el paginador (`.html:205-218`).
+- **Con resultados (`totalCount() > 0`):** encabezado «Resultados (N)», tabla y paginador 10/25/50 (sin botón «Exportar»).
 
 **Botones y acciones**
 
 | Texto (clave) | Dónde | Visible cuando | Deshabilitado cuando | Qué hace |
 |---|---|---|---|---|
 | Nuevo (`actions.new`), icono `add` | Encabezado de la tarjeta de filtros | `*appPermiso="'Crear'"` (= `Seguridad:Crear`, `.html:18`) | Nunca | `goToNew()` → `/cuentas/nueva` |
+| Crear primera cuenta (`cuentas.empty.action`), icono `add` | `<app-empty-state>` de `sinRegistros()` | `sinRegistros()` y `*appPermiso="'Crear'"` (`.html:104`) | Nunca | `goToNew()` → `/cuentas/nueva` |
 | Limpiar (`actions.clear`) | Pie de filtros | Siempre | Nunca | `clear()` |
 | Buscar (`actions.search`) | Pie de filtros | Siempre | `loading()` | `search()` → `GET /api/v1/cuentas` |
+| Limpiar filtros (`cuentas.empty.clearFilters`) | `<app-empty-state>` de búsqueda sin coincidencias | `showResults()` y `totalCount() === 0` (`.html:124-130`) | Nunca | `clear()` |
 
-**Diálogos que abre:** ninguno. **Mensajes al usuario:** falla la búsqueda → «Error al buscar cuentas» (`cuentas.search.search-error`, `.ts:99`).
+**Diálogos que abre:** ninguno. **Mensajes al usuario:** falla la búsqueda → «Error al buscar cuentas» (`cuentas.search.search-error`, `.ts:112`).
 
 **Llamadas a la API**
 
 | Cuándo | Método | Verbo y URL | Permiso |
 |---|---|---|---|
-| Buscar / paginar | `CuentaService.search` (`app/pages/seguridad/services/cuenta.service.ts:15-24`) | `GET /api/v1/cuentas?pageNumber&pageSize[&nombreUsuario][&nombreEmpleado][&cuentaActiva][&bloqueado]` (los booleanos se envían también si son `false`) | `Seguridad:Leer` (`CuentasController.cs:19`) |
+| Al entrar (`comprobarSiHayRegistros`) | `CuentaService.search` (`app/pages/seguridad/services/cuenta.service.ts:15-24`) | `GET /api/v1/cuentas?pageNumber=1&pageSize=1` | `Seguridad:Leer` (`CuentasController.cs:19`) |
+| Buscar / paginar | `CuentaService.search` (`:15-24`) | `GET /api/v1/cuentas?pageNumber&pageSize[&nombreUsuario][&nombreEmpleado][&cuentaActiva][&bloqueado]` (los booleanos se envían también si son `false`) | `Seguridad:Leer` (`CuentasController.cs:19`) |
 
 **Exportación y carga masiva:** no hay (la clave `cuentas.search.export-filename` no se usa).
 
@@ -914,58 +945,58 @@ La contraseña inicial **la define quien crea la cuenta**; no se genera, no se m
 | Empleado (`cuentas.fields.empleado`) | `nombreEmpleado` | Texto |
 | Intentos Fallidos (`cuentas.fields.intentosFallidos`) | `intentosFallidos` | Número |
 | Cuenta Activa (`cuentas.fields.cuentaActiva`) | `cuentaActiva` | «Activa» o «Inactiva» (`cuentas.status.*`) |
-| Bloqueado (`cuentas.fields.bloqueado`) | calculado | «Sí» si `bloqueadoHasta` es posterior a ahora, si no «No» (`generic-labels.yes/no`; `isBloqueado()`, `.ts:257-261`) |
+| Bloqueado (`cuentas.fields.bloqueado`) | calculado | «Sí» si `bloqueadoHasta` es posterior a ahora, si no «No» (`generic-labels.yes/no`; `isBloqueado()`, `.ts:259-263`) |
 | Requiere Cambio de Clave (`cuentas.fields.requiresCambio`) | `requiereCambioClave` | «Sí» / «No» |
 | Bloqueado Hasta (`cuentas.fields.bloqueadoHasta`) | `bloqueadoHasta` | `dd/MM/yyyy HH:mm`; solo se muestra si la cuenta tiene fecha de bloqueo (aunque ya haya pasado) |
 | Creado el (`cuentas.fields.createdAt`) | `createdAt` | `dd/MM/yyyy` |
 
-**Campos en modo editar** (`editForm`, `.ts:103-107`, `.html:207-281`)
+**Campos en modo editar** (`editForm`, `.ts:103-107`, `.html:207-286`)
 
 | Etiqueta (clave) | `formControlName` | Control | Qué hace al guardar |
 |---|---|---|---|
 | Cuenta Activa (`cuentas.fields.cuentaActiva`) | `cuentaActiva` | Interruptor (`mat-slide-toggle`, color primario); inicia con el valor actual | Activa o desactiva la cuenta. Una cuenta desactivada no puede iniciar sesión ni renovar la sesión (RN-CTA-012) |
-| Forzar Cambio de Contraseña (`cuentas.fields.forzarCambioClave`) | `forzarCambioClave` | Interruptor (color de advertencia). Desde `sofia-web-spa` `7070e1a` refleja la cuenta: inicia encendido y **deshabilitado** si la cuenta ya requiere cambio de clave (`requiereCambioClave`), con la nota «Ya requiere cambio de clave; se quita cuando el usuario la cambie.» (`cuentas.fields.forzarCambioClaveActivo`, `public/i18n/cuentas/es.json:34`; `cuentas-detail.component.html:234-245`, `.ts:148-159`); si no la requiere, inicia apagado | Si queda encendido, el usuario tendrá que cambiar la clave en su próximo ingreso. Solo se puede encender: la API lo apaga cuando el usuario cambia la clave (RN-CTA-011). Antes de `7070e1a` el interruptor siempre iniciaba apagado. **No verificado en la aplicación.** |
+| Forzar Cambio de Contraseña (`cuentas.fields.forzarCambioClave`) | `forzarCambioClave` | Interruptor (color de advertencia). Desde `sofia-web-spa` `7070e1a` refleja la cuenta: inicia encendido y **deshabilitado** si la cuenta ya requiere cambio de clave (`requiereCambioClave`), con la nota «Ya requiere cambio de clave; se quita cuando el usuario la cambie.» (`cuentas.fields.forzarCambioClaveActivo`, `public/i18n/cuentas/es.json:42`; `cuentas-detail.component.html:234-245`, `.ts:146-156`); si no la requiere, inicia apagado | Si queda encendido, el usuario tendrá que cambiar la clave en su próximo ingreso. Solo se puede encender: la API lo apaga cuando el usuario cambia la clave (RN-CTA-011). Antes de `7070e1a` el interruptor siempre iniciaba apagado. **No verificado en la aplicación.** |
 | Resetear Intentos Fallidos (`cuentas.fields.resetearIntentos`) | `resetearIntentos` | Casilla; inicia siempre desmarcada | Pone los intentos fallidos en 0 y quita el bloqueo. Es la forma de **desbloquear** una cuenta |
 | Nombre de Usuario / Empleado | — | Texto deshabilitado | No se pueden cambiar |
 
-**Tarjeta «Roles Asignados»** (`cuentas.roles.title`, subtítulo «Gestiona los roles de acceso de esta cuenta», `.html:284-314`). En modo ver, o en editar sin `Seguridad:AsignarRoles` (`puedeAsignarRoles`, `.ts:59`), muestra un campo deshabilitado con el nombre del rol actual o «Sin roles asignados» (`cuentas.roles.empty`). En editar con ese permiso muestra un buscador (placeholder «Agregar rol...», `cuentas.roles.add-placeholder`; mínimo 0 letras, así que lista roles sin escribir; consulta `GET /api/v1/roles?nombreRol=…&pageSize=20`, `Seguridad:Leer`) con el rol actual como texto inicial. La pantalla maneja **un solo rol**: `currentRol` es el primero de la lista (`.ts:77`); si eliges otro, «Guardar» quita el actual y asigna el nuevo. Vaciar el buscador **no quita** el rol (sin rol elegido no se hace nada, `.ts:198-200`): desde esta pantalla no se puede dejar una cuenta sin rol.
+**Tarjeta «Roles Asignados»** (`cuentas.roles.title`, subtítulo «Gestiona los roles de acceso de esta cuenta», `.html:289-321`). En modo ver, o en editar sin `Seguridad:AsignarRoles` (`puedeAsignarRoles`, `.ts:59`), muestra un campo deshabilitado con el nombre del rol actual o «Sin roles asignados» (`cuentas.roles.empty`). En editar con ese permiso muestra un buscador (placeholder «Agregar rol...», `cuentas.roles.add-placeholder`; mínimo 0 letras, así que lista roles sin escribir; consulta `GET /api/v1/roles?nombreRol=…&pageSize=20`, `Seguridad:Leer`) con el rol actual como texto inicial. La pantalla maneja **un solo rol**: `currentRol` es el primero de la lista (`.ts:77`); si eliges otro, «Guardar» quita el actual y asigna el nuevo. Vaciar el buscador **no quita** el rol (sin rol elegido no se hace nada, `.ts:200-202`): desde esta pantalla no se puede dejar una cuenta sin rol.
 
-**Tarjeta «Sucursales Asignadas»** (`cuentas.sucursales.title`, subtítulo «Sucursales adicionales donde esta cuenta puede operar, además de la sucursal base de su empleado», `.html:317-358`). Lista el nombre de cada sucursal asignada; vacía: «Sin sucursales adicionales asignadas» (`cuentas.sucursales.empty`). En modo editar cada fila tiene un botón con icono `delete` (tooltip y etiqueta «Quitar sucursal», `cuentas.sucursales.remove-tooltip`) y bajo la lista un buscador (placeholder «Agregar sucursal...», `cuentas.sucursales.add-placeholder`; mínimo 0 letras; consulta `GET /api/v1/sucursales?nombre=…&pageSize=20`, `Sucursales:Leer`, y oculta las ya asignadas). **Agregar o quitar se aplica de inmediato** (`POST` / `DELETE` y recarga), sin pulsar «Guardar» y sin confirmación.
+**Tarjeta «Sucursales Asignadas»** (`cuentas.sucursales.title`, subtítulo «Sucursales adicionales donde esta cuenta puede operar, además de la sucursal base de su empleado», `.html:324-365`). Lista el nombre de cada sucursal asignada; vacía: «Sin sucursales adicionales asignadas» (`cuentas.sucursales.empty`). En modo editar cada fila tiene un botón con icono `delete` (tooltip y etiqueta «Quitar sucursal», `cuentas.sucursales.remove-tooltip`) y bajo la lista un buscador (placeholder «Agregar sucursal...», `cuentas.sucursales.add-placeholder`; mínimo 0 letras; consulta `GET /api/v1/sucursales?nombre=…&pageSize=20`, `Sucursales:Leer`, y oculta las ya asignadas). **Agregar o quitar se aplica de inmediato** (`POST` / `DELETE` y recarga), sin pulsar «Guardar» y sin confirmación.
 
 **Botones y acciones**
 
 | Texto (clave) | Dónde | Visible cuando | Deshabilitado cuando | Qué hace |
 |---|---|---|---|---|
 | Editar (`actions.edit`) | Encabezado de la tarjeta de datos | Modo ver y `*appPermiso="'Actualizar'"` (= `Seguridad:Actualizar`, `.html:107`) | Nunca | `enterEditMode()` |
-| Cancelar (`actions.cancel`) | Pie de la tarjeta de datos | Crear o editar | Nunca | `cancelEdit()`: en crear navega a `/cuentas`; en editar descarta el rol elegido y restaura los tres controles (`.ts:154-169`) |
-| Guardar (`actions.save`) | Ídem | Crear o editar | `saving()` | `save()` (`.ts:171-220`). **Crear:** marca todo; si falta empleado o el formulario es inválido no envía; `POST /api/v1/cuentas` con `{ empleadoId, nombreUsuario, password }`; aviso y navega a `/cuentas/:id`. **Editar:** `PUT /api/v1/cuentas/:id` con `{ cuentaActiva, forzarCambioClave, resetearIntentos }`; luego, si elegiste un rol distinto, `DELETE …/roles/{rolActual}` seguido de `POST …/roles/{rolNuevo}`; al final aviso, vuelve a modo ver y recarga |
-| Eliminar (`actions.delete`; spinner mientras elimina) | Pie, tras Guardar | Solo editar y `*appPermiso="'Eliminar'"` (= `Seguridad:Eliminar`, `.html:268`) | `deleting()` | `confirmDelete()` |
+| Cancelar (`actions.cancel`) | Pie de la tarjeta de datos | Crear o editar | Nunca | `cancelEdit()`: en crear navega a `/cuentas`; en editar descarta el rol elegido y restaura los tres controles (`.ts:162-171`) |
+| Guardar (`actions.save`) | Ídem | Crear o editar | `saving()` | `save()` (`.ts:173-222`). **Crear:** marca todo; si falta empleado o el formulario es inválido no envía; `POST /api/v1/cuentas` con `{ empleadoId, nombreUsuario, password }`; aviso y navega a `/cuentas/:id`. **Editar:** `PUT /api/v1/cuentas/:id` con `{ cuentaActiva, forzarCambioClave, resetearIntentos }`; luego, si elegiste un rol distinto, `DELETE …/roles/{rolActual}` seguido de `POST …/roles/{rolNuevo}`; al final aviso, vuelve a modo ver y recarga |
+| Eliminar (`actions.delete`; spinner mientras elimina) | Pie, tras Guardar | Solo editar y `*appPermiso="'Eliminar'"` (= `Seguridad:Eliminar`, `.html:273`) | `deleting()` | `confirmDelete()` |
 | Quitar sucursal (icono `delete`) | Fila de sucursal | Solo editar | Mientras se quita esa fila | `removeSucursal(id)` → `DELETE /api/v1/cuentas/{id}/sucursales/{sucursalId}` |
 | Botón volver | Cabecera | Siempre | — | `/cuentas` |
 
-**Diálogos que abre:** `ConfirmDialogComponent` (ancho por defecto) al pulsar «Eliminar»: título «Eliminar cuenta» (`cuentas.detail.confirm-delete-title`), mensaje «¿Estás seguro de que deseas eliminar esta cuenta de usuario? Esta acción no se puede deshacer.» (`cuentas.detail.confirm-delete-message`). Los textos de botón que pasa el componente (`confirmText`/`cancelText`, `.ts:233-234`) no coinciden con los campos que lee el diálogo (`confirmButtonText`/`cancelButtonText`, `confirm-dialog.component.ts:12-13`), por lo que el usuario ve los botones por defecto «Confirmar» y «Cancelar», no «Eliminar» y «Cancelar» de `cuentas.detail.confirm-delete-confirm` / `confirm-delete-cancel`. Confirmar → `DELETE /api/v1/cuentas/{id}`.
+**Diálogos que abre:** `ConfirmDialogComponent` (ancho por defecto) al pulsar «Eliminar»: título «Eliminar cuenta» (`cuentas.detail.confirm-delete-title`), mensaje «¿Estás seguro de que deseas eliminar esta cuenta de usuario? Esta acción no se puede deshacer.» (`cuentas.detail.confirm-delete-message`). Los textos de botón que pasa el componente (`confirmText`/`cancelText`, `.ts:235-236`) no coinciden con los campos que lee el diálogo (`confirmButtonText`/`cancelButtonText`, `confirm-dialog.component.ts:12-13`), por lo que el usuario ve los botones por defecto «Confirmar» y «Cancelar», no «Eliminar» y «Cancelar» de `cuentas.detail.confirm-delete-confirm` / `confirm-delete-cancel`. Confirmar → `DELETE /api/v1/cuentas/{id}`.
 
 **Mensajes al usuario.** Los errores usan `showServerError`: si la respuesta trae `traceId` se muestra el mensaje con la referencia de seguimiento ([`producto/pantallas/acceso-layout-y-compartidos` §6.11](acceso-layout-y-compartidos.md)); si no, un aviso de error simple. Desde `sofia-web-spa` `37d053d` el alta, la edición, la eliminación y las sucursales traducen los siete códigos de `ERROR_KEYS` (`.ts:23-31`; los dos nuevos son `Auth.DuplicateAccount` y `Auth.DuplicateUsername`).
 
 | Situación | Tipo | Texto exacto (clave) | Fuente |
 |---|---|---|---|
-| Crear o editar correctamente | Éxito | «Cuenta guardada correctamente» (`cuentas.detail.save-success`) | `.ts:181,210` |
-| Al crear, la API responde `Auth.DuplicateAccount` (el empleado ya tiene cuenta; desde `sofia-web-spa` `37d053d`) | Error | «Este empleado ya tiene una cuenta de usuario vinculada.» (`cuentas.errors.duplicate-account`, `public/i18n/cuentas/es.json:64`) | `.ts:29`, `:190` |
-| Al crear, la API responde `Auth.DuplicateUsername` (desde `37d053d`) | Error | «Ya existe una cuenta con ese nombre de usuario.» (`cuentas.errors.duplicate-username`, `es.json:65`) | `.ts:30`, `:190` |
-| Error al crear, código no mapeado (desde `37d053d` el alta usa el mismo mapa que la edición) | Error | «Error al guardar la cuenta» (`cuentas.detail.save-error`) | `.ts:190` |
-| Error al editar o al cambiar el rol, código no mapeado | Error | «Error al guardar la cuenta» (`cuentas.detail.save-error`) | `.ts:220` |
+| Crear o editar correctamente | Éxito | «Cuenta guardada correctamente» (`cuentas.detail.save-success`) | `.ts:183,212` |
+| Al crear, la API responde `Auth.DuplicateAccount` (el empleado ya tiene cuenta; desde `sofia-web-spa` `37d053d`) | Error | «Este empleado ya tiene una cuenta de usuario vinculada.» (`cuentas.errors.duplicate-account`, `public/i18n/cuentas/es.json:72`) | `.ts:29`, `:188` |
+| Al crear, la API responde `Auth.DuplicateUsername` (desde `37d053d`) | Error | «Ya existe una cuenta con ese nombre de usuario.» (`cuentas.errors.duplicate-username`, `es.json:73`) | `.ts:30`, `:188` |
+| Error al crear, código no mapeado (desde `37d053d` el alta usa el mismo mapa que la edición) | Error | «Error al guardar la cuenta» (`cuentas.detail.save-error`) | `.ts:188` |
+| Error al editar o al cambiar el rol, código no mapeado | Error | «Error al guardar la cuenta» (`cuentas.detail.save-error`) | `.ts:218` |
 | Código `Rol.AutoAsignacion` | Error | «Una cuenta no puede modificar sus propios roles» (`cuentas.errors.auto-asignacion`) | `.ts:24` |
 | Código `Rol.AdminReservado` | Error | «Solo un administrador puede asignar o quitar el rol Admin» (`cuentas.errors.admin-reservado`) | `.ts:25` |
 | Código `Cuenta.AdminProtegida` | Error | «Solo un administrador puede modificar o eliminar la cuenta de un administrador» (`cuentas.errors.admin-protegida`) | `.ts:26` |
 | Código `Auth.CuentaNotFound` | Error | «La cuenta no existe» (`cuentas.errors.cuenta-not-found`) | `.ts:27` |
 | Código `Sucursal.NotFound` | Error | «La sucursal no existe» (`cuentas.errors.sucursal-not-found`) | `.ts:28` |
-| Eliminación correcta | Éxito | «Cuenta eliminada correctamente» (`cuentas.detail.delete-success`); navega a `/cuentas` | `.ts:247` |
-| Error al eliminar, código no mapeado | Error | «Error al eliminar la cuenta» (`cuentas.detail.delete-error`) | `.ts:252` |
-| Sucursal asignada | Éxito | «Sucursal asignada correctamente» (`cuentas.sucursales.assign-success`) | `.ts:274` |
-| Error al asignar sucursal, código no mapeado | Error | «Error al asignar la sucursal» (`cuentas.sucursales.assign-error`) | `.ts:279` |
-| Sucursal quitada | Éxito | «Sucursal eliminada correctamente» (`cuentas.sucursales.remove-success`) | `.ts:290` |
-| Error al quitar sucursal, código no mapeado | Error | «Error al eliminar la sucursal» (`cuentas.sucursales.remove-error`) | `.ts:295` |
-| Error al cargar la cuenta | Error | «Error al cargar la cuenta» (`cuentas.detail.load-error`) | `.ts:140` |
+| Eliminación correcta | Éxito | «Cuenta eliminada correctamente» (`cuentas.detail.delete-success`); navega a `/cuentas` | `.ts:249` |
+| Error al eliminar, código no mapeado | Error | «Error al eliminar la cuenta» (`cuentas.detail.delete-error`) | `.ts:254` |
+| Sucursal asignada | Éxito | «Sucursal asignada correctamente» (`cuentas.sucursales.assign-success`) | `.ts:276` |
+| Error al asignar sucursal, código no mapeado | Error | «Error al asignar la sucursal» (`cuentas.sucursales.assign-error`) | `.ts:281` |
+| Sucursal quitada | Éxito | «Sucursal eliminada correctamente» (`cuentas.sucursales.remove-success`) | `.ts:292` |
+| Error al quitar sucursal, código no mapeado | Error | «Error al eliminar la sucursal» (`cuentas.sucursales.remove-error`) | `.ts:297` |
+| Error al cargar la cuenta | Error | «Error al cargar la cuenta» (`cuentas.detail.load-error`) | `.ts:136` |
 
 Un usuario sin rol Admin que edite o elimine la cuenta de un administrador recibirá `Cuenta.AdminProtegida` al pulsar «Guardar».
 
@@ -993,20 +1024,19 @@ Un usuario sin rol Admin que edite o elimine la cuenta de un administrador recib
 
 **Observaciones**
 - Discrepancias: el aviso de longitud máxima del usuario dice 100 y el validador es 50 (RN-CTA-003); la contraseña pide 8 a 128 pero solo avisa si está vacía (RN-CTA-004).
-- La fila de «sin resultados» de la búsqueda muestra «Resultados» (§5.1).
 - Claves sin uso: `cuentas.detail.title-new`, `title-edit`, `cuentas.fields.roles`, `fields.sucursales` y `cuentas.roles.assign-*` / `remove-*` (ver §9).
 
 ---
 
 ## 6. Series fiscales
 
-Carpeta `app/pages/series-fiscales`. Componentes enrutados: `SeriesFiscalesSearchComponent` y `SeriesFiscalesDetailComponent` (rutas `nueva` y `:id`) (`app/pages/series-fiscales/series-fiscales.routes.ts`). El módulo de permisos es `SeriesFiscales` (`route-permissions.ts:25`). No hay carga masiva de series.
+Carpeta `app/pages/series-fiscales`. Componentes enrutados: `SeriesFiscalesSearchComponent` y `SeriesFiscalesDetailComponent` (rutas `nueva` y `:id`) (`app/pages/series-fiscales/series-fiscales.routes.ts`). El módulo de permisos es `SeriesFiscales` (`route-permissions.ts:26`). No hay carga masiva de series.
 
-**Scope i18n y prefijo de claves.** Los componentes cargan el scope `series-fiscales` (`provideTranslocoScope('series-fiscales')`, archivo `public/i18n/series-fiscales/es.json`) y leen con `read: 'seriesFiscales'`; las claves que usa el código en TypeScript llevan el prefijo `seriesFiscales.` (por ejemplo `seriesFiscales.detail.save-error`). En este documento se escribe esa forma, que es la que aparece en el código (`series-fiscales-search.component.ts:82`, `series-fiscales-detail.component.ts:35-41`).
+**Scope i18n y prefijo de claves.** Los componentes cargan el scope `series-fiscales` (`provideTranslocoScope('series-fiscales')`, archivo `public/i18n/series-fiscales/es.json`) y leen con `read: 'seriesFiscales'`; las claves que usa el código en TypeScript llevan el prefijo `seriesFiscales.` (por ejemplo `seriesFiscales.detail.save-error`). En este documento se escribe esa forma, que es la que aparece en el código (`series-fiscales-search.component.ts:80`, `series-fiscales-detail.component.ts:35-41`).
 
 **Tipos de comprobante y prefijos permitidos** (comprobado en el modelo del SPA, `app/pages/series-fiscales/models/serie-fiscal.model.ts`):
 - El SPA ofrece cuatro tipos (`TIPOS_CONFIGURABLES`, `:18-23`): «Boleta» (`seriesFiscales.tipos.Boleta`), «Factura» (`tipos.Factura`), «Nota de Crédito» (`tipos.NotaCredito`) y «Proforma» (`tipos.Proforma`). El enumerado también define `Ticket`, `NotaDebito` y valores sin etiqueta en el idioma (`:9-16`), que no se pueden elegir ni filtrar.
-- Prefijo: exactamente 4 caracteres, solo mayúsculas A-Z y dígitos (`^[A-Z0-9]{4}$`). Boleta empieza con B, Factura con F, Nota de Crédito con B o F, Proforma sin restricción de letra (`esPrefijoValido`, `:69-81`). Texto de ayuda: «4 caracteres en mayúsculas. Boleta empieza con B, Factura con F, Nota de Crédito con B o F.» (`seriesFiscales.detail.prefijo-hint`).
+- Prefijo: exactamente 4 caracteres, solo mayúsculas A-Z y dígitos (`^[A-Z0-9]{4}$`). Boleta empieza con B, Factura con F, Nota de Crédito con B o F, Proforma sin restricción de letra (`esPrefijoValido`, `:69-81`). Texto de ayuda (`seriesFiscales.detail.prefijo-hint`, `public/i18n/series-fiscales/es.json:27`, actualizado en `526bc8f`): «4 caracteres en mayúsculas. Boletas: empiezan con B. Facturas: con F. Notas de crédito: B si anulan boletas, F si anulan facturas.».
 - Correlativo: entero mayor o igual a 0; es el último número emitido y el siguiente comprobante usa ese valor + 1 (`seriesFiscales.detail.correlativo-hint`).
 - Estado: «Activa» o «Inactiva» (`seriesFiscales.estados.*`).
 - Sucursal: obligatoria; una serie pertenece a una sucursal.
@@ -1016,24 +1046,24 @@ Carpeta `app/pages/series-fiscales`. Componentes enrutados: `SeriesFiscalesSearc
 
 - **Componente:** `SeriesFiscalesSearchComponent` (`app/pages/series-fiscales/series-fiscales-search/series-fiscales-search.component.ts`, `.html`). Scope `series-fiscales` (alias `seriesFiscales`).
 - **Para qué sirve:** buscar series por sucursal, tipo, estado y prefijo, abrirlas, exportar y entrar a crear.
-- **Cómo se llega:** menú lateral, grupo «SUNAT» → «Series Fiscales» (`nav.seriesFiscales`, `sidebar-data.ts:178-189`); volver desde el detalle.
+- **Cómo se llega:** menú lateral, grupo «SUNAT» → «Series Fiscales» (`nav.seriesFiscales`, `sidebar-data.ts:188-199`); volver desde el detalle.
 - **Permiso de ruta:** `SeriesFiscales:Leer`.
-- **Migas y cabecera:** título «Series Fiscales» (`seriesFiscales.title`); migas «Inicio» / «SUNAT» (`breadcrumbs.sunat`) / «Series Fiscales» (`breadcrumbs.seriesFiscales`, activa); sin botón volver (`.ts:67-71`). Tarjeta «Búsqueda de Series Fiscales» (`seriesFiscales.search.title`) con subtítulo común.
-- **Modos:** uno. Resultados tras «Buscar» o con estado guardado (§0).
-- **Al abrir:** carga hasta 1000 sucursales (`GET /api/v1/sucursales?pageNumber=1&pageSize=1000`) para el filtro de sucursal (`.ts:80-83`); si falla: «No se pudieron cargar las sucursales» (`seriesFiscales.search.sucursales-error`).
+- **Migas y cabecera:** título «Series Fiscales» (`seriesFiscales.title`); migas «Inicio» / «SUNAT» (`breadcrumbs.sunat`) / «Series Fiscales» (`breadcrumbs.seriesFiscales`, activa); sin botón volver (`.ts:64-68`). Tarjeta «Búsqueda de Series Fiscales» (`seriesFiscales.search.title`) con subtítulo común.
+- **Modos:** uno. Al entrar comprueba si existen series fiscales (`comprobarSiHayRegistros()`, `.ts:77,102-107`); si no hay ninguna (`sinRegistros()`), muestra el estado vacío inicial; los resultados aparecen tras «Buscar» o con estado guardado (§0).
+- **Al abrir:** además de comprobar si hay registros, carga hasta 1000 sucursales (`GET /api/v1/sucursales?pageNumber=1&pageSize=1000`) para el filtro de sucursal (`.ts:78-81`); si falla: «No se pudieron cargar las sucursales» (`seriesFiscales.search.sucursales-error`).
 
-**Filtros de búsqueda** (`.ts:60-65`, `.html:30-82`)
+**Filtros de búsqueda** (`.ts:57-62`, `.html:29-82`)
 
 | Etiqueta (clave) | Control | Tipo | Opciones o formato | Valor inicial |
 |---|---|---|---|---|
 | Sucursal (`seriesFiscales.fields.sucursal`) | `sucursalId` | Select | «Todas» (`seriesFiscales.fields.todas`, sin filtro) y el nombre de cada sucursal cargada | Nulo (sin filtro) |
-| Prefijo de Serie (`seriesFiscales.fields.prefijoSerie`) | `prefijoSerie` | Texto con lupa, `maxlength="4"`, Enter busca | Se recorta y se pasa a mayúsculas antes de enviar (`currentFilters`, `.ts:100`); la API lo trata como «contiene» (RN-SER-014) | Vacío |
+| Prefijo de Serie (`seriesFiscales.fields.prefijoSerie`) | `prefijoSerie` | Texto con lupa, `maxlength="4"`, Enter busca | Se recorta y se pasa a mayúsculas antes de enviar (`currentFilters`, `.ts:98`); la API lo trata como «contiene» (RN-SER-014) | Vacío |
 | Tipo de Comprobante (`seriesFiscales.fields.tipoComprobante`) | `tipoComprobante` | Select | «Todos» (`seriesFiscales.fields.todos`), «Boleta», «Factura», «Nota de Crédito», «Proforma» | Nulo |
 | Estado (`seriesFiscales.fields.estadoSerie`) | `estadoSerie` | Select | «Todos», «Activa», «Inactiva» | Nulo |
 
-«Limpiar» vacía los filtros, oculta la tabla, vuelve a la página 1 y borra el estado guardado (`.ts:131-138`).
+«Limpiar» vacía los filtros, oculta la tabla, vuelve a la página 1 y borra el estado guardado (`.ts:139-146`).
 
-**Tabla de resultados** (`.html:102-181`)
+**Tabla de resultados y estados vacíos** (`.html:102-206`)
 
 | Encabezado (clave) | Dato | Formato | Enlace |
 |---|---|---|---|
@@ -1043,16 +1073,20 @@ Carpeta `app/pages/series-fiscales`. Componentes enrutados: `SeriesFiscalesSearc
 | Correlativo Actual (`seriesFiscales.table.correlativoActual`) | `correlativoActual` | Número | No |
 | Estado (`seriesFiscales.table.estadoSerie`) | `estadoSerie` | Texto «Activa» / «Inactiva» | No |
 
-Encabezado «Resultados (N)». Paginación 10/25/50. Sin resultados: «Sin resultados» (`generic-labels.no-results`). Bajo la tabla: «Exportar» y paginador.
+- **Sin registros en la empresa (`sinRegistros()` verdadero, `.html:102-117`):** `<app-empty-state menuRoute="/series-fiscales">` con título «Aún no tienes series fiscales registradas» (`seriesFiscales.empty.title`), texto «Es la numeración de tus comprobantes. Necesitas una de boletas para vender.» (`seriesFiscales.empty.text`) y botón «Crear primera serie» (`seriesFiscales.empty.action`, con `*appPermiso="'Crear'"`).
+- **Búsqueda sin coincidencias (`showResults()` verdadero y `totalCount() === 0`, `.html:123-137`):** bajo «Resultados (0)», `<app-empty-state menuRoute="/series-fiscales">` con título «Ninguna serie coincide con tu búsqueda» (`seriesFiscales.empty.noMatchTitle`), texto «Prueba con menos filtros o revisa lo que escribiste.» (`seriesFiscales.empty.noMatchText`) y botón «Limpiar filtros» (`seriesFiscales.empty.clearFilters`); se ocultan la tabla (`.html:138`) y la barra inferior (`.html:189-204`).
+- **Con resultados (`totalCount() > 0`):** encabezado «Resultados (N)», tabla, «Exportar» y paginador 10/25/50.
 
 **Botones y acciones**
 
 | Texto (clave) | Dónde | Visible cuando | Deshabilitado cuando | Qué hace |
 |---|---|---|---|---|
 | Nuevo (`actions.new`), icono `add` | Encabezado de la tarjeta de filtros | `*appPermiso="'Crear'"` (= `SeriesFiscales:Crear`, `.html:20`) | Nunca | `goToNew()` → `/series-fiscales/nueva` |
+| Crear primera serie (`seriesFiscales.empty.action`), icono `add` | `<app-empty-state>` de `sinRegistros()` | `sinRegistros()` y `*appPermiso="'Crear'"` (`.html:109`) | Nunca | `goToNew()` → `/series-fiscales/nueva` |
 | Limpiar (`actions.clear`) | Pie de filtros | Siempre | Nunca | `clear()` |
 | Buscar (`actions.search`) | Pie de filtros | Siempre | `loading()` | `search()` → `GET /api/v1/seriesfiscales` |
-| Exportar (`actions.export`) | Bajo la tabla | Tras buscar | Nunca | `exportar()` → `POST /api/v1/seriesfiscales/exportar`, descarga `series-fiscales.xlsx` |
+| Limpiar filtros (`seriesFiscales.empty.clearFilters`) | `<app-empty-state>` de búsqueda sin coincidencias | `showResults()` y `totalCount() === 0` (`.html:129-135`) | Nunca | `clear()` |
+| Exportar (`actions.export`) | Bajo la tabla | `showResults()` y `totalCount() > 0` (`.html:189-195`) | Nunca | `exportar()` → `POST /api/v1/seriesfiscales/exportar`, descarga `series-fiscales.xlsx` |
 
 **Diálogos que abre:** ninguno.
 
@@ -1060,19 +1094,20 @@ Encabezado «Resultados (N)». Paginación 10/25/50. Sin resultados: «Sin resul
 
 | Situación | Tipo | Texto exacto (clave) | Fuente |
 |---|---|---|---|
-| Falla la búsqueda | Error | «Error al buscar series fiscales» (`seriesFiscales.search.search-error`) | `.ts:126` |
-| Falla la exportación | Error | «Error al exportar las series fiscales» (`seriesFiscales.search.export-error`) | `.ts:181` |
-| Fallan las sucursales del filtro | Error | «No se pudieron cargar las sucursales» (`seriesFiscales.search.sucursales-error`) | `.ts:82` |
+| Falla la búsqueda | Error | «Error al buscar series fiscales» (`seriesFiscales.search.search-error`) | `.ts:133` |
+| Falla la exportación | Error | «Error al exportar las series fiscales» (`seriesFiscales.search.export-error`) | `.ts:188` |
+| Fallan las sucursales del filtro | Error | «No se pudieron cargar las sucursales» (`seriesFiscales.search.sucursales-error`) | `.ts:80` |
 
 **Llamadas a la API**
 
 | Cuándo | Método | Verbo y URL | Permiso |
 |---|---|---|---|
-| Abrir | `SucursalService.search` | `GET /api/v1/sucursales?pageNumber=1&pageSize=1000` | `Sucursales:Leer` (`SucursalesController.cs:56`) |
-| Buscar / paginar | `SerieFiscalService.search` (`app/pages/series-fiscales/services/serie-fiscal.service.ts:18-27`) | `GET /api/v1/seriesfiscales?pageNumber&pageSize[&sucursalId][&tipoComprobante][&estadoSerie][&prefijoSerie]` (el tipo viaja como número) | `SeriesFiscales:Leer` (`SeriesFiscalesController.cs:18`) |
+| Abrir (`comprobarSiHayRegistros`) | `SerieFiscalService.search` (`app/pages/series-fiscales/services/serie-fiscal.service.ts:18-27`) | `GET /api/v1/seriesfiscales?pageNumber=1&pageSize=1` | `SeriesFiscales:Leer` (`SeriesFiscalesController.cs:18`) |
+| Abrir (sucursales del filtro) | `SucursalService.search` | `GET /api/v1/sucursales?pageNumber=1&pageSize=1000` | `Sucursales:Leer` (`SucursalesController.cs:56`) |
+| Buscar / paginar | `SerieFiscalService.search` (`:18-27`) | `GET /api/v1/seriesfiscales?pageNumber&pageSize[&sucursalId][&tipoComprobante][&estadoSerie][&prefijoSerie]` (el tipo viaja como número) | `SeriesFiscales:Leer` (`SeriesFiscalesController.cs:18`) |
 | Exportar | `exportar` (`:45-47`) | `POST /api/v1/seriesfiscales/exportar` | `SeriesFiscales:Leer` (`:60`) |
 
-**Exportación:** cuerpo `SerieFiscalExportRequest` (`serie-fiscal.model.ts:61-66`): `headers` (6, en orden): «Serie», «Tipo de Comprobante», «Sucursal», «Correlativo Actual», «Estado», «Fecha de Creación» (`seriesFiscales.table.*`); `dateFormat` `dd/MM/yyyy` si el idioma activo es `es`, si no `MM/dd/yyyy` (`.ts:167`); `tipoLabels` (Boleta, Factura, NotaCredito, Proforma → su texto) y `estadoLabels` (Activa, Inactiva → su texto); y los filtros actuales. Archivo «series-fiscales.xlsx» (`seriesFiscales.search.export-filename`). Carga masiva: no existe.
+**Exportación:** cuerpo `SerieFiscalExportRequest` (`serie-fiscal.model.ts:61-66`): `headers` (6, en orden): «Serie», «Tipo de Comprobante», «Sucursal», «Correlativo Actual», «Estado», «Fecha de Creación» (`seriesFiscales.table.*`); `dateFormat` `dd/MM/yyyy` si el idioma activo es `es`, si no `MM/dd/yyyy` (`.ts:174`); `tipoLabels` (Boleta, Factura, NotaCredito, Proforma → su texto) y `estadoLabels` (Activa, Inactiva → su texto); y los filtros actuales. Archivo «series-fiscales.xlsx» (`seriesFiscales.search.export-filename`). Carga masiva: no existe.
 
 **Comportamientos particulares:** `search()` no reinicia la página (§2.1). Solo se cargan 1000 sucursales para el filtro.
 
@@ -1080,31 +1115,31 @@ Encabezado «Resultados (N)». Paginación 10/25/50. Sin resultados: «Sin resul
 
 ### 6.2 `/series-fiscales/nueva` y `/series-fiscales/:id` — Series Fiscales (detalle)
 
-- **Componente:** `SeriesFiscalesDetailComponent` (`app/pages/series-fiscales/series-fiscales-detail/series-fiscales-detail.component.ts`, `.html`). Scope `series-fiscales` (alias `seriesFiscales`). Misma clase para las dos rutas.
+- **Componente:** `SeriesFiscalesDetailComponent` (`app/pages/series-fiscales/series-fiscales-detail/series-fiscales-detail.component.ts`, `.html`, `.scss`). Scope `series-fiscales` (alias `seriesFiscales`). Misma clase para las dos rutas.
 - **Para qué sirve:** crear una serie de numeración fiscal para una sucursal y un tipo de comprobante; ver, editar o eliminar una existente.
 - **Cómo se llega:** «Nuevo» (crear) o el enlace de la serie en la búsqueda.
 - **Permiso de ruta:** `/series-fiscales/nueva` → `SeriesFiscales:Leer` + `SeriesFiscales:Crear`; `/series-fiscales/:id` → `SeriesFiscales:Leer`.
 - **Migas y cabecera:** título «Series Fiscales»; migas «Inicio» / «SUNAT» / «Series Fiscales» (con enlace a `/series-fiscales`); botón volver a `/series-fiscales`.
-- **Modos** (`ngOnInit`, `.ts:109-124`): sin `id` → **crear**; con `id` → **ver** (formulario deshabilitado) y «Editar» → **editar**. Siempre carga las sucursales (hasta 1000) para el selector.
+- **Modos** (`ngOnInit`, `.ts:110-125`): sin `id` → **crear**; con `id` → **ver** (formulario deshabilitado) y «Editar» → **editar**. Siempre carga las sucursales (hasta 1000) para el selector.
 
 | Aspecto | Crear | Ver | Editar (serie sin comprobantes) | Editar (serie que ya emitió comprobantes) |
 |---|---|---|---|---|
 | Encabezado «Series Fiscales» + «Datos del registro» + «Editar» | No | Sí (botón solo con `SeriesFiscales:Actualizar`) | No | No |
-| Campos | Habilitados | Deshabilitados | Los cinco habilitados | **Solo Estado** habilitado; Sucursal, Tipo, Prefijo y Correlativo deshabilitados (`.ts:160-170`) |
+| Campos | Habilitados | Deshabilitados | Los cinco habilitados | **Solo Estado** habilitado; Sucursal, Tipo, Prefijo y Correlativo deshabilitados (`.ts:161-171`) |
 | Aviso | — | — | Ayudas bajo Prefijo y Correlativo | Aviso sobre el formulario: «Esta serie ya emitió comprobantes: solo puedes cambiar su estado.» (`seriesFiscales.detail.locked-hint`, `.html:38-42`), además de las ayudas |
 | Botones | Cancelar, Guardar | Editar | Cancelar, Guardar, Eliminar | Cancelar, Guardar, Eliminar (la API rechazará eliminar) |
 
-**Campos del formulario** (`.ts:92-101`, `.html:44-141`)
+**Campos del formulario** (`.ts:93-102`, `.html:44-141`, `.scss:1-4`)
 
 | Etiqueta (clave) | `formControlName` | Control | Obligatorio | Validaciones | Mensaje de error | Valor inicial al crear |
 |---|---|---|---|---|---|---|
 | Sucursal (`seriesFiscales.fields.sucursal`) | `sucursalId` | Select con todas las sucursales cargadas (hasta 1000) | Sí | `required` | «Este campo es obligatorio» (`general.errors.required`) | Vacío |
 | Tipo de Comprobante (`seriesFiscales.fields.tipoComprobante`) | `tipoComprobante` | Select: Boleta, Factura, Nota de Crédito, Proforma | Sí | `required` | «Este campo es obligatorio» | Boleta |
-| Prefijo de Serie (`seriesFiscales.fields.prefijoSerie`) | `prefijoSerie` | `matInput`, `maxlength="4"`; se convierte a mayúsculas al escribir (`toUpperPrefijo`, `.ts:154-158`) | Sí | `required`; patrón `^[A-Z0-9]{4}$` (`.ts:96`); validador del grupo `prefijoPorTipoValidator` (`.ts:45-50`): si el prefijo es válido en forma pero no corresponde al tipo (Boleta sin B, Factura sin F, Nota de Crédito sin B ni F) marca `prefijoPorTipo` | Vacío: «Este campo es obligatorio». Patrón: «El prefijo debe tener 4 caracteres en mayúsculas y empezar con la letra que exige el tipo de comprobante.» (`seriesFiscales.errors.prefijoInvalido`). Incoherencia con el tipo: el mismo texto `prefijoInvalido`, como mensaje de grupo bajo el campo, una vez que el campo fue tocado (`.html:93-100`). Ayuda (solo al editar o crear): «4 caracteres en mayúsculas. Boleta empieza con B, Factura con F, Nota de Crédito con B o F.» (`seriesFiscales.detail.prefijo-hint`) | Vacío |
-| Correlativo Actual (`seriesFiscales.fields.correlativoActual`) | `correlativoActual` | `matInput type="number" min="0" step="1"` | Sí | `required`, `min(0)`, patrón `^\d+$` (`.ts:97`) | Vacío: «Este campo es obligatorio». Otro fallo: «El correlativo debe ser un número entero mayor o igual a 0.» (`seriesFiscales.errors.correlativoInvalido`). Ayuda: «Último número emitido; el siguiente comprobante usará este valor + 1.» (`seriesFiscales.detail.correlativo-hint`) | 0 |
+| Prefijo de Serie (`seriesFiscales.fields.prefijoSerie`) | `prefijoSerie` | `matInput`, `maxlength="4"`; se convierte a mayúsculas al escribir (`toUpperPrefijo`, `.ts:155-159`) | Sí | `required`; patrón `^[A-Z0-9]{4}$` (`.ts:97`); validador del grupo `prefijoPorTipoValidator` (`.ts:45-50`): si el prefijo es válido en forma pero no corresponde al tipo (Boleta sin B, Factura sin F, Nota de Crédito sin B ni F) marca `prefijoPorTipo` | Vacío: «Este campo es obligatorio». Patrón: «El prefijo debe tener 4 caracteres en mayúsculas y empezar con la letra que exige el tipo de comprobante.» (`seriesFiscales.errors.prefijoInvalido`). Incoherencia con el tipo: el mismo texto `prefijoInvalido`, como mensaje de grupo bajo el campo, una vez que el campo fue tocado (`.html:93-100`). Ayuda (solo al editar o crear, actualizada en `526bc8f`): «4 caracteres en mayúsculas. Boletas: empiezan con B. Facturas: con F. Notas de crédito: B si anulan boletas, F si anulan facturas.» (`seriesFiscales.detail.prefijo-hint`, `public/i18n/series-fiscales/es.json:27`) | Vacío |
+| Correlativo Actual (`seriesFiscales.fields.correlativoActual`) | `correlativoActual` | `matInput type="number" min="0" step="1"` | Sí | `required`, `min(0)`, patrón `^\d+$` (`.ts:98`) | Vacío: «Este campo es obligatorio». Otro fallo: «El correlativo debe ser un número entero mayor o igual a 0.» (`seriesFiscales.errors.correlativoInvalido`). Ayuda: «Último número emitido; el siguiente comprobante usará este valor + 1.» (`seriesFiscales.detail.correlativo-hint`) | 0 |
 | Estado (`seriesFiscales.fields.estadoSerie`) | `estadoSerie` | Select: «Activa», «Inactiva» | Sí | `required` | «Este campo es obligatorio» | Activa |
 
-Las ayudas se muestran solo cuando `isEditMode()` es verdadero (crear incluido). Si la serie ya emitió comprobantes, la API conserva esos cuatro datos aunque el cuerpo los traiga (el SPA los reenvía sin cambios, `getRawValue()`, `.ts:187`).
+Las ayudas se muestran solo cuando `isEditMode()` es verdadero (crear incluido); la hoja de estilos `series-fiscales-detail.component.scss` agrega `margin-bottom: 12px` a cada columna (`.row > div`) para que el texto de ayuda del prefijo pueda ocupar varias líneas sin solaparse (`526bc8f`). Si la serie ya emitió comprobantes, la API conserva esos cuatro datos aunque el cuerpo los traiga (el SPA los reenvía sin cambios, `getRawValue()`, `.ts:188`).
 
 **Botones y acciones**
 
@@ -1112,7 +1147,7 @@ Las ayudas se muestran solo cuando `isEditMode()` es verdadero (crear incluido).
 |---|---|---|---|---|
 | Editar (`actions.edit`) | Encabezado de la tarjeta | Modo ver y `*appPermiso="'Actualizar'"` (= `SeriesFiscales:Actualizar`, `.html:28`) | Nunca | `enterEditMode()` |
 | Cancelar (`actions.cancel`) | Pie, derecha | Crear o editar | Nunca | `cancelEdit()`: en crear navega a `/series-fiscales`; en editar restaura lo leído y deshabilita |
-| Guardar (`actions.save`) | Pie | Crear o editar | `saving()` | `save()` (`.ts:182-211`): marca todo como tocado; si es inválido no envía. Crear → `POST /api/v1/seriesfiscales`; editar → `PUT /api/v1/seriesfiscales/:id`; cuerpo `{ sucursalId, tipoComprobante, prefijoSerie, correlativoActual, estadoSerie }`. Éxito: aviso y navega a `/series-fiscales` |
+| Guardar (`actions.save`) | Pie | Crear o editar | `saving()` | `save()` (`.ts:183-212`): marca todo como tocado; si es inválido no envía. Crear → `POST /api/v1/seriesfiscales`; editar → `PUT /api/v1/seriesfiscales/:id`; cuerpo `{ sucursalId, tipoComprobante, prefijoSerie, correlativoActual, estadoSerie }`. Éxito: aviso y navega a `/series-fiscales` |
 | Eliminar (`actions.delete`) | Pie, tras Guardar | Solo editar de una serie existente y `*appPermiso="'Eliminar'"` (= `SeriesFiscales:Eliminar`, `.html:161`) | `deleting()` | `confirmDelete()` |
 | Botón volver | Cabecera | Siempre | — | `/series-fiscales` |
 
@@ -1122,19 +1157,19 @@ Las ayudas se muestran solo cuando `isEditMode()` es verdadero (crear incluido).
 
 | Situación | Tipo | Texto exacto (clave) | Fuente |
 |---|---|---|---|
-| Crear o editar correctamente | Éxito | «Serie fiscal guardada correctamente» (`seriesFiscales.detail.save-success`) | `.ts:196` |
+| Crear o editar correctamente | Éxito | «Serie fiscal guardada correctamente» (`seriesFiscales.detail.save-success`) | `.ts:197` |
 | Código `SerieFiscal.PrefijoDuplicado` | Error | «Ya existe otra serie de este tipo de comprobante con ese prefijo.» (`seriesFiscales.errors.prefijoDuplicado`) | `.ts:35` |
 | Código `SerieFiscal.ActivaDuplicada` | Error | «La sucursal ya tiene una serie activa de este tipo. Desactívala antes de activar otra.» (`seriesFiscales.errors.activaDuplicada`) | `.ts:36` |
 | Código `SerieFiscal.ConComprobantes` | Error | «La serie ya emitió comprobantes: solo puedes cambiar su estado.» (`seriesFiscales.errors.conComprobantes`) | `.ts:37` |
 | Código `SerieFiscal.NotFound` | Error | «La serie fiscal no existe.» (`seriesFiscales.errors.noEncontrada`) | `.ts:38` |
 | Código `Sucursal.NotFound` | Error | «La sucursal seleccionada no existe.» (`seriesFiscales.errors.sucursalNoEncontrada`) | `.ts:39` |
 | Códigos `CreateSerieFiscalCommand.PrefijoSerie` / `UpdateSerieFiscalCommand.PrefijoSerie` (validador de la API) | Error | «El prefijo debe tener 4 caracteres en mayúsculas y empezar con la letra que exige el tipo de comprobante.» (`seriesFiscales.errors.prefijoInvalido`) | `.ts:40-41` |
-| Cualquier otro error al guardar | Error | «Error al guardar la serie fiscal» (`seriesFiscales.detail.save-error`) | `.ts:203` |
-| Eliminación correcta | Éxito | «Serie fiscal eliminada correctamente» (`seriesFiscales.detail.delete-success`); navega a `/series-fiscales` | `.ts:230` |
-| Eliminar con respuesta 409 (serie con comprobantes, RN-SER-011) | Error | «No se puede eliminar una serie que ya emitió comprobantes. Puedes desactivarla.» (`seriesFiscales.detail.delete-in-use`) | `.ts:235-237` |
-| Otro error al eliminar | Error | «Error al eliminar la serie fiscal» (`seriesFiscales.detail.delete-error`) | `.ts:238` |
-| Error al cargar | Error | «Error al cargar la serie fiscal» (`seriesFiscales.detail.load-error`) | `.ts:136` |
-| Fallan las sucursales del selector | Error | «No se pudieron cargar las sucursales» (`seriesFiscales.search.sucursales-error`) | `.ts:112` |
+| Cualquier otro error al guardar | Error | «Error al guardar la serie fiscal» (`seriesFiscales.detail.save-error`) | `.ts:204` |
+| Eliminación correcta | Éxito | «Serie fiscal eliminada correctamente» (`seriesFiscales.detail.delete-success`); navega a `/series-fiscales` | `.ts:231` |
+| Eliminar con respuesta 409 (serie con comprobantes, RN-SER-011) | Error | «No se puede eliminar una serie que ya emitió comprobantes. Puedes desactivarla.» (`seriesFiscales.detail.delete-in-use`) | `.ts:236-238` |
+| Otro error al eliminar | Error | «Error al eliminar la serie fiscal» (`seriesFiscales.detail.delete-error`) | `.ts:239` |
+| Error al cargar | Error | «Error al cargar la serie fiscal» (`seriesFiscales.detail.load-error`) | `.ts:137` |
+| Fallan las sucursales del selector | Error | «No se pudieron cargar las sucursales» (`seriesFiscales.search.sucursales-error`) | `.ts:113` |
 
 Las claves `seriesFiscales.errors.*` se usan solo como mensajes de guardado (y cuatro de ellas, además, para códigos de la API); el formulario no usa `saveErrorKey`, por lo que los códigos `Db.*` caen en el mensaje genérico de guardado.
 
@@ -1161,7 +1196,7 @@ Las claves `seriesFiscales.errors.*` se usan solo como mensajes de guardado (y c
 
 ## 7. Pendientes y «No verificado»
 
-**«En curso (sin commitear)»:** ninguno. Los dos repositorios estaban limpios al revisar esta versión (`sofia-apis` `0678e40`, `sofia-web-spa` `37048ea`): las citas son de esos commits.
+**«En curso (sin commitear)»:** ninguno. Los dos repositorios estaban limpios al revisar esta versión (`sofia-apis` `736de09`, `sofia-web-spa` `2791cb9`): las citas son de esos commits.
 
 **«No verificado»** (no se ejecutó la aplicación ni se llamó a la API):
 
@@ -1226,30 +1261,35 @@ Las claves `seriesFiscales.errors.*` se usan solo como mensajes de guardado (y c
 
 **Diálogos de `docs/_inventario/dialogos.txt`:** desde `sofia-web-spa` `558ad35` la carpeta `empresa` contiene un diálogo propio, `SuscripcionFechaDialogComponent` (`empresa/dialogs/suscripcion-fecha-dialog/`, §1.2); las demás carpetas de este alcance no tienen ninguno. Los diálogos compartidos que abren estas pantallas son `ConfirmDialogComponent` ([`producto/pantallas/acceso-layout-y-compartidos` §6.1](acceso-layout-y-compartidos.md)) en el detalle de Empresa (suspender y cancelar, §1.2), Sucursales, Empleados, Roles, Cuentas y Series fiscales (§2.2, §3.2, §4.2, §5.2, §6.2).
 
-**Usos de `*appPermiso` de `docs/_inventario/app-permiso-usos.csv` de este alcance (18 de 18)**
+**Usos de `*appPermiso` de `docs/_inventario/app-permiso-usos.csv` de este alcance (23 de 23)**
 
 | Archivo:línea | Expresión | Módulo resultante | Botón y ficha |
 |---|---|---|---|
 | `empresa-detail.component.html:70` | `'Actualizar'` | `Empresas:Actualizar` | «Editar», §1.2 (solo en la empresa propia) |
 | `sucursales-search.component.html:19` | `'Crear'` | `Sucursales:Crear` | «Carga Masiva», §2.1 |
 | `sucursales-search.component.html:27` | `'Crear'` | `Sucursales:Crear` | «Nuevo», §2.1 |
+| `sucursales-search.component.html:92` | `'Crear'` | `Sucursales:Crear` | «Crear primera sucursal» (`empty.action` en `<app-empty-state>`), §2.1 |
 | `sucursales-detail.component.html:27` | `'Actualizar'` | `Sucursales:Actualizar` | «Editar», §2.2 |
 | `sucursales-detail.component.html:103` | `'Eliminar'` | `Sucursales:Eliminar` | «Eliminar», §2.2 |
 | `empleados-search.component.html:19` | `'Crear'` | `Empleados:Crear` | «Nuevo», §3.1 |
+| `empleados-search.component.html:128` | `'Crear'` | `Empleados:Crear` | «Crear primer empleado» (`empty.action` en `<app-empty-state>`), §3.1 |
 | `empleados-detail.component.html:27` | `'Actualizar'` | `Empleados:Actualizar` | «Editar», §3.2 |
 | `empleados-detail.component.html:137` | `'Eliminar'` | `Empleados:Eliminar` | «Eliminar», §3.2 |
 | `roles-search.component.html:19` | `'Crear'` | `Seguridad:Crear` | «Carga Masiva», §4.1 |
 | `roles-search.component.html:27` | `'Crear'` | `Seguridad:Crear` | «Nuevo», §4.1 |
+| `roles-search.component.html:95` | `'Crear'` | `Seguridad:Crear` | «Crear primer rol» (`empty.action` en `<app-empty-state>`), §4.1 |
 | `roles-detail.component.html:27` | `'Actualizar'` | `Seguridad:Actualizar` | «Editar», §4.2 |
 | `roles-detail.component.html:307` | `'Eliminar'` | `Seguridad:Eliminar` | «Eliminar», §4.2 |
 | `cuentas-search.component.html:18` | `'Crear'` | `Seguridad:Crear` | «Nuevo», §5.1 |
+| `cuentas-search.component.html:104` | `'Crear'` | `Seguridad:Crear` | «Crear primera cuenta» (`empty.action` en `<app-empty-state>`), §5.1 |
 | `cuentas-detail.component.html:107` | `'Actualizar'` | `Seguridad:Actualizar` | «Editar», §5.2 |
-| `cuentas-detail.component.html:268` | `'Eliminar'` | `Seguridad:Eliminar` | «Eliminar», §5.2 |
+| `cuentas-detail.component.html:273` | `'Eliminar'` | `Seguridad:Eliminar` | «Eliminar», §5.2 |
 | `series-fiscales-search.component.html:20` | `'Crear'` | `SeriesFiscales:Crear` | «Nuevo», §6.1 |
+| `series-fiscales-search.component.html:109` | `'Crear'` | `SeriesFiscales:Crear` | «Crear primera serie» (`empty.action` en `<app-empty-state>`), §6.1 |
 | `series-fiscales-detail.component.html:28` | `'Actualizar'` | `SeriesFiscales:Actualizar` | «Editar», §6.2 |
 | `series-fiscales-detail.component.html:161` | `'Eliminar'` | `SeriesFiscales:Eliminar` | «Eliminar», §6.2 |
 
-Además de `*appPermiso`, `RolesDetailComponent` comprueba en código `Seguridad:GestionarPermisos` (`roles-detail.component.ts:48`) y `CuentasDetailComponent` comprueba `Seguridad:AsignarRoles` (`cuentas-detail.component.ts:59`); ambas están documentadas en §4.2 y §5.2.
+Además de `*appPermiso`, `RolesDetailComponent` comprueba en código `Seguridad:GestionarPermisos` (`roles-detail.component.ts:59`) y `CuentasDetailComponent` comprueba `Seguridad:AsignarRoles` (`cuentas-detail.component.ts:59`); ambas están documentadas en §4.2 y §5.2.
 
 Los cuatro botones de suscripción del detalle de empresa no usan `*appPermiso`: dependen de `auth.esAdminPlataforma()` (`empresa-detail.component.html:28-67`).
 
@@ -1259,16 +1299,17 @@ Los cuatro botones de suscripción del detalle de empresa no usan `*appPermiso`:
 
 ## 9. Claves i18n sin uso
 
-Método: para cada clave del `es.json` del scope se buscó la forma completa (con el prefijo del scope) en todo `src/` y la forma relativa en los archivos que cargan ese scope, entre comillas. Las claves construidas dinámicamente se comprobaron aparte y **sí se usan**: `empresa.estado.0` a `3` (`empresa-detail.component.ts:80`, `empresa-search.component.ts:127`), `roles.permisos.modulo.*` y `roles.permisos.accion.*` (`roles-detail.component.ts:184`), `seriesFiscales.tipos.*` y `seriesFiscales.estados.*` (plantillas de series).
+Método: para cada clave del `es.json` del scope se buscó la forma completa (con el prefijo del scope) en todo `src/` y la forma relativa en los archivos que cargan ese scope, entre comillas. Las claves construidas dinámicamente se comprobaron aparte y **sí se usan**: `empresa.estado.0` a `3` (`empresa-detail.component.ts:109`, `empresa-search.component.ts:127`), `roles.permisos.modulo.*` y `roles.permisos.accion.*` (`roles-detail.component.ts:194`), `seriesFiscales.tipos.*` y `seriesFiscales.estados.*` (plantillas de series).
 
 | Scope | Claves sin ninguna referencia |
 |---|---|
 | `empresa` (124 claves) | `searchPlaceholder`, `add`, `cols.fechaVencimiento`, `cols.cantidadSucursales`, `form.titleView`, `form.estado`, `form.fechaVencimiento`, `notifications.loadError`, `help.nombre`, `help.ruc`, `help.estado`, `noData`, `showing`, `detail.title-edit`, `fields.estaVigente` (15). Además, solo las referencia el componente sin ruta `empresa-maintenance`: `form.titleEdit`, `form.nombre`, `form.ruc`, `form.vigente`, `form.noVigente`, `form.back`, `notifications.updated`, `notifications.loadSingleError`, `notifications.updateError` (9). Las claves `empresa.register.*` y varias de `form.*` y `notifications.*` las usa `empresa-register` (parte A) |
-| `sucursales` (21) | Ninguna |
-| `empleados` (31) | Ninguna |
-| `roles` (91) | `detail.title-new`, `detail.title-edit`, `detail.nombreRolHint`, `fields.nivelJerarquiaDesde`, `fields.nivelJerarquiaHasta`, `fields.createdAt`, `configuracion.sucursales-save`, `configuracion.sucursales-save-success`, `configuracion.sucursales-save-error`, `permisos.title`, `permisos.subtitle`, `permisos.save`, `permisos.save-success`, `permisos.save-error`, `permisos.no-changes` (15) |
-| `cuentas` (57) | `search.export-filename`, `detail.title-new`, `detail.title-edit`, `fields.roles`, `fields.sucursales`, `roles.assign-success`, `roles.assign-error`, `roles.remove-success`, `roles.remove-error` (9). Además `detail.confirm-delete-confirm` y `detail.confirm-delete-cancel` se pasan al diálogo pero este no las muestra (§5.2) |
-| `series-fiscales` (43) | Ninguna |
+| `sucursales` (27) | Ninguna |
+| `empleados` (38) | Ninguna |
+| `roles` (100) | `detail.title-new`, `detail.title-edit`, `detail.nombreRolHint`, `fields.nivelJerarquiaDesde`, `fields.nivelJerarquiaHasta`, `fields.createdAt`, `configuracion.sucursales-save`, `configuracion.sucursales-save-success`, `configuracion.sucursales-save-error`, `permisos.title`, `permisos.subtitle`, `permisos.save`, `permisos.save-success`, `permisos.save-error`, `permisos.no-changes` (15) |
+| `cuentas` (66) | `search.export-filename`, `detail.title-new`, `detail.title-edit`, `fields.roles`, `fields.sucursales`, `roles.assign-success`, `roles.assign-error`, `roles.remove-success`, `roles.remove-error` (9). Además `detail.confirm-delete-confirm` y `detail.confirm-delete-cancel` se pasan al diálogo pero este no las muestra (§5.2) |
+| `series-fiscales` (49) | Ninguna |
+| `suscripcion` (39) | Ninguna (19 claves `config.*` usadas en `/configuracion-pago`, §1.3; las 20 de `pago.*` y `aviso.*` las usan `PagoSuscripcionDialogComponent` y `SuscripcionAvisoComponent`, parte A y dashboard) |
 | `seguridad` (59) | **Las 59**: ningún archivo de `src/` carga el scope `seguridad` (`scope: 'seguridad'` ni `provideTranslocoScope('seguridad')`) ni usa claves con prefijo `seguridad.`. Es un scope heredado de la carpeta `pages/seguridad`; las pantallas actuales usan `cuentas` y `roles` |
 
 ---
@@ -1277,7 +1318,7 @@ Método: para cada clave del `es.json` del scope se buscó la forma completa (co
 
 **SPA (`sofia-web-spa/`)**
 - Enrutado y permisos: `src/app/app.routes.ts`, `src/app/core/auth/route-permissions.ts`, `src/app/core/auth/permission.guard.ts`, `src/app/core/auth/auth.service.ts`, `src/app/core/interceptors/auth.interceptor.ts`, `src/app/shared/directives/permiso.directive.ts`, `src/app/matdash/layouts/full/vertical/sidebar/sidebar-data.ts`, `visible-nav-items.ts`, `sidebar.component.ts`.
-- Compartidos: `src/app/core/services/shared/error-notifier.service.ts`, `search-state.service.ts`, `src/app/shared/utils/save-error-key.util.ts`, `src/app/shared/components/confirm-dialog/confirm-dialog.component.ts`.
+- Compartidos: `src/app/core/services/shared/error-notifier.service.ts`, `search-state.service.ts`, `src/app/shared/utils/save-error-key.util.ts`, `src/app/shared/components/confirm-dialog/confirm-dialog.component.ts`, `src/app/shared/components/empty-state/empty-state.component.ts`.
 - Empresa: `src/app/pages/empresa/empresa.routes.ts`, `empresa-search/*`, `empresa-detail/*`, `empresa-maintenance/empresa-maintenance.component.ts`, `models/empresa.model.ts`, `services/empresa.service.ts`.
 - Sucursales: `src/app/pages/sucursales/sucursales.routes.ts`, `sucursales-search/*`, `sucursales-detail/*`, `sucursales-carga-masiva/*`, `models/sucursal.model.ts`, `services/sucursal.service.ts`.
 - Empleados: `src/app/pages/empleados/empleados.routes.ts`, `empleados-search/*`, `empleados-detail/*`, `models/empleado.model.ts`, `services/empleado.service.ts`.
