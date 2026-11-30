@@ -3,13 +3,26 @@
 | | |
 |---|---|
 | **Sistema** | SOFIA — Sistema Optimizado Farmacéutico con Inteligencia Artificial |
-| **Versión del documento** | 1.3 |
-| **Fecha** | 2026-11-20 |
-| **Backend** | `sofia-apis`, rama `main`, commit `0678e40` |
-| **Frontend** | `sofia-web-spa`, rama `main`, commit `37048ea` |
+| **Versión del documento** | 1.4 |
+| **Fecha** | 2026-11-30 |
+| **Backend** | `sofia-apis`, rama `main`, commit `736de09` |
+| **Frontend** | `sofia-web-spa`, rama `main`, commit `2791cb9` |
 | **Método** | Lectura de código y de archivos de configuración y tooling de ambos repositorios (solo lectura). No se ejecutó ningún comando de compilación, prueba, formato ni servidor. El apartado «Entorno local observado» recoge una comprobación hecha por el orquestador con `docker ps` / `docker inspect`. |
 
 ## Historial de cambios
+
+### Versión 1.4 (2026-11-30)
+
+Revisión contra `sofia-apis` `736de09` y `sofia-web-spa` `2791cb9` (ambos limpios).
+
+| Apartado | Decía | Dice ahora | Commit |
+|---|---|---|---|
+| 1, 2.1, 4.1, 4.2 | `SOFIA.Infrastructure.csproj` y `SOFIA.DbUp.csproj` sin `System.Security.Cryptography.Pkcs`; sin desglose de archivos y casos de prueba | `System.Security.Cryptography.Pkcs` `10.0.13` en ambos proyectos (`bd9f18a`); 216 archivos de prueba y 1402 pruebas en el backend (`4a8f909`: contraseña de prueba generada dinámicamente en `AvisosVencimientoIntegrationTests.cs`); 90 specs y 617 casos `it(` en el SPA | `bd9f18a`, `4a8f909`, `736de09`, `2791cb9` |
+| 2.1, 3.4, 8.4 | 29 scripts DbUp (`0001` a `0029`, siguiente libre `0030`); 51 entidades, 12 enums, 49 configuraciones EF, 32 controladores, 29 carpetas de módulo en `Application` | 33 scripts (`0001` a `0033`, 55 tablas, siguiente libre `0034`); 56 entidades, 14 enums (13 en inventario), 53 configuraciones EF, 36 controladores (`CatalogoServicios`, `Citas`, `Onboarding`, `Tareas`), 32 carpetas de módulo (`CatalogoServicios`, `Citas`, `Onboarding`) y 21 áreas en `SOFIA.IntegrationTests` | `f86cac6`, `21d06c8`, `736de09` |
+| 2.2 | 29 rutas en `app.routes.ts` (hasta línea 194) y 35 scopes i18n | Se suman `citas` y `catalogo-servicios` en `app.routes.ts` (hasta línea 202), más las subcarpetas `dashboard/primeros-pasos` y `dashboard/servicios-hoy`; 39 scopes i18n (`catalogo-servicios`, `citas`, `primerosPasos`, más la raíz) | `41c1714`, `2791cb9` |
+| 3.3, 3.5, 9 | `ForwardedHeaders:KnownProxies` en `Program.cs:81-95`; sin `NotificationOptions` ni reintentos de arranque de Presidio | `ProxyForwardingExtensions.cs` añade `ForwardedHeaders:KnownNetworks` junto a `ForwardedHeaders:KnownProxies`; `NotificationOptions.cs` añade `Notifications:OwnerRecipient` y `Notifications:TasksKey` (`X-Tareas-Key` en `POST /api/v1/tareas/avisos-vencimiento`); `PresidioPrivacyService.cs` reintenta durante 60 s cada 5 s mientras Presidio arranca | `b47c53b`, `0cdea87`, `4487af6`, `21d06c8` |
+| 2.1, 6.1, 10.3, 11.1 | `.gitleaksignore`; `security.yml` en `push` a `main`; `docker-publish.yml` desplegaba sin ejecutar pruebas ni DbUp | `.gitleaks.toml` reemplaza a `.gitleaksignore`; `docker-publish.yml` invoca `security.yml` (`workflow_call`), condiciona `deploy` a `[publish, security]` y aplica migraciones DbUp abriendo y cerrando una regla temporal de firewall en Azure SQL; nuevo workflow `expiry-notices.yml` (avisos diarios de vencimiento) | `3a66aef`, `84e0fec`, `22ddecc`, `3c837b0`, `2aa2a2e`, `21d06c8` |
+| 3.3, 3.7, 7.1, 7.2, 8.1, 8.3 | Citas de `Program.cs`, `DependencyInjection.cs`, `ApplicationDbContext.cs`, `RegistrarEmpresaCommandHandler.cs`, `laboratorios-search.component.*` y `es.json` | Líneas actualizadas tras la adición de nuevos `DbSet`, sembrado de unidades básicas al registrar empresa, estados vacíos (`app-empty-state`) y nuevas entradas i18n | `f86cac6`, `4487af6`, `c5cc8a6`, `269112f`, `736de09`, `2791cb9` |
 
 ### Versión 1.3 (2026-11-20)
 
@@ -108,6 +121,7 @@ Versiones principales de las bibliotecas (por si necesitas contrastar documentac
 | Asp.Versioning.Http | 10.0.0 | `SOFIA.API.csproj:16` |
 | Serilog.AspNetCore | 9.0.0 | `SOFIA.API.csproj:17` |
 | dbup-sqlserver | 7.2.0 | `sofia-apis/src/SOFIA.DbUp/SOFIA.DbUp.csproj:12` |
+| System.Security.Cryptography.Pkcs | 10.0.13 (referencia directa que eleva la transitiva por CVE) | `sofia-apis/src/SOFIA.Infrastructure/SOFIA.Infrastructure.csproj:22`, `sofia-apis/src/SOFIA.DbUp/SOFIA.DbUp.csproj:17` |
 | SonarAnalyzer.CSharp | 9.32.0.97167 | `sofia-apis/src/Directory.Build.props:13-16` |
 | xUnit / Moq / FluentAssertions / MockQueryable.Moq | 2.9.3 / 4.20.72 / 8.10.0 / 10.0.8 | `sofia-apis/src/SOFIA.UnitTests/SOFIA.UnitTests.csproj:11-17` |
 | Testcontainers.MsSql | 4.15.0 | `sofia-apis/src/SOFIA.IntegrationTests/SOFIA.IntegrationTests.csproj:18` |
@@ -135,9 +149,10 @@ sofia-apis/
 ├── .gitattributes                        Fin de línea CRLF salvo `*.sh` y `Dockerfile` (LF) (ver 4.1)
 ├── .github/workflows/
 │   ├── security.yml                      CI: compilación, pruebas, OWASP y gitleaks (ver 6.1)
-│   └── docker-publish.yml                Publica las imágenes sofia-api y sofia-presidio en ghcr (ver 6.1)
+│   ├── docker-publish.yml                Ejecuta security.yml, publica imágenes en ghcr, corre DbUp y despliega a UAT (ver 6.1)
+│   └── expiry-notices.yml                Tarea programada diaria que dispara los avisos de vencimiento de suscripción (ver 6.1)
 ├── .gitignore
-├── .gitleaksignore                       Un hallazgo de gitleaks marcado como falso positivo
+├── .gitleaks.toml                        Configuración de gitleaks con allowlist para constantes de prueba (ver 6.1)
 ├── .husky/                               Hooks de Git con Husky.Net (ver 5.1)
 │   ├── pre-commit
 │   ├── commit-msg
@@ -173,14 +188,14 @@ No existe una carpeta `tests/`: los tres proyectos de prueba están en `src/` (`
 | Proyecto | Propósito | Referencia a | Fuente |
 |---|---|---|---|
 | `SOFIA.SharedKernel` | Punto de extensión compartido. Hoy solo contiene `AddSharedKernel()`, que no registra nada | — | `sofia-apis/src/SOFIA.SharedKernel/DependencyInjection.cs:5-7` |
-| `SOFIA.Domain` | Entidades (51 archivos en `Entities/`), enums (12 en `Enums/`), `Result`, `Error`, `BaseEntity`, la marca `IGlobalReadEntity` (`Common/IGlobalReadEntity.cs`), el objeto de valor `Ruc`. `TreatWarningsAsErrors=true`. Expone `internal` a `SOFIA.UnitTests` y `SOFIA.Infrastructure` | SharedKernel | `sofia-apis/src/SOFIA.Domain/SOFIA.Domain.csproj:4,12-17,26` |
-| `SOFIA.Application` | Commands, queries, validadores y handlers por módulo; comportamientos del pipeline de MediatR; interfaces que implementa Infrastructure | Domain, SharedKernel | `sofia-apis/src/SOFIA.Application/SOFIA.Application.csproj:4-5`, `DependencyInjection.cs:13-24` |
-| `SOFIA.Infrastructure` | `ApplicationDbContext` y 49 configuraciones EF, JWT y permisos, envío de correo, lectura/generación de Excel, clientes de Presidio y Gemini, `OutboxProcessor` | Application, SharedKernel | `sofia-apis/src/SOFIA.Infrastructure/SOFIA.Infrastructure.csproj:4-5`, `DependencyInjection.cs:28-170` |
-| `SOFIA.API` | `Program.cs`, 32 controladores, middlewares, manejador global de excepciones, límites de peticiones | Application, Infrastructure, SharedKernel | `sofia-apis/src/SOFIA.API/SOFIA.API.csproj:23-25` |
-| `SOFIA.DbUp` | Aplicación de consola que aplica los scripts SQL embebidos de `Scripts/` | — (ninguna referencia de proyecto) | `sofia-apis/src/SOFIA.DbUp/SOFIA.DbUp.csproj:4,18-20` |
-| `SOFIA.UnitTests` | xUnit + Moq + FluentAssertions + MockQueryable | Domain, Application | `sofia-apis/src/SOFIA.UnitTests/SOFIA.UnitTests.csproj:25-26` |
-| `SOFIA.IntegrationTests` | xUnit + `WebApplicationFactory` + Testcontainers.MsSql | API, Application, Domain, Infrastructure | `sofia-apis/src/SOFIA.IntegrationTests/SOFIA.IntegrationTests.csproj:33-36` |
-| `SOFIA.ArchitectureTests` | Tres pruebas: dependencias de capas y que toda acción de controlador declare autorización | Domain, Application, Infrastructure, API | `sofia-apis/src/SOFIA.ArchitectureTests/ArchitectureTests.cs:16-74` |
+| `SOFIA.Domain` | Entidades (56 archivos en `Entities/`), enums (14 archivos en `Enums/`, 13 en el inventario base), `Result`, `Error`, `BaseEntity`, la marca `IGlobalReadEntity` (`Common/IGlobalReadEntity.cs`), el objeto de valor `Ruc`. `TreatWarningsAsErrors=true`. Expone `internal` a `SOFIA.UnitTests` y `SOFIA.Infrastructure` | SharedKernel | `sofia-apis/src/SOFIA.Domain/SOFIA.Domain.csproj:4,12-17,26` |
+| `SOFIA.Application` | Commands, queries, validadores y handlers por módulo (32 carpetas de módulo); comportamientos del pipeline de MediatR; interfaces que implementa Infrastructure | Domain, SharedKernel | `sofia-apis/src/SOFIA.Application/SOFIA.Application.csproj:4-5`, `DependencyInjection.cs:13-24` |
+| `SOFIA.Infrastructure` | `ApplicationDbContext` y 53 configuraciones EF, JWT y permisos, envío de correo y notificaciones de plataforma, lectura/generación de Excel, clientes de Presidio y Gemini, `OutboxProcessor` | Application, SharedKernel | `sofia-apis/src/SOFIA.Infrastructure/SOFIA.Infrastructure.csproj:4-5`, `DependencyInjection.cs:28-171` |
+| `SOFIA.API` | `Program.cs`, 36 controladores, middlewares, manejador global de excepciones, encabezados reenviados, límites de peticiones | Application, Infrastructure, SharedKernel | `sofia-apis/src/SOFIA.API/SOFIA.API.csproj:23-25` |
+| `SOFIA.DbUp` | Aplicación de consola que aplica los 33 scripts SQL embebidos de `Scripts/` (`Scripts\*.sql`, 55 tablas) | — (ninguna referencia de proyecto) | `sofia-apis/src/SOFIA.DbUp/SOFIA.DbUp.csproj:4,20-22` |
+| `SOFIA.UnitTests` | xUnit + Moq + FluentAssertions + MockQueryable (171 archivos, 1159 pruebas) | Domain, Application | `sofia-apis/src/SOFIA.UnitTests/SOFIA.UnitTests.csproj:25-26` |
+| `SOFIA.IntegrationTests` | xUnit + `WebApplicationFactory` + Testcontainers.MsSql (44 archivos, 240 pruebas) | API, Application, Domain, Infrastructure | `sofia-apis/src/SOFIA.IntegrationTests/SOFIA.IntegrationTests.csproj:33-36` |
+| `SOFIA.ArchitectureTests` | Tres pruebas (1 archivo): dependencias de capas y que toda acción de controlador declare autorización | Domain, Application, Infrastructure, API | `sofia-apis/src/SOFIA.ArchitectureTests/ArchitectureTests.cs:16-74` |
 
 ```mermaid
 flowchart TD
@@ -203,8 +218,8 @@ flowchart TD
 
 ```text
 src/SOFIA.API/
-├── Controllers/            32 controladores (uno por recurso)
-├── Extensions/             ExportExtensions, RateLimitingExtensions, RefreshTokenCookieExtensions, ResultExtensions
+├── Controllers/            36 controladores (uno por recurso)
+├── Extensions/             ExportExtensions, ProxyForwardingExtensions, RateLimitingExtensions, RefreshTokenCookieExtensions, ResultExtensions
 ├── Infrastructure/         GlobalExceptionHandler, SecurityHeadersMiddleware, PasswordChangeRequiredMiddleware,
 │                           atributos (RequireCsrfHeader, AllowDuringPasswordChange, Export*)
 ├── Services/               CurrentUser (implementa ICurrentUser a partir del HttpContext)
@@ -222,14 +237,14 @@ src/SOFIA.Application/
 │   ├── Behaviors/          SanitizationBehavior, ValidationBehavior, TransactionBehavior, AuditBehavior
 │   ├── Excel/              Contratos y tipos de carga masiva (IExcelReaderService, ImportLimits, PreviewResult...)
 │   ├── Extensions/         CurrentUserExtensions, DbUpdateExceptionExtensions, PermissionCacheExtensions, QueryableExtensions
-│   ├── Interfaces/         IApplicationDbContext, ICommand, IAuditableCommand, ICurrentUser, IEmailSender, IJwtProvider...
-│   ├── Models/             PaginatedList, PaginationLimits, QueryFilters, AuditEntry, EmailMessage...
+│   ├── Interfaces/         IApplicationDbContext, ICommand, IAuditableCommand, ICurrentUser, IEmailSender, IJwtProvider, INuevaEmpresaNotifier, IPlatformNotificationSettings...
+│   ├── Models/             PaginatedList, PaginationLimits, QueryFilters, AuditEntry, EmailMessage, NuevaEmpresaAviso...
 │   └── Services/           SucursalAccess
-├── <Módulo>/               29 carpetas de módulo: Auditoria, DIGEMID, Dashboard, Delivery, Devoluciones, Empleados,
-│   │                       Empresas, FormulacionesClinicas, IngredientesActivos, Inventarios, JerarquiasUoM,
-│   │                       Laboratorios, Magistrales, Medicamentos, POS, Pacientes, PresentacionesVenta,
-│   │                       Plataforma, Profesionales, Proveedores, Recetas, Security, Seguros, SeriesFiscales, Servicios,
-│   │                       Sucursales, Transferencias, UnidadesMedida, Ventas
+├── <Módulo>/               32 carpetas de módulo: Auditoria, CatalogoServicios, Citas, DIGEMID, Dashboard, Delivery,
+│   │                       Devoluciones, Empleados, Empresas, FormulacionesClinicas, IngredientesActivos, Inventarios,
+│   │                       JerarquiasUoM, Laboratorios, Magistrales, Medicamentos, Onboarding, POS, Pacientes,
+│   │                       Plataforma, PresentacionesVenta, Profesionales, Proveedores, Recetas, Security, Seguros,
+│   │                       SeriesFiscales, Servicios, Sucursales, Transferencias, UnidadesMedida, Ventas
 │   ├── Commands/<Caso>/    <Caso>Command.cs, <Caso>CommandValidator.cs, <Caso>CommandHandler.cs
 │   ├── Queries/<Caso>/     <Caso>Query.cs, <Caso>QueryHandler.cs
 │   └── Common/             Auxiliares del módulo (p. ej. LaboratorioDuplicateChecker)
@@ -239,18 +254,19 @@ src/SOFIA.Application/
 
 src/SOFIA.Domain/
 ├── Common/                 BaseEntity, Result, Error, IAuditableEntity, IGlobalReadEntity, IDomainEvent, EnumExtensions
-├── Entities/               51 archivos
-├── Enums/                  12 archivos
+├── Entities/               56 archivos
+├── Enums/                  14 archivos
 └── ValueObjects/           Ruc
 
 src/SOFIA.Infrastructure/
 ├── Authentication/         JwtOptions, JwtProvider, HasPermissionAttribute, HasPermissionOrPlataformaAttribute, PermissionPolicyProvider,
 │                           PermissionAuthorizationHandler, PermissionRequirement, MemoryPermissionCache, PasswordHasher
-├── Email/                  EmailOptions, AppOptions, SmtpEmailSender, AzureCommunicationEmailSender, DisabledEmailSender, FrontendLinks
+├── Email/                  EmailOptions, AppOptions, NotificationOptions, PlatformNotificationSettings, NuevaEmpresaNotifier,
+│                           SmtpEmailSender, AzureCommunicationEmailSender, DisabledEmailSender, FrontendLinks
 ├── Excel/                  ExcelReaderService, ExcelTemplateGenerator
 ├── Persistence/
 │   ├── ApplicationDbContext.cs
-│   ├── Configurations/     49 clases IEntityTypeConfiguration
+│   ├── Configurations/     53 clases IEntityTypeConfiguration
 │   └── Converters/         EnumDescriptionConverter
 ├── Services/               GeminiRecetaAnalyzer, PresidioPrivacyService, BuscadorFuzzyService, HtmlSanitizerService, OutboxProcessor
 ├── Utils/                  StringUtils
@@ -259,7 +275,7 @@ src/SOFIA.Infrastructure/
 src/SOFIA.DbUp/
 ├── Program.cs
 ├── appsettings.json        Solo la clave ConnectionStrings:DefaultConnection, vacía
-├── Scripts/                0001_... a 0029_... (29 scripts)
+├── Scripts/                0001_... a 0033_... (33 scripts, 55 tablas)
 └── Dockerfile
 
 src/SOFIA.PresidioAPI/
@@ -268,14 +284,14 @@ src/SOFIA.PresidioAPI/
 ├── requirements-model.txt  Modelo es_core_news_md 3.7.0 con hash
 └── Dockerfile
 
-src/SOFIA.UnitTests/         Una carpeta por módulo (espejo de SOFIA.Application) más Common/
+src/SOFIA.UnitTests/         Una carpeta por módulo (espejo de SOFIA.Application) más Common/ (171 archivos, 1159 pruebas)
 src/SOFIA.IntegrationTests/
 ├── Infrastructure/         SofiaWebAppFactory, BaseIntegrationTest, TestCurrentUser, CapturingEmailSender, sembradores
-├── <Área>/                 Api, Auditoria, Concurrency, Dashboard, Email, Empleados, Excel, FormulacionesClinicas,
-│                           Laboratorios, Maestros, Medicamentos, Pacientes, Persistence, Proveedores, Recetas,
-│                           Security, Ventas
+├── <Área>/                 Api, Auditoria, CatalogoServicios, Citas, Concurrency, Dashboard, Email, Empleados, Excel,
+│                           FormulacionesClinicas, Laboratorios, Maestros, Medicamentos, Onboarding, Pacientes,
+│                           Persistence, Plataforma, Proveedores, Recetas, Security, Ventas (44 archivos, 240 pruebas)
 └── xunit.runner.json       parallelizeTestCollections = false
-src/SOFIA.ArchitectureTests/ArchitectureTests.cs
+src/SOFIA.ArchitectureTests/ArchitectureTests.cs (1 archivo, 3 pruebas)
 ```
 
 > `src/SOFIA.DbUp/Scripts/0028_Ventas_Sesion_Anulacion.sql` y `src/SOFIA.IntegrationTests/Ventas/AnularVentaCajaIntegrationTests.cs` ya están commiteados (`358935e`).
@@ -312,7 +328,7 @@ sofia-web-spa/
 │   ├── environment.js          Configuración en tiempo de ejecución (window.__env)
 │   ├── staticwebapp.config.json  Cabeceras de seguridad para Azure Static Web Apps
 │   ├── favicon.ico
-│   ├── i18n/                   es.json y en.json raíz + una carpeta por scope (35 scopes)
+│   ├── i18n/                   es.json y en.json raíz + una carpeta por scope (38 carpetas de scope; 39 entradas en i18n-scopes.csv contando la raíz)
 │   ├── icons/
 │   └── images/
 └── src/
@@ -368,7 +384,7 @@ Cada una tiene su archivo `*.routes.ts` cargado desde `sofia-web-spa/src/app/app
 |---|---|---|
 | `auth/` (`login`, `forgot-password`, `reset-password`, `auth-brand-panel`) | `auth/login`, `auth/forgot-password`, `auth/reset-password` | líneas 11-32 |
 | `empresa/empresa-register` | `auth/register` | líneas 16-22 |
-| `dashboard/` | `dashboard` | líneas 40-43 |
+| `dashboard/` (incluye las tarjetas hijas `primeros-pasos/`, `servicios-hoy/` y `suscripcion-aviso/`) | `dashboard` | líneas 40-43 |
 | `cambiar-clave/` | `cambiar-clave` | líneas 44-48 |
 | `sucursales/` | `sucursales` | líneas 50-54 |
 | `empresa/` | `empresas` | líneas 55-59 |
@@ -378,25 +394,27 @@ Cada una tiene su archivo `*.routes.ts` cargado desde `sofia-web-spa/src/app/app
 | `plataforma/configuracion-pago/` | `configuracion-pago` (solo operador, `platformAdminGuard`) | líneas 75-82 |
 | `unidades-medida/` | `unidades-medida` | líneas 84-88 |
 | `jerarquias/` | `jerarquias` | líneas 89-93 |
-| `laboratorios/` | `laboratorios` | líneas 94-98 |
-| `ingredientes-activos/` | `ingredientes-activos` | líneas 99-103 |
-| `medicamentos/` | `medicamentos` | líneas 104-108 |
-| `presentaciones-venta/` | `presentaciones-venta` | líneas 109-115 |
-| `formulaciones-clinicas/` | `formulaciones-clinicas` | líneas 116-122 |
-| `proveedores/` | `proveedores` | líneas 123-127 |
-| `aseguradoras/` | `aseguradoras` | líneas 128-132 |
-| `lotes/` | `lotes` | líneas 134-137 |
-| `stock-por-sucursal/` | `stock-por-sucursal` | líneas 138-144 |
-| `sesiones-caja/` | `sesiones-caja` | líneas 146-150 |
-| `pos/` | `pos` | líneas 151-155 |
-| `devoluciones/` | `devoluciones` | líneas 156-160 |
-| `pacientes/` | `pacientes` | líneas 162-166 |
-| `profesionales-salud/` | `profesionales-salud` | líneas 167-171 |
-| `recetas-medicas/` | `recetas-medicas` | líneas 172-176 |
-| `digemid-catalogo/` | `digemid-catalogo` | líneas 178-182 |
-| `series-fiscales/` | `series-fiscales` | líneas 184-188 |
+| `citas/` | `citas` | líneas 94-97 |
+| `catalogo-servicios/` | `catalogo-servicios` | líneas 98-102 |
+| `laboratorios/` | `laboratorios` | líneas 103-107 |
+| `ingredientes-activos/` | `ingredientes-activos` | líneas 108-112 |
+| `medicamentos/` | `medicamentos` | líneas 113-117 |
+| `presentaciones-venta/` | `presentaciones-venta` | líneas 118-124 |
+| `formulaciones-clinicas/` | `formulaciones-clinicas` | líneas 125-131 |
+| `proveedores/` | `proveedores` | líneas 132-136 |
+| `aseguradoras/` | `aseguradoras` | líneas 137-141 |
+| `lotes/` | `lotes` | líneas 143-146 |
+| `stock-por-sucursal/` | `stock-por-sucursal` | líneas 147-153 |
+| `sesiones-caja/` | `sesiones-caja` | líneas 155-159 |
+| `pos/` | `pos` | líneas 160-164 |
+| `devoluciones/` | `devoluciones` | líneas 165-169 |
+| `pacientes/` | `pacientes` | líneas 171-175 |
+| `profesionales-salud/` | `profesionales-salud` | líneas 176-180 |
+| `recetas-medicas/` | `recetas-medicas` | líneas 181-185 |
+| `digemid-catalogo/` | `digemid-catalogo` | líneas 187-191 |
+| `series-fiscales/` | `series-fiscales` | líneas 193-197 |
 
-Cualquier otra URL redirige a `dashboard` (`app.routes.ts:191-194`).
+Cualquier otra URL redirige a `dashboard` (`app.routes.ts:200-203`).
 
 #### Carpetas y código sin uso en el SPA
 
@@ -518,21 +536,23 @@ Solo nombres. «Arranque» significa que la aplicación no llega a iniciar; «al
 | `Jwt:SecretKey` | **Sí (arranque)** | Cadena vacía (`appsettings.json:9`) | `InvalidOperationException` «JWT SecretKey is not configured» si está vacía; «must be at least 32 bytes long» si mide menos de 32 bytes en UTF-8 | `DependencyInjection.cs:54-57`, `sofia-apis/src/SOFIA.Infrastructure/Authentication/JwtOptions.cs:8,17-25` |
 | `Jwt:Issuer`, `Jwt:Audience` | **Sí (arranque)** | `SOFIA.API`, `SOFIA.Clients` (`appsettings.json:6-7`) | «JWT Issuer and Audience must be configured» | `JwtOptions.cs:27-30` |
 | `Jwt:ExpiryMinutes` | No se valida | `15` (`appsettings.json:8`) | — | `JwtOptions.cs:13` |
-| `PresidioApi:BaseUrl` | Sí para analizar recetas con IA | **No está en ningún `appsettings`** | `InvalidOperationException` «Presidio URL (PresidioApi:BaseUrl) is not configured» cuando se crea el cliente HTTP de Presidio (al usarse, no en el arranque: la validación está dentro del delegado de `AddHttpClient`) | `DependencyInjection.cs:149,203-206` |
-| `PresidioApi:InternalKey` | No | No está | Si tiene valor, se envía como cabecera `X-Internal-Key`; debe coincidir con `PRESIDIO_INTERNAL_KEY` del servicio | `DependencyInjection.cs:208-213`, `sofia-apis/src/SOFIA.PresidioAPI/main.py:12,18-21` |
+| `PresidioApi:BaseUrl` | Sí para analizar recetas con IA | **No está en ningún `appsettings`** | `InvalidOperationException` «Presidio URL (PresidioApi:BaseUrl) is not configured» cuando se crea el cliente HTTP de Presidio (al usarse, no en el arranque: la validación está dentro del delegado de `AddHttpClient`). Cuando Presidio está escalando desde cero o arrancando (respuestas `502`/`503`/`504` o fallo de conexión sin código HTTP), `PresidioPrivacyService` reintenta cada 5 s durante un presupuesto de 60 s (`DefaultRetryDelay` y `DefaultRetryBudget`, inyectables como `TimeSpan?` en pruebas) | `DependencyInjection.cs:149,206-209`, `sofia-apis/src/SOFIA.Infrastructure/Services/PresidioPrivacyService.cs:14-16,49-83` |
+| `PresidioApi:InternalKey` | No | No está | Si tiene valor, se envía como cabecera `X-Internal-Key`; debe coincidir con `PRESIDIO_INTERNAL_KEY` del servicio | `DependencyInjection.cs:211-216`, `sofia-apis/src/SOFIA.PresidioAPI/main.py:12,18-21` |
 | `GeminiApi:ApiKey` | Sí para analizar recetas con IA | Cadena vacía (`appsettings.json:25`, `appsettings.Development.json:3`) | Sin validación de arranque. El `?? throw` solo salta si la clave no existe; con cadena vacía la llamada a Gemini se hace sin clave y falla al usarse | `sofia-apis/src/SOFIA.Infrastructure/Services/GeminiRecetaAnalyzer.cs:29,89` |
 | `GeminiApi:BaseUrl` | Sí para analizar recetas con IA | Cadena vacía (`appsettings.json:22`) | Igual que la anterior: se concatena con el modelo para formar la URL | `GeminiRecetaAnalyzer.cs:67-68,107-108` |
 | `GeminiApi:OcrModel`, `GeminiApi:ReasoningModel` | No | Cadenas vacías (`appsettings.json:23-24`) | Si están vacías se usa el modelo por defecto del código (`DefaultModel`); el de razonamiento cae primero en el de OCR | `GeminiRecetaAnalyzer.cs:21,66,106,201-202` |
-| `Email:Provider` | No en `Development` ni `Testing`; **sí (arranque)** en cualquier otro entorno | No está | En desarrollo, vacío o `None` registra `DisabledEmailSender` (los correos de recuperación se descartan). Fuera de desarrollo: «Email:Provider must be 'Smtp' or 'AzureCommunication'...». Un valor desconocido falla siempre | `DependencyInjection.cs:172-176,188-200`, `sofia-apis/src/SOFIA.Infrastructure/Email/EmailOptions.cs:16,18-28,60` |
+| `Email:Provider` | No en `Development` ni `Testing`; **sí (arranque)** en cualquier otro entorno | No está | En desarrollo, vacío o `None` registra `DisabledEmailSender` (los correos de recuperación se descartan). Fuera de desarrollo: «Email:Provider must be 'Smtp' or 'AzureCommunication'...». Un valor desconocido falla siempre | `DependencyInjection.cs:173-177,192-203`, `sofia-apis/src/SOFIA.Infrastructure/Email/EmailOptions.cs:16,18-28,60` |
 | `Email:FromAddress` | **Sí (arranque)** si hay proveedor | No está | «Email:FromAddress is not configured» | `EmailOptions.cs:30-33` |
 | `Email:FromDisplayName` | No | Por defecto `SOFIA` en la clase | — | `EmailOptions.cs:12` |
 | `Email:Smtp:Host`, `Email:Smtp:Port` | **Sí (arranque)** con proveedor `Smtp` | No están (el puerto por defecto de la clase es 587) | «Email:Smtp:Host and a valid Email:Smtp:Port are required...» | `EmailOptions.cs:35-40,67` |
 | `Email:Smtp:UseSsl` | No | Por defecto `true`; `false` solo para un receptor local como Mailpit | — | `EmailOptions.cs:68-69` |
 | `Email:Smtp:UserName`, `Email:Smtp:Password` | Deben ir **los dos o ninguno** (arranque) | No están | «Email:Smtp:UserName and Email:Smtp:Password must be set together» | `EmailOptions.cs:42-45` |
 | `Email:AzureCommunication:ConnectionString` | **Sí (arranque)** con proveedor `AzureCommunication` | No está | «Email:AzureCommunication:ConnectionString is required...» | `EmailOptions.cs:50-55` |
-| `App:FrontendBaseUrl` | **Sí (arranque)** si hay proveedor de correo o si el entorno no es `Development`/`Testing` | No está | «App:FrontendBaseUrl must be an absolute https URL of the SPA (http is only accepted in Development and Testing)» | `DependencyInjection.cs:178-182`, `sofia-apis/src/SOFIA.Infrastructure/Email/AppOptions.cs:9-16` |
+| `App:FrontendBaseUrl` | **Sí (arranque)** si hay proveedor de correo o si el entorno no es `Development`/`Testing` | No está | «App:FrontendBaseUrl must be an absolute https URL of the SPA (http is only accepted in Development and Testing)» | `DependencyInjection.cs:179-183`, `sofia-apis/src/SOFIA.Infrastructure/Email/AppOptions.cs:9-16` |
+| `Notifications:OwnerRecipient` | No | No está (por defecto cadena vacía en `NotificationOptions`) | Destinatario del propietario de la plataforma para el aviso de nueva empresa (`NuevaEmpresaNotifier`, con timeout de 10 s y sin lanzar excepción) y el resumen diario de suscripciones por vencer (`PlatformNotificationSettings`). Si está vacío, no se envían esos correos al propietario | `DependencyInjection.cs:188-190`, `sofia-apis/src/SOFIA.Infrastructure/Email/NotificationOptions.cs:3-9`, `Email/NuevaEmpresaNotifier.cs:15-29`, `Email/PlatformNotificationSettings.cs:6-9` |
+| `Notifications:TasksKey` | No | No está (por defecto cadena vacía en `NotificationOptions`) | Clave compartida que exige `POST /api/v1/tareas/avisos-vencimiento` en la cabecera `X-Tareas-Key` (comparada en tiempo constante con `SHA256` + `FixedTimeEquals`). Si está vacía, el endpoint responde siempre `401 Unauthorized` | `NotificationOptions.cs:11-12`, `sofia-apis/src/SOFIA.API/Controllers/TareasController.cs:15-36` |
 | `AllowedOrigins` (lista) | Sí fuera de `Development` | Solo en `appsettings.Testing.json:2` | «'AllowedOrigins' is not configured for the production environment», lanzada al construir la política CORS. En `Development` se ignora | `sofia-apis/src/SOFIA.API/Program.cs:39,44-62` |
-| `ForwardedHeaders:KnownProxies` (lista de IP) | No | Lista vacía (`appsettings.json:27-29`) | Vacía = no se confía en `X-Forwarded-For` | `Program.cs:81-95` |
+| `ForwardedHeaders:KnownProxies` (lista de IP) y `ForwardedHeaders:KnownNetworks` (lista de redes CIDR) | No | `KnownProxies` vacía (`appsettings.json:27-29`); `KnownNetworks` no está | Si ambas están vacías, `ForwardedHeaders` queda en `None` (no se confía en `X-Forwarded-For` ni `X-Forwarded-Proto`). Si se configura al menos una IP o red CIDR, se habilitan ambos encabezados con `ForwardLimit = null` y solo se confía en los saltos listados | `Program.cs:81`, `sofia-apis/src/SOFIA.API/Extensions/ProxyForwardingExtensions.cs:6-41` |
 | `AllowedHosts` | No | `localhost` (`appsettings.json:30`); en desarrollo `localhost;127.0.0.1;[::1]` (`appsettings.Development.json:5`) | Filtrado de cabecera `Host` del propio ASP.NET Core | — |
 | `Serilog:MinimumLevel:*` | No | `Information` con overrides a `Warning` (`appsettings.json:11-20`) | — | `Program.cs:19-20` |
 
@@ -550,14 +570,14 @@ Todo lo siguiente sale de `sofia-apis/src/SOFIA.DbUp/Program.cs` (50 líneas) y 
 | ¿De dónde toma la cadena de conexión? | 1) Si pasas un argumento, **el primer argumento** es la cadena de conexión. 2) Si no, `ConnectionStrings:DefaultConnection` resuelta en este orden de precedencia creciente: `appsettings.json` del directorio actual (opcional) → user-secrets → variables de entorno (`ConnectionStrings__DefaultConnection`) | `Program.cs:5-14` |
 | ¿Y si no hay cadena? | Escribe «Connection string is missing!» y termina con código `-1` | `Program.cs:16-22` |
 | ¿Qué hace si la base no existe? | La crea: `EnsureDatabase.For.SqlDatabase(connectionString)` | `Program.cs:24-25` |
-| ¿Qué scripts aplica? | Los `.sql` embebidos en el ensamblado (`Scripts\*.sql` como `EmbeddedResource`): solo los archivos directamente dentro de `Scripts/`, no subcarpetas | `Program.cs:30`, `SOFIA.DbUp.csproj:18-20` |
+| ¿Qué scripts aplica? | Los `.sql` embebidos en el ensamblado (`Scripts\*.sql` como comodín `EmbeddedResource`): solo los archivos directamente dentro de `Scripts/`, no subcarpetas (33 scripts y 55 tablas en este commit) | `Program.cs:30`, `SOFIA.DbUp.csproj:20-22` |
 | ¿Cómo registra los aplicados? | `Program.cs` no configura diario propio (no hay llamada a `JournalTo...`), así que usa el diario por defecto de la biblioteca `dbup-sqlserver` 7.2.0. **No verificado** en la base el nombre exacto de la tabla (por defecto de la biblioteca es `SchemaVersions`); el código del repositorio no la nombra | `Program.cs:27-32` |
 | ¿Qué pasa si un script falla? | Escribe el error, en compilación `DEBUG` espera un `Enter` (`Console.ReadLine()`) y termina con `-1`. En el compose, `restart: on-failure` lo reintenta | `Program.cs:36-45`, `docker-compose.yml:101` |
 | ¿Y si todo va bien? | Escribe «Success!» y termina con `0` | `Program.cs:47-50` |
 
 Atención al `appsettings.json` de DbUp: se busca en el **directorio actual** (`SetBasePath(Directory.GetCurrentDirectory())`, `Program.cs:6`), y de todos modos trae la cadena vacía (`sofia-apis/src/SOFIA.DbUp/appsettings.json:3`). En la práctica la cadena llega por user-secrets (compartidos con la API, ver [3.2](#32-dónde-se-configura-cada-cosa)), por variable de entorno o por argumento.
 
-**Convención de nombres de los scripts** (observada en los 29 archivos de `sofia-apis/src/SOFIA.DbUp/Scripts/`): `NNNN_Descripcion_Con_Guiones_Bajos.sql`, con número de cuatro dígitos consecutivo, por ejemplo `0001_Initial_Schema.sql`, `0017_Permiso_Ventas_Anular.sql`, `0028_Ventas_Sesion_Anulacion.sql`, `0029_Plataforma_Suscripciones.sql`. El prefijo numérico es lo que da el orden de ejecución. Cómo agregar uno: ver [8.4](#84-agregar-un-script-de-base-de-datos).
+**Convención de nombres de los scripts** (observada en los 33 archivos de `sofia-apis/src/SOFIA.DbUp/Scripts/`): `NNNN_Descripcion_Con_Guiones_Bajos.sql`, con número de cuatro dígitos consecutivo, por ejemplo `0001_Initial_Schema.sql`, `0017_Permiso_Ventas_Anular.sql`, `0028_Ventas_Sesion_Anulacion.sql`, `0029_Plataforma_Suscripciones.sql`, `0030_Plataforma_Avisos_Vencimiento.sql`, `0031_Servicios_Catalogo.sql`, `0032_Servicios_Citas.sql`, `0033_Servicios_Atencion.sql`. El prefijo numérico es lo que da el orden de ejecución. Cómo agregar uno: ver [8.4](#84-agregar-un-script-de-base-de-datos).
 
 ### 3.5 API
 
@@ -568,23 +588,23 @@ Atención al `appsettings.json` de DbUp: se busca en el **directorio actual** (`
 | `http` | `http://localhost:5300` | `Development` | No se abre | `launchSettings.json:4-12` |
 | `https` | `https://localhost:7300` y `http://localhost:5300` | `Development` | No se abre | `launchSettings.json:13-21` |
 
-Usa el perfil `https` (`dotnet run --project src/SOFIA.API --launch-profile https`): el SPA apunta por defecto a `https://localhost:7300` (`sofia-web-spa/src/environments/environment.ts:7`) y la cookie del token de refresco se emite con `Secure` y `SameSite=None` (`sofia-apis/src/SOFIA.API/Extensions/RefreshTokenCookieExtensions.cs:15-21`). La API aplica `UseHttpsRedirection()` (`Program.cs:125`).
+Usa el perfil `https` (`dotnet run --project src/SOFIA.API --launch-profile https`): el SPA apunta por defecto a `https://localhost:7300` (`sofia-web-spa/src/environments/environment.ts:7`) y la cookie del token de refresco se emite con `Secure` y `SameSite=None` (`sofia-apis/src/SOFIA.API/Extensions/RefreshTokenCookieExtensions.cs:15-21`). La API aplica `UseHttpsRedirection()` (`Program.cs:111`).
 
 En el contenedor la API escucha en el puerto `8080` (`sofia-apis/src/SOFIA.API/Dockerfile:3`) y el compose lo publica en `127.0.0.1:5000` (`docker-compose.yml:43`).
 
 **Rutas.** Los controladores usan `api/v{version:apiVersion}/[controller]` con versión `1.0` (por ejemplo `sofia-apis/src/SOFIA.API/Controllers/LaboratoriosController.cs:14-15`); la versión por defecto es 1.0 (`Program.cs:68-73`). Ejemplo: `https://localhost:7300/api/v1/laboratorios`.
 
-**CORS en desarrollo.** Política `SofiaCorsPolicy`: en `Development` solo se aceptan los orígenes `http://localhost:4200` y `https://localhost:4200`, con cualquier método y cabecera y con credenciales (`Program.cs:44-50,127`). Si sirves el SPA en otro puerto u otro host, el navegador bloqueará las llamadas. Fuera de `Development` los orígenes salen de `AllowedOrigins` (`Program.cs:51-62`).
+**CORS en desarrollo.** Política `SofiaCorsPolicy`: en `Development` solo se aceptan los orígenes `http://localhost:4200` y `https://localhost:4200`, con cualquier método y cabecera y con credenciales (`Program.cs:44-50,113`). Si sirves el SPA en otro puerto u otro host, el navegador bloqueará las llamadas. Fuera de `Development` los orígenes salen de `AllowedOrigins` (`Program.cs:51-62`).
 
 **Swagger / OpenAPI: no está habilitado en ningún entorno.** `Program.cs` no registra ni mapea Swagger ni OpenAPI, y ningún `.csproj` referencia paquetes de Swagger u OpenAPI (búsqueda de `swagger`, `openapi` y `scalar` en `src/` sin resultados). El archivo `sofia-apis/swagger.json` de la raíz es una foto antigua que nada genera ni sirve. Para explorar la API consulta los controladores o el inventario `docs/_inventario/endpoints.csv`.
 
-**Health check.** `GET /health`, anónimo, responde `200` con `Status = "Healthy"` y `Timestamp` (`Program.cs:136-143`). No comprueba la base de datos ni los servicios externos.
+**Health check.** `GET /health`, anónimo, responde `200` con `Status = "Healthy"` y `Timestamp` (`Program.cs:122-129`). No comprueba la base de datos ni los servicios externos.
 
 **Otros comportamientos de arranque que conviene conocer:**
 
 - Logs en formato JSON compacto a consola y a `logs/sofia-.log` (relativo al directorio de trabajo), rotación diaria, 30 archivos, 50 MB por archivo (`Program.cs:19-29`).
 - Todo endpoint sin metadatos de autorización exige usuario autenticado (`DependencyInjection.cs:155-160`).
-- Límite global de 200 peticiones por minuto por IP; `auth` 10/min por IP, `signup` 5/hora por IP, `public-info` 30/min por IP (`GET plataforma/pago`, anónimo), `ai-endpoints` 10/min por empresa (`sofia-apis/src/SOFIA.API/Extensions/RateLimitingExtensions.cs:17-58`). Al probar el registro repetidamente en local puedes toparte con el límite de 5 por hora.
+- Límite global de 200 peticiones por minuto por IP; `auth` 10/min por IP, `signup` 5/hora por IP, `public-info` 30/min por IP (`GET plataforma/pago` y `POST tareas/avisos-vencimiento`), `ai-endpoints` 10/min por empresa (`sofia-apis/src/SOFIA.API/Extensions/RateLimitingExtensions.cs:17-58`). Al probar el registro repetidamente en local puedes toparte con el límite de 5 por hora.
 - `sofia-apis/src/SOFIA.API/SOFIA.API.http:1` apunta a `http://localhost:5072`, puerto que no coincide con ningún perfil de `launchSettings.json`.
 
 ### 3.6 SPA
@@ -644,8 +664,8 @@ No hay usuario sembrado: los scripts de DbUp no insertan ninguna cuenta (el úni
 
 1. En el SPA abre `http://localhost:4200/auth/register` (ruta pública, `sofia-web-spa/src/app/app.routes.ts:16-22`, componente `EmpresaRegisterComponent`).
 2. El formulario llama a `POST /api/v1/empresas/registrar`, endpoint anónimo con límite `signup` (`sofia-apis/src/SOFIA.API/Controllers/EmpresasController.cs:19-22`).
-3. El handler crea en una sola operación la empresa, su sucursal principal, el empleado administrador, su cuenta y un rol `Admin` propio de esa empresa, y devuelve un token de acceso más la cookie de refresco, de modo que quedas con la sesión iniciada (`sofia-apis/src/SOFIA.Application/Empresas/Commands/RegistrarEmpresa/RegistrarEmpresaCommandHandler.cs:54-72,113-114`; `EmpresasController.cs:30-31`).
-4. El RUC y el nombre de usuario deben ser únicos en todo el sistema (`RegistrarEmpresaCommandHandler.cs:31-46`).
+3. El handler crea en una sola operación la empresa, su sucursal principal, el empleado administrador, su cuenta, un rol `Admin` propio de esa empresa y las unidades de medida básicas (`UnidadMedida.Basicas`), notifica al propietario si `Notifications:OwnerRecipient` está configurado y devuelve un token de acceso más la cookie de refresco, de modo que quedas con la sesión iniciada (`sofia-apis/src/SOFIA.Application/Empresas/Commands/RegistrarEmpresa/RegistrarEmpresaCommandHandler.cs:56-90,127-128`; `EmpresasController.cs:30-31`).
+4. El RUC y el nombre de usuario deben ser únicos en todo el sistema (`RegistrarEmpresaCommandHandler.cs:32-47`).
 
 **Operador de plataforma (opcional).** Para gestionar suscripciones hay que marcar a mano una cuenta con `Seguridad_Cuentas.Es_Admin_Plataforma = 1` (columna creada por el script `0029`; ningún comando ni pantalla la otorga, `sofia-apis/src/SOFIA.Domain/Entities/Cuenta.cs:27`). Procedimiento y efectos: [despliegue-y-operacion.md](despliegue-y-operacion.md) 4.8.
 
@@ -663,12 +683,12 @@ Ejecuta todo desde la raíz de `sofia-apis` (donde está `SOFIA.Solution.slnx`).
 |---|---|---|
 | `dotnet restore SOFIA.Solution.slnx` | Restaura paquetes NuGet de los 9 proyectos. Además dispara el target `husky` de `SOFIA.API.csproj`, que ejecuta `dotnet tool restore` y `dotnet husky install` (instala los hooks) si existe `.git` y la variable `HUSKY` no vale `0` | `sofia-apis/src/SOFIA.API/SOFIA.API.csproj:28-32` |
 | `dotnet format` | Aplica las reglas de `sofia-apis/.editorconfig`: sangría de 4 espacios, fin de línea CRLF, UTF-8, `namespace` con ámbito de archivo (error), `var` cuando el tipo es evidente (error), llaves en línea nueva, orden de modificadores (error). El hook `pre-commit` lo ejecuta solo sobre los archivos en staging: `dotnet format --include ${staged}` para `**/*.cs` y `**/*.csproj` | `.editorconfig:3-55`, `sofia-apis/.husky/task-runner.json:12-25` |
-| `dotnet build SOFIA.Solution.slnx` | Compila los 9 proyectos con análisis de estilo **dentro de la compilación** (`EnforceCodeStyleInBuild=true`, `AnalysisLevel=latest`). `IDE0055` (formato) es **error**; las reglas de seguridad de SonarAnalyzer listadas en `.editorconfig:57-85` son **error**; las categorías `Style` y `CodeQuality` son advertencia. `TreatWarningsAsErrors` es `true` en `SOFIA.Domain`, `SOFIA.SharedKernel` y `SOFIA.ArchitectureTests`, y `false` en `SOFIA.API`, `SOFIA.Application` y `SOFIA.Infrastructure` | `SOFIA.API.csproj:7-9`, `SOFIA.Domain.csproj:24-26`, `SOFIA.SharedKernel.csproj:7-9`, `SOFIA.ArchitectureTests.csproj:7-9`, `SOFIA.Application.csproj:23-25`, `SOFIA.Infrastructure.csproj:27-29`, `.editorconfig:50-85` |
+| `dotnet build SOFIA.Solution.slnx` | Compila los 9 proyectos con análisis de estilo **dentro de la compilación** (`EnforceCodeStyleInBuild=true`, `AnalysisLevel=latest`). `IDE0055` (formato) es **error**; las reglas de seguridad de SonarAnalyzer listadas en `.editorconfig:57-85` son **error**; las categorías `Style` y `CodeQuality` son advertencia. `TreatWarningsAsErrors` es `true` en `SOFIA.Domain`, `SOFIA.SharedKernel` y `SOFIA.ArchitectureTests`, y `false` en `SOFIA.API`, `SOFIA.Application` y `SOFIA.Infrastructure` | `SOFIA.API.csproj:7-9`, `SOFIA.Domain.csproj:24-26`, `SOFIA.SharedKernel.csproj:7-9`, `SOFIA.ArchitectureTests.csproj:7-9`, `SOFIA.Application.csproj:23-25`, `SOFIA.Infrastructure.csproj:29-31`, `.editorconfig:50-85` |
 | (análisis estático) | `SonarAnalyzer.CSharp` se agrega como analizador a todos los proyectos salvo los que terminan en `Tests` y los que contienen `DbUp` | `sofia-apis/src/Directory.Build.props:7-17` |
-| `dotnet test src/SOFIA.UnitTests/SOFIA.UnitTests.csproj` | Pruebas unitarias de dominio y aplicación (xUnit, Moq, MockQueryable). No necesitan base de datos, Docker ni configuración | `sofia-apis/src/SOFIA.UnitTests/SOFIA.UnitTests.csproj:10-27` |
-| `dotnet test src/SOFIA.ArchitectureTests/SOFIA.ArchitectureTests.csproj` | Tres pruebas: `Domain` no depende de `Application`/`Infrastructure`/`API`; `Application` no depende de `Infrastructure`/`API`; toda acción pública de controlador con verbo HTTP declara `[HasPermission]`, `[Authorize]` o `[AllowAnonymous]` (en el método o en la clase). El hook `pre-commit` la ejecuta en `Release` con `--no-restore` | `sofia-apis/src/SOFIA.ArchitectureTests/ArchitectureTests.cs:16-77`, `.husky/task-runner.json:35-46` |
-| `dotnet test src/SOFIA.IntegrationTests/SOFIA.IntegrationTests.csproj` | Pruebas de integración con la API en memoria (`WebApplicationFactory<Program>`) y un SQL Server real en un contenedor Testcontainers. Ver requisitos abajo | `sofia-apis/src/SOFIA.IntegrationTests/Infrastructure/SofiaWebAppFactory.cs:19-25` |
-| `dotnet test SOFIA.Solution.slnx` | Ejecuta los tres proyectos de prueba; por tanto necesita lo mismo que las de integración | `sofia-apis/SOFIA.Solution.slnx:4,9,10` |
+| `dotnet test src/SOFIA.UnitTests/SOFIA.UnitTests.csproj` | Pruebas unitarias de dominio y aplicación (xUnit, Moq, MockQueryable; 171 archivos, 1159 atributos `[Fact]`/`[Theory]`). No necesitan base de datos, Docker ni configuración | `sofia-apis/src/SOFIA.UnitTests/SOFIA.UnitTests.csproj:10-27` |
+| `dotnet test src/SOFIA.ArchitectureTests/SOFIA.ArchitectureTests.csproj` | Tres pruebas (1 archivo): `Domain` no depende de `Application`/`Infrastructure`/`API`; `Application` no depende de `Infrastructure`/`API`; toda acción pública de controlador con verbo HTTP declara `[HasPermission]`, `[Authorize]` o `[AllowAnonymous]` (en el método o en la clase). El hook `pre-commit` la ejecuta en `Release` con `--no-restore` | `sofia-apis/src/SOFIA.ArchitectureTests/ArchitectureTests.cs:16-77`, `.husky/task-runner.json:35-46` |
+| `dotnet test src/SOFIA.IntegrationTests/SOFIA.IntegrationTests.csproj` | Pruebas de integración (44 archivos, 240 atributos `[Fact]`/`[Theory]`) con la API en memoria (`WebApplicationFactory<Program>`) y un SQL Server real en un contenedor Testcontainers. En `4a8f909` las pruebas de avisos de vencimiento generan contraseñas de usuario dinámicamente (`$"Aa1!{Guid.NewGuid():N}"[..16]`, `AvisosVencimientoIntegrationTests.cs:37`) en vez de fijar un literal. Ver requisitos abajo | `sofia-apis/src/SOFIA.IntegrationTests/Infrastructure/SofiaWebAppFactory.cs:19-25`, `Plataforma/AvisosVencimientoIntegrationTests.cs:37` |
+| `dotnet test SOFIA.Solution.slnx` | Ejecuta los tres proyectos de prueba (216 archivos y 1402 pruebas en total); por tanto necesita lo mismo que las de integración | `sofia-apis/SOFIA.Solution.slnx:4,9,10` |
 
 **Fin de línea.** Desde `5fc2ebf`, `sofia-apis/.gitattributes:1-4` hace que un clon (también en Linux, como en GitHub Actions) se extraiga con CRLF para todo archivo de texto (`* text=auto eol=crlf`), igual que `end_of_line = crlf` de `.editorconfig`, para que la regla `IDE0055` pase en CI; excepto `*.sh` y `Dockerfile`, que quedan en LF (líneas 3-4). Los hooks `.husky/pre-commit` y `.husky/commit-msg` no tienen extensión y no figuran como excepción, así que también se extraen con CRLF; el efecto de eso al ejecutarlos en Linux es **No verificado** (en la copia de trabajo de Windows de esta máquina ya tienen CRLF).
 
@@ -699,7 +719,7 @@ Scripts de `sofia-web-spa/package.json:5-17`:
 | `npm start` | `ng serve -o` | Servidor de desarrollo en `localhost:4200` con la configuración `development` (usa `environment.local.ts`) y abre el navegador (`angular.json:97-112`) |
 | `npm run build` | `ng build` | Compila a `dist/sofia-web-spa` con el builder `@angular-devkit/build-angular:browser` (`angular.json:26,33`). La configuración por defecto es `production` (`angular.json:95`: AOT, optimización, hashes, sin source maps, presupuestos de 5 MB, usa `environment.prod.ts`); hasta el commit `31af681` era `development` y cambió en `8f36125`. Aun así, indica la configuración para no depender del valor por defecto: `npm run build -- --configuration production` |
 | `npm run watch` | `ng build --watch --configuration development` | Compilación incremental de desarrollo (necesita `environment.local.ts`) |
-| `npm test` | `ng test` | Karma + Jasmine con `karma.conf.js`: navegador Chrome con ventana, modo observación (`autoWatch: true`, `singleRun: false`), informes `progress` y `kjhtml`, `tsconfig.spec.json`, sirve `public/` como recursos (`angular.json:116-130`, `karma.conf.js:27-40`) |
+| `npm test` | `ng test` | Karma + Jasmine con `karma.conf.js` (90 archivos `*.spec.ts`, 617 casos `it(`): navegador Chrome con ventana, modo observación (`autoWatch: true`, `singleRun: false`), informes `progress` y `kjhtml`, `tsconfig.spec.json`, sirve `public/` como recursos (`angular.json:116-130`, `karma.conf.js:27-40`) |
 | `npm run test:ci` | `ng test --watch=false --browsers=ChromeHeadlessCI` | Una sola pasada en Chrome sin interfaz, con el lanzador `ChromeHeadlessCI` (`ChromeHeadless` + `--no-sandbox --disable-gpu`, `karma.conf.js:33-38`) |
 | `npm run lint` | `ng lint --fix` | ESLint a través del builder `@angular-eslint/builder:lint` sobre los patrones `lintFilePatterns`, corrigiendo lo corregible. Los patrones son `src/app/core`, `src/app/pages` y `src/app/shared` (`.ts` y `.html`, `angular.json:141-148`), así que revisa las pantallas; hasta el commit `31af681` apuntaban a `src/app/modules/**` (carpeta que no existe) en lugar de `src/app/pages/**` y no las revisaban (cambió en `8f36125`) |
 | `npm run lint:fast` | `eslint --cache --cache-location node_modules/.cache/eslint --fix` | ESLint con caché y corrección; es el mismo comando que usa `lint-staged`. Sin argumentos no recibe archivos: pásale rutas (`npm run lint:fast -- src/app/pages/pos`) |
@@ -792,7 +812,7 @@ Ejemplos según esa expresión:
 | `feat(app):add void endpoint` | No | Falta el espacio tras los dos puntos |
 | `feat(app): add void endpoint` seguido de línea en blanco y un cuerpo | No | El mensaje debe ser de una sola línea |
 
-El historial del repositorio contiene commits que no cumplen la regla actual (scopes como `security`, `auth`, `application`, `ventas`, `roles`, `medicamentos`, y 14 líneas de cuerpo en total sobre 177 commits, según `git log`): son anteriores al hook o se hicieron sin él. No los tomes como ejemplo.
+El historial del repositorio contiene commits que no cumplen la regla actual (scopes como `security`, `auth`, `application`, `ventas`, `roles`, `medicamentos`, y 14 líneas de cuerpo en total sobre 195 commits, según `git log`): son anteriores al hook o se hicieron sin él. No los tomes como ejemplo.
 
 Si usas el editor de Git en lugar de `git commit -m`, ten presente que el validador lee el archivo del mensaje tal cual; **no verificado** en ejecución cómo se comporta con las líneas de comentario que añade Git. Con `git commit -m "<mensaje de una línea>"` no hay ambigüedad.
 
@@ -839,7 +859,7 @@ Ejemplos según esas reglas:
 | `fix(pos): correct total rounding.` | No | Punto final en el asunto |
 | Una cabecera de 101 caracteres o más | No | Supera `header-max-length` |
 
-En los 88 commits del repositorio la cabecera más larga mide 99 caracteres y ninguno tiene cuerpo (`git log`).
+En los 99 commits del repositorio la cabecera más larga mide 99 caracteres y ninguno tiene cuerpo (`git log`).
 
 ### 5.3 Diferencias entre repos, de un vistazo
 
@@ -855,11 +875,13 @@ En los 88 commits del repositorio la cabecera más larga mide 99 caracteres y ni
 
 ## 6. Integración continua (CI)
 
-### 6.1 `sofia-apis`: workflow «Security Scan»
+### 6.1 `sofia-apis`: workflows de seguridad, publicación/despliegue y avisos programados
 
-Archivo: `sofia-apis/.github/workflows/security.yml`. El repositorio tiene además `docker-publish.yml`, que publica imágenes y no verifica código (ver el final de esta sección).
+Archivos en `sofia-apis/.github/workflows/`: `security.yml`, `docker-publish.yml` y `expiry-notices.yml`. Todas las acciones de terceros están fijadas por hash de commit.
 
-**Cuándo corre** (líneas 3-10): en cada `push` y `pull_request` a `master` o `main`, y todos los lunes a las 08:00 UTC (para detectar CVE nuevos). Permisos por defecto: `contents: read` (líneas 13-14). Las acciones están fijadas por hash de commit.
+#### a) `security.yml` («Security Scan»)
+
+**Cuándo corre** (líneas 3-10): como workflow reutilizable (`workflow_call`, invocado desde `docker-publish.yml` en cada `push` a `main` para que cada push muestre una sola ejecución, `84e0fec`), en cada `pull_request` a `master` o `main`, y todos los lunes a las 08:00 UTC (para detectar CVE nuevos). Permisos por defecto: `contents: read` (líneas 13-14).
 
 **Job 1 — `build-analysis` («Build & Static Analysis»)**, en `ubuntu-latest` (líneas 20-54):
 
@@ -871,7 +893,7 @@ Archivo: `sofia-apis/.github/workflows/security.yml`. El repositorio tiene adem�
 6. `dotnet test src/SOFIA.ArchitectureTests/SOFIA.ArchitectureTests.csproj --no-build --configuration Release`.
 7. Sube los `**/*.trx` como artefacto `test-results` (siempre, aunque falle un paso anterior).
 
-`security.yml` no ejecuta `SOFIA.IntegrationTests`, ni `dotnet format`, ni construye imágenes Docker, ni despliega.
+`security.yml` no ejecuta `SOFIA.IntegrationTests` ni `dotnet format`.
 
 **Job 2 — `owasp-dependency-check`** (líneas 59-104), con permisos adicionales `actions: read` y `security-events: write`:
 
@@ -888,21 +910,36 @@ El archivo `sofia-apis/.dependency-check-suppressions.xml` hoy no suprime nada: 
 1. `actions/checkout` con `fetch-depth: 0` (historial completo).
 2. Ejecuta la imagen `ghcr.io/gitleaks/gitleaks:v8.30.1` (fijada por digest) con `git /repo --redact --verbose --exit-code 1`: analiza todo el historial y falla si encuentra un secreto.
 
-`sofia-apis/.gitleaksignore` marca como falso positivo un único hallazgo: un hash SHA-256 de prueba en `src/SOFIA.UnitTests/Security/Domain/CuentaPasswordTests.cs` (líneas 1-2).
+Desde `3a66aef`, `sofia-apis/.gitleaks.toml` (que reemplazó al antiguo `.gitleaksignore`) extiende las reglas por defecto de gitleaks (`[extend] useDefault = true`) y declara una `[[allowlists]]` con `condition = "AND"` para constantes de prueba en `src/SOFIA.(UnitTests|IntegrationTests)/Security/.*Tests\.cs`: solo ignora la regla `generic-api-key` cuando la línea asigna `TokenHash` o `secretKey` (`regexes = ['(?i)\b(TokenHash|secretKey)\b\s*=\s*"[^"]+"']`, `.gitleaks.toml:1-14`), de modo que cualquier otro secreto en esos archivos sigue reportándose.
 
 ```mermaid
 flowchart LR
-    T[push o PR a main o master, o lunes 08:00 UTC] --> J1[build-analysis]
+    T[PR a main o master, lunes 08:00 UTC, o workflow_call desde docker-publish] --> J1[build-analysis]
     T --> J2[owasp-dependency-check]
     T --> J3[secret-scan]
     J1 --> A1[restore, build Release, unit tests, architecture tests, subir trx]
     J2 --> A2[restore, Dependency Check con failOnCVSS 7, subir informes y SARIF]
-    J3 --> A3[gitleaks sobre todo el historial]
+    J3 --> A3[gitleaks sobre todo el historial con .gitleaks.toml]
 ```
 
-Los tres jobs son independientes (ninguno declara `needs`).
+Los tres jobs de `security.yml` son independientes entre sí (ninguno declara `needs`).
 
-**Workflow `docker-publish.yml` («Publish Docker Images», `d79d6fa`).** Corre en cada `push` a `main` y a mano (`workflow_dispatch`) (líneas 3-6), con permiso `packages: write` solo en el job (líneas 15-17). Una matriz construye y publica dos imágenes en `ghcr.io` con `docker/build-push-action` (líneas 18-52): `sofia-api` (contexto `.`, `src/SOFIA.API/Dockerfile`) y `sofia-presidio` (contexto `src/SOFIA.PresidioAPI`). Cada imagen recibe dos etiquetas, `:uat` y `:<sha del commit>` (líneas 48-50). No ejecuta pruebas ni análisis y no publica la imagen de DbUp (`src/SOFIA.DbUp/Dockerfile` no figura en la matriz). Desde `7091c43` tiene un job `deploy` («Deploy to UAT», líneas 54-86) con `needs: publish`, que inicia sesión en Azure por OIDC (`vars.AZURE_*`), ejecuta `az containerapp update` con la imagen `:<sha>` para `ca-sofia-api` y `ca-sofia-presidio` en el grupo `rg-sofia-uat` y comprueba `GET /health` con reintentos; no ejecuta DbUp (los scripts nuevos se aplican a mano antes). Detalle: [despliegue-y-operacion.md](despliegue-y-operacion.md) 6.4. Las acciones están fijadas por hash de commit (líneas 30, 33, 36, 43).
+#### b) `docker-publish.yml` («Publish Docker Images»)
+
+Corre en cada `push` a `main` y a mano (`workflow_dispatch`) (`sofia-apis/.github/workflows/docker-publish.yml:3-6`), con permiso `contents: read` por defecto (`:8-9`):
+
+1. **Job `security` («Security Scan», líneas 12-18):** invoca `./.github/workflows/security.yml` (`84e0fec`) con permisos `contents: read`, `actions: read` y `security-events: write`.
+2. **Job `publish` («Build and push ${{ matrix.image }}», líneas 20-60):** corre en paralelo con `security` (`packages: write`) y publica dos imágenes en `ghcr.io` con `docker/build-push-action`: `sofia-api` (contexto `.`, `src/SOFIA.API/Dockerfile`) y `sofia-presidio` (contexto `src/SOFIA.PresidioAPI`). Cada imagen recibe las etiquetas `:uat` y `:<sha del commit>` (líneas 56-58). No publica una imagen de DbUp (`src/SOFIA.DbUp/Dockerfile` no figura en la matriz).
+3. **Job `deploy` («Deploy to UAT», líneas 62-135):** declara `needs: [publish, security]` (`84e0fec`: solo despliega si tanto la publicación de imágenes como el escaneo completo de seguridad pasaron) y `concurrency: deploy-uat` sin cancelar ejecuciones en curso (`:68-70`). En orden:
+   - Inicia sesión en Azure por OIDC (`azure/login`, variables `AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID`, líneas 74-80) e instala la extensión `containerapp` (`:82-83`).
+   - Hace `checkout`, instala .NET `10.x` y obtiene la IP pública del runner con `https://api.ipify.org`, creando una regla temporal de firewall `github-run-<run_id>-<run_attempt>` en el servidor `sql-sofia-uat-gfs` del grupo `rg-sofia-uat` (`3c837b0`, líneas 85-98).
+   - Ejecuta `dotnet run --project src/SOFIA.DbUp --configuration Release -- "$connection"` usando el secreto `UAT_SQL_CONNECTION` con `Connect Timeout=120`, enmascarando la contraseña en el log (`::add-mask::`), filtrando cualquier línea que contenga `connectionstring|password|pwd=` y reintentando hasta 6 veces cada 30 s para dar tiempo a que la regla de firewall se propague y la base reanude (`22ddecc`, `3c837b0`, líneas 101-121).
+   - Elimina siempre (`if: always()`) la regla temporal de firewall con `az sql server firewall-rule delete` (`2aa2a2e`, líneas 123-125).
+   - Actualiza `ca-sofia-api` y `ca-sofia-presidio` en `rg-sofia-uat` con la imagen `:<sha>` y comprueba `GET https://<fqdn>/health` con hasta 12 reintentos cada 10 s (líneas 127-135). Detalle operativo: [despliegue-y-operacion.md](despliegue-y-operacion.md) 6.4.
+
+#### c) `expiry-notices.yml` («Subscription Expiry Notices», `21d06c8`)
+
+Archivo: `sofia-apis/.github/workflows/expiry-notices.yml` (28 líneas). Corre todos los días a las 13:00 UTC (08:00 en Perú, `cron: '0 13 * * *'`) y a mano (`workflow_dispatch`), con `permissions: {}` y grupo de concurrencia `expiry-notices` (líneas 3-13). Su único job `notify` envía `POST /api/v1/tareas/avisos-vencimiento` a `ca-sofia-api` con la cabecera `X-Tareas-Key: ${{ secrets.TASKS_KEY }}` (hasta 5 reintentos con espera de 30 s y `--max-time 180` por si la app o la base están hibernadas) y verifica con `jq --exit-status '.fallidos == 0'` que no haya envíos fallidos (líneas 16-28).
 
 ### 6.2 `sofia-web-spa`: sin CI de calidad; solo publica una imagen
 
@@ -926,16 +963,16 @@ Solo se listan convenciones que se ven en el código o que impone un analizador 
 | **Permisos con `[HasPermission("Modulo", "Accion")]` en cada acción.** Toda acción debe declarar autorización | `LaboratoriosController.cs:18,26,34,44,58`; `SOFIA.Infrastructure/Authentication/HasPermissionAttribute.cs:5-10` | Prueba de arquitectura `Controller_Actions_Should_Declare_Authorization` (`ArchitectureTests.cs:59-74`), que corre en cada commit y en CI |
 | **Validadores FluentValidation** que heredan de `AbstractValidator<TCommand>`; se registran solos por ensamblado. Si fallan, `ValidationBehavior` devuelve `Result.Failure` 400 con código `"{NombreDelRequest}.{Propiedad}"` (no un literal) | `CreateLaboratorioCommandValidator.cs:9-19`; `SOFIA.Application/DependencyInjection.cs:17,24`; `Common/Behaviors/ValidationBehavior.cs:29-31,41,46` | Pipeline de MediatR |
 | **Entidades**: `sealed`, heredan de `BaseEntity`, constructor privado sin parámetros para EF, propiedades con `private set`, fábrica estática `Create(...)` y métodos de cambio que devuelven `Result` | `SOFIA.Domain/Entities/Laboratorio.cs:5-12,38`; `SOFIA.Domain/Common/BaseEntity.cs:3-29` | Observado |
-| **Auditoría, multiempresa y borrado lógico en la base**: `BaseEntity` aporta `TenantId`, `CreatedAt/By`, `LastModifiedAt/By`, `IsDeleted`, `DeletedAt/By`. Un `Remove()` se convierte en borrado lógico al guardar, y hay filtros globales de borrado lógico y de empresa | `BaseEntity.cs:8-15`; `SOFIA.Infrastructure/Persistence/ApplicationDbContext.cs:151-155,96,115`; uso en `DeleteLaboratorioCommandHandler.cs:29` | `ApplicationDbContext` |
+| **Auditoría, multiempresa y borrado lógico en la base**: `BaseEntity` aporta `TenantId`, `CreatedAt/By`, `LastModifiedAt/By`, `IsDeleted`, `DeletedAt/By`. Un `Remove()` se convierte en borrado lógico al guardar, y hay filtros globales de borrado lógico y de empresa | `BaseEntity.cs:8-15`; `SOFIA.Infrastructure/Persistence/ApplicationDbContext.cs:155-159,100,119`; uso en `DeleteLaboratorioCommandHandler.cs:29` | `ApplicationDbContext` |
 | **Antes de eliminar un maestro se comprueban dependencias** con `AnyAsync` y se responde 409 | `DeleteLaboratorioCommandHandler.cs:20-27` | Observado |
-| **Configuraciones EF: una clase `IEntityTypeConfiguration<T>` por entidad** en `Persistence/Configurations/`, con tabla en plural, columnas en `Pascal_Con_Guion_Bajo`, clave `<Entidad>_ID` e índices únicos filtrados por `IsDeleted` y por empresa. Se cargan por ensamblado | `SOFIA.Infrastructure/Persistence/Configurations/LaboratorioConfiguration.cs:11,16,20,25,28-29`; `ApplicationDbContext.cs:80` | Observado |
+| **Configuraciones EF: una clase `IEntityTypeConfiguration<T>` por entidad** en `Persistence/Configurations/`, con tabla en plural, columnas en `Pascal_Con_Guion_Bajo`, clave `<Entidad>_ID` e índices únicos filtrados por `IsDeleted` y por empresa. Se cargan por ensamblado | `SOFIA.Infrastructure/Persistence/Configurations/LaboratorioConfiguration.cs:11,16,20,25,28-29`; `ApplicationDbContext.cs:84` | Observado |
 | **Capas**: `Domain` no depende de nadie; `Application` no depende de `Infrastructure` ni de `API`. Los handlers usan `IApplicationDbContext`, no el `DbContext` concreto | `ArchitectureTests.cs:16-57`; `CreateLaboratorioCommandHandler.cs:11` | Pruebas de arquitectura |
 | **`namespace` con ámbito de archivo** | `Laboratorio.cs:3` | `.editorconfig:20` (error) |
 | **`var` cuando el tipo es evidente**; orden de modificadores; llaves en línea nueva; sin líneas en blanco múltiples | `CreateLaboratorioCommandHandler.cs:15` | `.editorconfig:16,23,26,54-55` (error) |
 | **Descartar explícitamente los valores no usados con `_ =`** | `LaboratorioConfiguration.cs:11-13`; `Program.cs:67` | Categoría `Style` como advertencia (`.editorconfig:50`); en `Domain` y `SharedKernel` las advertencias son error |
 | **Inyección por constructor primario** | `LaboratoriosController.cs:16`; `CreateLaboratorioCommandHandler.cs:11` | Observado |
-| **Comentarios en inglés y de una línea**, que explican el porqué | `Laboratorio.cs:63`; `RegistrarEmpresaCommandHandler.cs:31,113`; cabecera de script `0026_Empleados_Apellido_Materno_Opcional.sql:1` | Observado. Hay excepciones antiguas en español y de varias líneas, por ejemplo `SOFIA.IntegrationTests/Infrastructure/SofiaWebAppFactory.cs:13-18` y `0002_SeedBaseRoles.sql:1-3` |
-| **Mensajes de error**: conviven inglés y español | Inglés: `Laboratorio.cs:18`; español: `RegistrarEmpresaCommandHandler.cs:37` | Sin regla. El SPA traduce por `code`, no por mensaje (ver 7.2) |
+| **Comentarios en inglés y de una línea**, que explican el porqué | `Laboratorio.cs:63`; `RegistrarEmpresaCommandHandler.cs:32,127`; cabecera de script `0026_Empleados_Apellido_Materno_Opcional.sql:1` | Observado. Hay excepciones antiguas en español y de varias líneas, por ejemplo `SOFIA.IntegrationTests/Infrastructure/SofiaWebAppFactory.cs:13-18` y `0002_SeedBaseRoles.sql:1-3` |
+| **Mensajes de error**: conviven inglés y español | Inglés: `Laboratorio.cs:18`; español: `RegistrarEmpresaCommandHandler.cs:38` | Sin regla. El SPA traduce por `code`, no por mensaje (ver 7.2) |
 | **Paginación**: las queries de listado tienen `PageNumber`/`PageSize` y devuelven `PaginatedList<T>` | `GetLaboratoriosQuery.cs:13-14`; `GetLaboratoriosQueryHandler.cs:27-30` | Observado |
 | **Pruebas**: una carpeta por módulo en `SOFIA.UnitTests`, espejo de `Application`, más `Domain/` para la entidad | `SOFIA.UnitTests/Laboratorios/Commands/CreateLaboratorio/CreateLaboratorioCommandHandlerTests.cs`, `SOFIA.UnitTests/Laboratorios/Domain/LaboratorioTests.cs` | Observado |
 | **Seguridad como error de compilación**: inyección SQL, credenciales en duro, criptografía débil, CORS permisivo, cookies sin `HttpOnly`/`Secure`, etc. | — | `.editorconfig:57-85` (SonarAnalyzer) |
@@ -944,17 +981,17 @@ Solo se listan convenciones que se ven en el código o que impone un analizador 
 
 | Convención | Ejemplo real | Quién la impone |
 |---|---|---|
-| **Componentes standalone**; no hay `NgModule` de funcionalidad. El arranque es `bootstrapApplication` | `sofia-web-spa/src/app/pages/laboratorios/laboratorios-search/laboratorios-search.component.ts:15-29`; `src/main.ts:5`. Todos los `*.component.ts` de `pages/` declaran `standalone: true` | Esquemas de `angular.json:9-19` (`standalone: true`); observado |
-| **Rutas con carga diferida**: `loadChildren` hacia `<modulo>.routes.ts`, que exporta `<MODULO>_ROUTES` y usa `loadComponent` | `src/app/app.routes.ts:94-98`; `pages/laboratorios/laboratorios.routes.ts:3-32` | Observado |
-| **Signals para el estado del componente** e `inject()` en lugar de inyección por constructor | `laboratorios-search.component.ts:31-43`. En `pages/` no hay ningún `constructor(private ...)` | Observado |
+| **Componentes standalone**; no hay `NgModule` de funcionalidad. El arranque es `bootstrapApplication` | `sofia-web-spa/src/app/pages/laboratorios/laboratorios-search/laboratorios-search.component.ts:16-31`; `src/main.ts:5`. Todos los `*.component.ts` de `pages/` declaran `standalone: true` | Esquemas de `angular.json:9-19` (`standalone: true`); observado |
+| **Rutas con carga diferida**: `loadChildren` hacia `<modulo>.routes.ts`, que exporta `<MODULO>_ROUTES` y usa `loadComponent` | `src/app/app.routes.ts:103-107`; `pages/laboratorios/laboratorios.routes.ts:3-32` | Observado |
+| **Signals para el estado del componente** e `inject()` en lugar de inyección por constructor | `laboratorios-search.component.ts:33-47`. En `pages/` no hay ningún `constructor(private ...)` | Observado |
 | **Entradas con `input()`** en código nuevo; en la plantilla heredada y parte de `shared` siguen los decoradores `@Input()`/`@Output()` | `src/app/shared/directives/permiso.directive.ts:17` frente a `src/app/matdash/layouts/full/vertical/sidebar/sidebar.component.ts:22-24` | Observado (conviven) |
-| **Control de flujo nativo** (`@if`, `@for`, `@else`), no `*ngIf`/`*ngFor` | `laboratorios-search.component.html:69,78`; `pages/roles/roles-detail/roles-detail.component.html:9,13,15`. No hay ningún `*ngIf` ni `*ngFor` en los `.html` de `pages/` | Observado |
-| **Todo texto de interfaz por Transloco.** Cada pantalla declara su scope con `provideTranslocoScope('<scope>')` y la plantilla abre `*transloco="let t; scope: '<scope>'; read: '<scope>'"`. Los textos comunes (`actions.*`, `generic-labels.*`, `nav.*`, `breadcrumbs.*`, `errors.*`) están en el archivo raíz | `laboratorios-search.component.ts:19`; `laboratorios-search.component.html:1,12,14,32`; `public/i18n/laboratorios/es.json`; `public/i18n/es.json:2,29` | Observado. `missingHandler.logMissingKey` avisa en consola de claves faltantes (`app.config.ts:58`) |
-| **Archivos de traducción**: `public/i18n/<scope>/es.json` y `en.json`; ambos idiomas deben existir | `public/i18n/laboratorios/es.json`, `en.json`; `app.config.ts:53-55` | La nomenclatura de los scopes no es uniforme: hay `kebab-case` (`presentaciones-venta`, `series-fiscales`) y `camelCase` (`digemidCatalogo`, `unidadesMedida`) |
-| **Alias de rutas de importación** | `@core/*` → `src/app/core/*`, `@shared/*` → `src/app/shared/*`, `@environment/*` → `src/environments/*`, `@matdash/*` → `src/app/matdash/*` (`tsconfig.json:10-16`); uso en `laboratorios-search.component.ts:7-10,13` | `tsconfig.json` |
+| **Control de flujo nativo** (`@if`, `@for`, `@else`), no `*ngIf`/`*ngFor` | `laboratorios-search.component.html:69,78,94`; `pages/roles/roles-detail/roles-detail.component.html:9,13,15`. No hay ningún `*ngIf` ni `*ngFor` en los `.html` de `pages/` | Observado |
+| **Todo texto de interfaz por Transloco.** Cada pantalla declara su scope con `provideTranslocoScope('<scope>')` y la plantilla abre `*transloco="let t; scope: '<scope>'; read: '<scope>'"`. Los textos comunes (`actions.*`, `generic-labels.*`, `nav.*`, `breadcrumbs.*`, `errors.*`) están en el archivo raíz | `laboratorios-search.component.ts:20`; `laboratorios-search.component.html:1,12,14,32`; `public/i18n/laboratorios/es.json`; `public/i18n/es.json:2,31` | Observado. `missingHandler.logMissingKey` avisa en consola de claves faltantes (`app.config.ts:58`) |
+| **Archivos de traducción**: `public/i18n/<scope>/es.json` y `en.json`; ambos idiomas deben existir | `public/i18n/laboratorios/es.json`, `en.json`; `app.config.ts:53-55` | La nomenclatura de los scopes no es uniforme: hay `kebab-case` (`presentaciones-venta`, `series-fiscales`, `catalogo-servicios`) y `camelCase` (`digemidCatalogo`, `unidadesMedida`, `primerosPasos`) |
+| **Alias de rutas de importación** | `@core/*` → `src/app/core/*`, `@shared/*` → `src/app/shared/*`, `@environment/*` → `src/environments/*`, `@matdash/*` → `src/app/matdash/*` (`tsconfig.json:10-16`); uso en `laboratorios-search.component.ts:7-10,13-14` | `tsconfig.json` |
 | **Estructura por funcionalidad** en `pages/<modulo>/`: `<modulo>.routes.ts`, `<modulo>-search/`, `<modulo>-detail/`, `<modulo>-carga-masiva/` (solo maestros), `models/`, `services/` | `src/app/pages/laboratorios/` | Observado |
 | **Servicio HTTP por módulo**: `@Injectable({ providedIn: 'root' })`, `inject(HttpClient)`, URL base `${environment.api.baseurl}/api/v1/<recurso>`, métodos tipados que devuelven `Observable` | `pages/laboratorios/services/laboratorio.service.ts:14-40` | Observado |
-| **Pantalla de búsqueda**: tarjeta de filtros (`sofia-filter-card`) con formulario reactivo y botones Limpiar/Buscar, tarjeta de resultados (`sofia-results-card`) con tabla, paginador y exportación; botones de crear y carga masiva protegidos con `*appPermiso`; el estado de la búsqueda se guarda y restaura con `SearchStateService` | `laboratorios-search.component.html:2,8,19,27,37,60-72,78-83,121`; `laboratorios-search.component.ts:45,53,55-67` | Observado |
+| **Pantalla de búsqueda**: tarjeta de filtros (`sofia-filter-card`) con formulario reactivo y botones Limpiar/Buscar, estado vacío (`app-empty-state` cuando la empresa aún no tiene registros o cuando una búsqueda no devuelve coincidencias), tarjeta de resultados (`sofia-results-card`) con tabla, paginador y exportación; botones de crear y carga masiva protegidos con `*appPermiso`; el estado de la búsqueda se guarda y restaura con `SearchStateService` | `laboratorios-search.component.html:2,8,19,27,37,60-72,78-115,147`; `laboratorios-search.component.ts:41-42,49,57,61-78` | Observado |
 | **Pantalla de detalle**: el mismo componente sirve para `nueva` y `:id`; señales `isNew` e `isEditMode` alternan entre vista y edición | `laboratorios.routes.ts:11-17,25-31`; `pages/laboratorios/laboratorios-detail/laboratorios-detail.component.ts:46-50,70,94,102` | Observado |
 | **Permisos en la interfaz** en tres niveles: guard de ruta (`permissionGuard` + `ROUTE_PERMISSIONS`), menú filtrado por módulo y directiva estructural `*appPermiso="'Accion'"` o `"'Modulo:Accion'"` | `src/app/core/auth/permission.guard.ts:10-33`; `core/auth/route-permissions.ts:2-36`; `matdash/layouts/full/vertical/sidebar/sidebar.component.ts:29-34`; `shared/directives/permiso.directive.ts:6-25` | Observado |
 | **Errores del backend por código**: se traduce `error.code` a una clave i18n; `saveErrorKey` resuelve primero el código propio de la pantalla y luego los genéricos de base de datos | `shared/utils/save-error-key.util.ts:4-15`; `laboratorios-detail.component.ts:14` | Observado |
@@ -962,7 +999,7 @@ Solo se listan convenciones que se ven en el código o que impone un analizador 
 | **Sin `any` explícito y sin importaciones sin usar** | — | `eslint.config.js:42,47` (error) |
 | **Tipado estricto**, también en plantillas | — | `tsconfig.json:9,17-20,34-37` |
 | **Formato**: 2 espacios, comillas simples, punto y coma, ancho 80 | — | `.editorconfig:6-12`, `.prettierrc.json:2-10` (Prettier solo se aplica automáticamente a `html/css/scss/md/json/yml`, ver 4.2) |
-| **Prefijo de selectores `app-`** | `laboratorios-search.component.ts:16` | Esquemas de `angular.json:11,15,23`. En `shared/components` hay selectores heredados `csw-*` y `sofia-*` |
+| **Prefijo de selectores `app-`** | `laboratorios-search.component.ts:17` | Esquemas de `angular.json:11,15,23`. En `shared/components` hay selectores heredados `csw-*` y `sofia-*` |
 | **Specs junto al componente** (`*.spec.ts`), con ayudas comunes en `shared/testing/` | `laboratorios-search.component.spec.ts`; `src/app/shared/testing/transloco-testing.providers.ts` | Observado |
 | **La carpeta `matdash/` es plantilla heredada**: no se formatea ni se analiza | — | `eslint.config.js:51-55,81`; `.prettierignore:34-35` |
 
@@ -977,7 +1014,7 @@ Guía: el caso «crear laboratorio» (`POST /api/v1/laboratorios`).
 1. **Entidad (si es nueva)** en `src/SOFIA.Domain/Entities/`: clase `sealed` que hereda de `BaseEntity`, con fábrica `Create` que devuelve `Result<T>`. Modelo: `sofia-apis/src/SOFIA.Domain/Entities/Laboratorio.cs:5-36`.
 2. **Persistencia (si la entidad es nueva)**:
    - `DbSet` en `sofia-apis/src/SOFIA.Application/Common/Interfaces/IApplicationDbContext.cs:14` y en `sofia-apis/src/SOFIA.Infrastructure/Persistence/ApplicationDbContext.cs:19`.
-   - Clase de configuración en `Persistence/Configurations/` (modelo: `LaboratorioConfiguration.cs:7-31`); no hay que registrarla, se carga por ensamblado (`ApplicationDbContext.cs:80`).
+   - Clase de configuración en `Persistence/Configurations/` (modelo: `LaboratorioConfiguration.cs:7-31`); no hay que registrarla, se carga por ensamblado (`ApplicationDbContext.cs:84`).
    - Script DbUp con la tabla (ver [8.4](#84-agregar-un-script-de-base-de-datos)). El esquema real lo crean los scripts; la configuración EF debe coincidir con ellos.
 3. **Caso de uso** en `src/SOFIA.Application/<Módulo>/Commands/<Caso>/` (o `Queries/<Caso>/`), tres archivos:
    - `<Caso>Command.cs`: `record` que implementa `ICommand<T>` o `ICommand` (modelo: `CreateLaboratorioCommand.cs:9`). Una consulta implementa `IRequest<Result<T>>` (modelo: `GetLaboratoriosQuery.cs:9-15`).
@@ -998,7 +1035,7 @@ Un permiso es un par de textos `Modulo` + `Accion`. **No existe una tabla ni una
 3. **SPA — etiqueta.** Añade la traducción en `sofia-web-spa/public/i18n/roles/es.json` y `en.json`, bajo `permisos.modulo.<Modulo>` y/o `permisos.accion.<Accion>` (estructura en `roles/es.json:50-60`). Si falta, la pantalla muestra el nombre técnico tal cual (`sofia-web-spa/src/app/pages/roles/roles-detail/roles-detail.component.ts:194-198`). El spec `sofia-web-spa/src/app/pages/roles/roles-i18n.spec.ts:13-27` exige que todo módulo de `ROUTE_PERMISSIONS` tenga etiqueta y que `es` y `en` tengan las mismas claves.
 4. **SPA — uso.**
    - Para ocultar un botón: `*appPermiso="'<Accion>'"` (usa el módulo de la ruta actual) o `*appPermiso="'<Modulo>:<Accion>'"` (modelo: `laboratorios-search.component.html:19,27`; directiva en `shared/directives/permiso.directive.ts:6-25`).
-   - Para proteger una subruta con una acción distinta de `Leer`/`Crear`: añádela a `ROUTE_ACTIONS` (modelo: `'recetas-medicas/escanear': 'Analizar'` en `sofia-web-spa/src/app/core/auth/route-permissions.ts:29-33`).
+   - Para proteger una subruta con una acción distinta de `Leer`/`Crear`: añádela a `ROUTE_ACTIONS` (modelo: `'recetas-medicas/escanear': 'Analizar'` en `sofia-web-spa/src/app/core/auth/route-permissions.ts:31-35`).
    - Si el permiso pertenece a un módulo nuevo con pantalla propia, mapea la ruta en `ROUTE_PERMISSIONS` (ver [8.3](#83-agregar-una-pantalla-nueva-al-spa)).
 
 ### 8.3 Agregar una pantalla nueva al SPA
@@ -1006,23 +1043,23 @@ Un permiso es un par de textos `Modulo` + `Accion`. **No existe una tabla ni una
 Guía: el módulo `laboratorios`.
 
 1. **Carpeta** `src/app/pages/<modulo>/` con `models/`, `services/`, `<modulo>-search/`, `<modulo>-detail/` y `<modulo>.routes.ts` (modelo: `sofia-web-spa/src/app/pages/laboratorios/`).
-2. **Rutas del módulo**: exporta `<MODULO>_ROUTES` con `''` (búsqueda), `nueva` (alta), `carga-masiva` (si aplica) y `:id` (detalle), **en ese orden** para que `nueva` no se interprete como un `:id` (modelo: `laboratorios.routes.ts:3-32`). Usa los segmentos `nueva`, `nuevo` o `carga-masiva`: son los que el guard asocia a la acción `Crear` (`core/auth/route-permissions.ts:36,68-72`).
-3. **Ruta raíz**: añade un hijo con `loadChildren` dentro del bloque protegido de `sofia-web-spa/src/app/app.routes.ts:33-189` (modelo: líneas 94-98). Ese bloque ya aplica `authGuard`, `passwordChangeGuard` y `permissionGuard` (líneas 36-38).
-4. **`route-permissions.ts`**: añade `'<ruta>': '<ModuloBackend>'` a `ROUTE_PERMISSIONS` (`core/auth/route-permissions.ts:2-26`). Sin esa entrada la ruta no tiene módulo: el guard la deja pasar a cualquier usuario autenticado (`permission.guard.ts:11-12`), el menú la muestra siempre (`sidebar.component.ts:29-33`) y `*appPermiso="'Accion'"` no renderiza nada (`permiso.directive.ts:19-25`).
-5. **Menú**: añade el elemento al grupo que corresponda en `sofia-web-spa/src/app/matdash/layouts/full/vertical/sidebar/sidebar-data.ts` con `displayName: 'nav.<clave>'`, `iconName` y `route` (modelo: líneas 63-67).
-6. **Traducciones raíz**: `nav.<clave>` y `breadcrumbs.<clave>` en `public/i18n/es.json` y `en.json` (modelo: `es.json:10,41`).
-7. **Scope i18n**: crea `public/i18n/<scope>/es.json` y `en.json`, declara `providers: [provideTranslocoScope('<scope>')]` en cada componente y usa `*transloco="let t; scope: '<scope>'; read: '<scope>'"` en la plantilla (modelo: `laboratorios-search.component.ts:19`, `laboratorios-search.component.html:1`).
+2. **Rutas del módulo**: exporta `<MODULO>_ROUTES` con `''` (búsqueda), `nueva` (alta), `carga-masiva` (si aplica) y `:id` (detalle), **en ese orden** para que `nueva` no se interprete como un `:id` (modelo: `laboratorios.routes.ts:3-32`). Usa los segmentos `nueva`, `nuevo` o `carga-masiva`: son los que el guard asocia a la acción `Crear` (`core/auth/route-permissions.ts:44,76-80`).
+3. **Ruta raíz**: añade un hijo con `loadChildren` dentro del bloque protegido de `sofia-web-spa/src/app/app.routes.ts:33-198` (modelo: líneas 103-107). Ese bloque ya aplica `authGuard`, `passwordChangeGuard` y `permissionGuard` (líneas 36-38).
+4. **`route-permissions.ts`**: añade `'<ruta>': '<ModuloBackend>'` a `ROUTE_PERMISSIONS` (`core/auth/route-permissions.ts:2-28`). Sin esa entrada la ruta no tiene módulo: el guard la deja pasar a cualquier usuario autenticado (`permission.guard.ts:11-12`), el menú la muestra siempre (`sidebar.component.ts:29-33`) y `*appPermiso="'Accion'"` no renderiza nada (`permiso.directive.ts:19-25`).
+5. **Menú**: añade el elemento al grupo que corresponda en `sofia-web-spa/src/app/matdash/layouts/full/vertical/sidebar/sidebar-data.ts` con `displayName: 'nav.<clave>'`, `iconName` y `route` (modelo: líneas 68-72).
+6. **Traducciones raíz**: `nav.<clave>` y `breadcrumbs.<clave>` en `public/i18n/es.json` y `en.json` (modelo: `es.json:10,43`).
+7. **Scope i18n**: crea `public/i18n/<scope>/es.json` y `en.json`, declara `providers: [provideTranslocoScope('<scope>')]` en cada componente y usa `*transloco="let t; scope: '<scope>'; read: '<scope>'"` en la plantilla (modelo: `laboratorios-search.component.ts:20`, `laboratorios-search.component.html:1`).
 8. **Etiqueta del módulo de permisos** en `public/i18n/roles/{es,en}.json` → `permisos.modulo.<ModuloBackend>` (lo exige `roles-i18n.spec.ts:13-20`).
-9. **Componentes**: standalone, con `MaterialModule`, `TranslocoModule`, `PageHeaderComponent` y `PermisoDirective` según necesites (modelo: `laboratorios-search.component.ts:15-29`); servicio con `HttpClient` (modelo: `laboratorio.service.ts:14-40`).
+9. **Componentes**: standalone, con `MaterialModule`, `TranslocoModule`, `PageHeaderComponent`, `PermisoDirective` y `EmptyStateComponent` según necesites (modelo: `laboratorios-search.component.ts:16-31`); servicio con `HttpClient` (modelo: `laboratorio.service.ts:14-40`).
 10. **Specs** junto a cada componente y, antes del commit, `npm run lint` y `npm run test:ci`.
 
 ### 8.4 Agregar un script de base de datos
 
 Deducido de `sofia-apis/src/SOFIA.DbUp/Program.cs`, `SOFIA.DbUp.csproj` y los scripts existentes.
 
-1. Crea el archivo en `sofia-apis/src/SOFIA.DbUp/Scripts/` con el siguiente número libre: `NNNN_Descripcion.sql`. El último es `0029_Plataforma_Suscripciones.sql`, así que el siguiente libre en este commit es `0030`; comprueba el estado de `main` antes de crear el tuyo por si otra persona tomó ese número.
+1. Crea el archivo en `sofia-apis/src/SOFIA.DbUp/Scripts/` con el siguiente número libre: `NNNN_Descripcion.sql`. El último es `0033_Servicios_Atencion.sql`, así que el siguiente libre en este commit es `0034`; comprueba el estado de `main` antes de crear el tuyo por si otra persona tomó ese número.
 
-2. No hay que tocar el `.csproj`: `Scripts\*.sql` ya se incluye como recurso embebido (`SOFIA.DbUp.csproj:18-20`). El archivo debe estar directamente en `Scripts/`, no en una subcarpeta.
+2. No hay que tocar el `.csproj`: `Scripts\*.sql` ya se incluye como recurso embebido (`SOFIA.DbUp.csproj:20-22`). El archivo debe estar directamente en `Scripts/`, no en una subcarpeta.
 3. Escribe el script **repetible** cuando sea posible, como hacen los existentes: `IF EXISTS (... sys.columns ...)` antes de un `ALTER` (`0026_Empleados_Apellido_Materno_Opcional.sql:2-3`), `IF NOT EXISTS` antes de un `INSERT` (`0002_SeedBaseRoles.sql:5-9`), `NOT EXISTS` en inserciones masivas (`0017_Permiso_Ventas_Anular.sql:6-8`). Empieza con un comentario de una línea que explique el motivo (`0026...:1`, `0017...:1`) y separa lotes con `GO`.
 4. **Nunca modifiques ni renombres un script ya aplicado**: DbUp registra los scripts ejecutados y no vuelve a ejecutarlos; un cambio posterior no llegaría a las bases existentes, y un renombrado se trataría como un script nuevo (comportamiento del diario de DbUp; `Program.cs:27-34` no lo altera).
 5. Refleja el cambio en la entidad (`SOFIA.Domain/Entities/`) y en su configuración EF (`SOFIA.Infrastructure/Persistence/Configurations/`). Las pruebas de integración crean el esquema desde el modelo EF con `EnsureCreated()`, no desde los scripts (`SofiaWebAppFactory.cs:87-90`), así que si ambos divergen las pruebas no lo detectan.
@@ -1042,9 +1079,9 @@ Todos se deducen del código o de la configuración; ninguno se reprodujo ejecut
 | 5 | `docker compose` aborta con «Falta SA_PASSWORD...» o «Falta JWT_SECRET_KEY...» | No existe `.env` o faltan esas variables | Copia `.env.example` a `.env` y complétalas | `docker-compose.yml:7,46-47,97`; `.env.example:1-8` |
 | 6 | DbUp termina con «Connection string is missing!» | No recibió argumento ni encontró `ConnectionStrings:DefaultConnection` en user-secrets o variables de entorno | Pásala como primer argumento o configúrala (los user-secrets son los mismos de la API) | `SOFIA.DbUp/Program.cs:12-22` |
 | 7 | DbUp parece colgado tras un error | En compilación `DEBUG` espera una tecla después de mostrar el error | Pulsa `Enter`; corrige el script | `SOFIA.DbUp/Program.cs:41-43` |
-| 8 | La API no arranca tras configurar el correo: `Email:FromAddress is not configured`, `Email:Smtp:Host and a valid Email:Smtp:Port are required`, `UserName and Password must be set together` o `App:FrontendBaseUrl must be an absolute https URL` | Configuración de correo incompleta: en cuanto defines `Email:Provider`, el resto pasa a ser obligatorio, incluido `App:FrontendBaseUrl` | Completa todas las claves o deja `Email:Provider` vacío (en desarrollo los correos se descartan) | `EmailOptions.cs:18-60`; `AppOptions.cs:9-16`; `DependencyInjection.cs:172-182` |
-| 9 | El análisis de recetas falla con «Presidio URL (PresidioApi:BaseUrl) is not configured» | La clave no está en ningún `appsettings`; solo el compose la define | Añádela a tus user-secrets apuntando a tu contenedor de Presidio | `DependencyInjection.cs:203-206`; `docker-compose.yml:51` |
-| 10 | El análisis de recetas falla con «Failed to anonymize patient text via Presidio» | Presidio apagado o inaccesible, o la clave interna no coincide (responde 401). El servicio falla de forma cerrada: no envía texto sin anonimizar | Arranca Presidio; alinea `PresidioApi:InternalKey` con `PRESIDIO_INTERNAL_KEY` (o deja ambas vacías) | `PresidioPrivacyService.cs:36-41`; `main.py:18-21` |
+| 8 | La API no arranca tras configurar el correo: `Email:FromAddress is not configured`, `Email:Smtp:Host and a valid Email:Smtp:Port are required`, `UserName and Password must be set together` o `App:FrontendBaseUrl must be an absolute https URL` | Configuración de correo incompleta: en cuanto defines `Email:Provider`, el resto pasa a ser obligatorio, incluido `App:FrontendBaseUrl` | Completa todas las claves o deja `Email:Provider` vacío (en desarrollo los correos se descartan) | `EmailOptions.cs:18-60`; `AppOptions.cs:9-16`; `DependencyInjection.cs:173-183` |
+| 9 | El análisis de recetas falla con «Presidio URL (PresidioApi:BaseUrl) is not configured» | La clave no está en ningún `appsettings`; solo el compose la define | Añádela a tus user-secrets apuntando a tu contenedor de Presidio | `DependencyInjection.cs:206-209`; `docker-compose.yml:51` |
+| 10 | El análisis de recetas falla con «Failed to anonymize patient text via Presidio» | Presidio apagado o inaccesible tras 60 s de reintentos cada 5 s, o la clave interna no coincide (responde 401 sin reintentar). El servicio falla de forma cerrada: no envía texto sin anonimizar | Arranca Presidio; alinea `PresidioApi:InternalKey` con `PRESIDIO_INTERNAL_KEY` (o deja ambas vacías) | `PresidioPrivacyService.cs:14-16,42-83`; `main.py:18-21` |
 | 11 | El análisis de recetas falla en la llamada a Gemini | `GeminiApi:ApiKey` y `GeminiApi:BaseUrl` vienen vacías en `appsettings.json` y no hay validación de arranque | Configúralas en user-secrets | `GeminiRecetaAnalyzer.cs:29,67-68`; `appsettings.json:21-26` |
 | 12 | `npm start` falla porque no encuentra `src/environments/environment.local.ts` | El archivo está en `.gitignore` y la configuración `development` lo usa como reemplazo | Créalo como se indica en [3.6](#36-spa) | `angular.json:87-92`; `.gitignore:53` |
 | 13 | El SPA carga pero todas las llamadas fallan por red o certificado | Apunta a `https://localhost:7300`: la API debe estar corriendo con el perfil `https` y el navegador debe confiar en el certificado de desarrollo de ASP.NET Core | Arranca con `--launch-profile https` y confía en el certificado de desarrollo (`dotnet dev-certs https --trust`, comando estándar del SDK; no hay script en el repo) | `environment.ts:7`; `launchSettings.json:13-21` |
@@ -1085,13 +1122,13 @@ Todos se deducen del código o de la configuración; ninguno se reprodujo ejecut
 
 ### 10.2 En curso (sin commitear)
 
-Ninguno. Al 2026-11-09 `git status --short` no muestra cambios locales en `sofia-apis` (`9c16f35`) ni en `sofia-web-spa` (`7070e1a`). Los cuatro archivos que la versión 1.0 tenía aquí ya están commiteados y las secciones que dependían de ellos se actualizaron:
+Ninguno. Al 2026-11-30 `git status --short` no muestra cambios locales en `sofia-apis` (`736de09`) ni en `sofia-web-spa` (`2791cb9`). Los cuatro archivos que la versión 1.0 tenía aquí ya están commiteados y las secciones que dependían de ellos se actualizaron:
 
 | Archivo | Qué cambió respecto a la versión 1.0 | Dónde afecta en esta guía |
 |---|---|---|
 | `sofia-web-spa/angular.json` | `build.defaultConfiguration` es `production`; los `lintFilePatterns` apuntan a `src/app/pages/**` (`8f36125`) | [4.2](#42-spa): `npm run build` y `npm run lint` |
 | `sofia-web-spa/src/index.html` | Incluye `<script src="environment.js"></script>` en la línea 18 (`8f36125`) | [3.6](#36-spa): configuración en tiempo de ejecución |
-| `sofia-apis/src/SOFIA.DbUp/Scripts/0028_Ventas_Sesion_Anulacion.sql` | Script commiteado (`358935e`) | [2.1](#21-backend-sofia-apis), [8.4](#84-agregar-un-script-de-base-de-datos): siguiente número libre `0030` desde `6f6b837` (que agregó el `0029`) |
+| `sofia-apis/src/SOFIA.DbUp/Scripts/0028_Ventas_Sesion_Anulacion.sql` | Script commiteado (`358935e`) | [2.1](#21-backend-sofia-apis), [8.4](#84-agregar-un-script-de-base-de-datos): siguiente número libre `0034` desde `736de09` (que llegó hasta el `0033`) |
 | `sofia-apis/src/SOFIA.IntegrationTests/Ventas/AnularVentaCajaIntegrationTests.cs` | Prueba commiteada (`358935e`) | [2.1](#21-backend-sofia-apis) |
 
 Los archivos de ventas, caja, `venta-detail`, traducciones de `pos` y los dos `README.md` que también tuvieron cambios no se usan en esta guía (los `README.md` ya están commiteados; ver NV-12).
@@ -1099,8 +1136,8 @@ Los archivos de ventas, caja, `venta-detail`, traducciones de `pos` y los dos `R
 ### 10.3 Pendientes detectados (no existen en los repositorios)
 
 - No hay `global.json` que fije el SDK de .NET ni `engines`/`.nvmrc` que fije Node.
-- El SPA no tiene CI de lint ni de pruebas ni configuración de proxy de desarrollo (sí tiene `Dockerfile`, nginx y un workflow que publica la imagen y la despliega a UAT, `9ad15f0` y `a71f480`, ver 6.2).
-- El workflow `docker-publish.yml` del backend no publica la imagen de DbUp, y ningún workflow de publicación (backend ni SPA) ejecuta pruebas antes de publicar ni de desplegar a UAT.
+- El SPA no tiene CI de lint ni de pruebas ni configuración de proxy de desarrollo (sí tiene `Dockerfile`, nginx y un workflow que publica la imagen y la despliega a UAT sin un job previo de pruebas/lint, `9ad15f0` y `a71f480`, ver 6.2).
+- El workflow `docker-publish.yml` del backend no publica una imagen de DbUp en ghcr (desde `22ddecc` ejecuta DbUp directamente con `dotnet run --project src/SOFIA.DbUp` en el job `deploy`, tras pasar `security.yml`).
 - No hay Swagger/OpenAPI habilitado en la API.
 - No hay script ni documentación en el código para confiar en el certificado de desarrollo ni para crear `environment.local.ts` (no existe un `environment.local.ts.example`).
 - CI no ejecuta las pruebas de integración ni `dotnet format`.
@@ -1131,8 +1168,8 @@ Inventario: los archivos de configuración y tooling pedidos en el encargo, más
 | 15 | `src/SOFIA.API/appsettings.Development.json` | 3.3 |
 | 16 | `src/SOFIA.API/appsettings.Testing.json` | 3.3 |
 | 17 | `src/SOFIA.DbUp/appsettings.json` | 3.4 |
-| 18 | `src/SOFIA.API/Program.cs` (arranque y DI) | 3.3, 3.5 |
-| 19 | `src/SOFIA.Infrastructure/DependencyInjection.cs` y clases de opciones (`JwtOptions`, `EmailOptions`, `AppOptions`) | 3.3 |
+| 18 | `src/SOFIA.API/Program.cs` y `src/SOFIA.API/Extensions/ProxyForwardingExtensions.cs` (arranque, encabezados reenviados y DI) | 3.3, 3.5 |
+| 19 | `src/SOFIA.Infrastructure/DependencyInjection.cs` y clases de opciones (`JwtOptions`, `EmailOptions`, `AppOptions`, `NotificationOptions`) | 3.3 |
 | 20 | `src/SOFIA.DbUp/Program.cs` | 3.4, 8.4 |
 | 21 | `docker-compose.yml` | 3.1 |
 | 22 | `src/SOFIA.API/Dockerfile` | 3.1, 3.5, 9 (n.º 26) |
@@ -1148,8 +1185,8 @@ Inventario: los archivos de configuración y tooling pedidos en el encargo, más
 | 32 | `.husky/task-runner.json` | 5.1 |
 | 33 | `.husky/scripts/detect-secrets.sh` | 5.1 |
 | 34 | `.husky/scripts/validate-commit-msg.csx` | 5.1 |
-| 35 | `.github/workflows/security.yml` | 6.1 |
-| 36 | `.gitleaksignore` | 6.1 |
+| 35 | `.github/workflows/security.yml` | 2.1, 6.1 |
+| 36 | `.gitleaks.toml` (reemplazó a `.gitleaksignore` en `3a66aef`) | 2.1, 6.1 |
 | 37 | `.dependency-check-suppressions.xml` | 6.1 |
 | 38 | `src/SOFIA.IntegrationTests/xunit.runner.json` | 2.1, 4.1 |
 | 39 | `src/SOFIA.API/SOFIA.API.http` | 2.1, 3.5, 9 (n.º 28) |
@@ -1158,8 +1195,9 @@ Inventario: los archivos de configuración y tooling pedidos en el encargo, más
 | 42 | `Directory.Packages.props`, `nuget.config` | No existen (las versiones de paquetes están en cada `.csproj`) |
 | 43 | `src/SOFIA.API/SOFIA.API.csproj.user` | Archivo local de Visual Studio, no versionado (`*.user` en `.gitignore`); no se documenta |
 | 43a | `.gitattributes` | 2.1, 4.1 |
-| 43b | `.github/workflows/docker-publish.yml` (con el job `deploy`) | 2.1, 6.1 |
-| 43c | `src/SOFIA.DbUp/Scripts/0029_Plataforma_Suscripciones.sql` | 2.1, 3.7, 8.4 |
+| 43b | `.github/workflows/docker-publish.yml` (con `security`, `publish` y `deploy` con migraciones DbUp) | 2.1, 6.1, 10.3 |
+| 43c | `.github/workflows/expiry-notices.yml` | 2.1, 6.1 |
+| 43d | `src/SOFIA.DbUp/Scripts/0001_Initial_Schema.sql` a `0033_Servicios_Atencion.sql` (33 scripts, 55 tablas) | 2.1, 3.4, 3.7, 8.4 |
 
 ### 11.2 `sofia-web-spa`
 
@@ -1218,44 +1256,45 @@ Inventario: los archivos de configuración y tooling pedidos en el encargo, más
 
 ## 12. Fuentes
 
-Archivos leídos para esta guía (commits `0678e40` y `37048ea`, con el árbol de trabajo sin cambios locales según `git status`; la versión 1.2 comprobó por script cada cita `archivo:línea` (el archivo existe, la línea existe y se leyó la primera línea citada) y sumó `sofia-apis/.gitattributes`, `sofia-apis/.github/workflows/docker-publish.yml`, `sofia-web-spa/Dockerfile`, `sofia-web-spa/.dockerignore`, `sofia-web-spa/nginx/` y `sofia-web-spa/.github/workflows/docker-publish.yml`).
+Archivos leídos para esta guía (commits `736de09` y `2791cb9`, con el árbol de trabajo sin cambios locales según `git status`; todas las citas `archivo:línea` se verificaron contra los snapshots de ambos repositorios).
 
 **`sofia-apis` — configuración y tooling**
 
-- `SOFIA.Solution.slnx`, `dotnet-tools.json`, `docker-compose.yml`, `.env.example`, `.editorconfig`, `.dockerignore`, `.gitignore`, `.gitleaksignore`, `.dependency-check-suppressions.xml`
+- `SOFIA.Solution.slnx`, `dotnet-tools.json`, `docker-compose.yml`, `.env.example`, `.editorconfig`, `.dockerignore`, `.gitignore`, `.gitattributes`, `.gitleaks.toml`, `.dependency-check-suppressions.xml`
 - `.husky/pre-commit`, `.husky/commit-msg`, `.husky/task-runner.json`, `.husky/scripts/detect-secrets.sh`, `.husky/scripts/validate-commit-msg.csx`
-- `.github/workflows/security.yml`
+- `.github/workflows/security.yml`, `.github/workflows/docker-publish.yml`, `.github/workflows/expiry-notices.yml`
 - `src/Directory.Build.props` y los nueve `.csproj` de `src/`
 - `src/SOFIA.API/Properties/launchSettings.json`, `appsettings.json`, `appsettings.Development.json`, `appsettings.Testing.json`, `SOFIA.API.http`, `Dockerfile`
-- `src/SOFIA.DbUp/Program.cs`, `appsettings.json`, `Dockerfile`, y los scripts `0002_SeedBaseRoles.sql`, `0017_Permiso_Ventas_Anular.sql`, `0026_Empleados_Apellido_Materno_Opcional.sql` (más el listado de nombres de `Scripts/`)
+- `src/SOFIA.DbUp/Program.cs`, `appsettings.json`, `Dockerfile`, y los scripts `0001_Initial_Schema.sql` a `0033_Servicios_Atencion.sql` en `Scripts/`
 - `src/SOFIA.PresidioAPI/main.py`, `Dockerfile`, `requirements.txt`, `requirements-model.txt`
 
 **`sofia-apis` — código**
 
 - `src/SOFIA.API/Program.cs`, `GlobalUsings.cs`
-- `src/SOFIA.API/Controllers/LaboratoriosController.cs`, `EmpresasController.cs` (líneas 1-45), `RolesController.cs` (líneas 100-125)
-- `src/SOFIA.API/Extensions/ResultExtensions.cs`, `RateLimitingExtensions.cs`, `RefreshTokenCookieExtensions.cs`
+- `src/SOFIA.API/Controllers/LaboratoriosController.cs`, `EmpresasController.cs` (líneas 1-45), `RolesController.cs` (líneas 100-125), `TareasController.cs`
+- `src/SOFIA.API/Extensions/ResultExtensions.cs`, `ProxyForwardingExtensions.cs`, `RateLimitingExtensions.cs`, `RefreshTokenCookieExtensions.cs`
 - `src/SOFIA.API/Infrastructure/SecurityHeadersMiddleware.cs`, `RequireCsrfHeaderAttribute.cs`
 - `src/SOFIA.Application/DependencyInjection.cs`
-- `src/SOFIA.Application/Common/Behaviors/ValidationBehavior.cs`, `TransactionBehavior.cs`; `Common/Interfaces/ICommand.cs`, `IAuditableCommand.cs`, `IApplicationDbContext.cs`
+- `src/SOFIA.Application/Common/Behaviors/ValidationBehavior.cs`, `TransactionBehavior.cs`; `Common/Interfaces/ICommand.cs`, `IAuditableCommand.cs`, `IApplicationDbContext.cs`, `INuevaEmpresaNotifier.cs`, `IPlatformNotificationSettings.cs`
 - `src/SOFIA.Application/Laboratorios/` (commands `CreateLaboratorio` y `DeleteLaboratorio`, query `GetLaboratorios`, `LaboratorioDto.cs`)
 - `src/SOFIA.Application/Empresas/Commands/RegistrarEmpresa/RegistrarEmpresaCommandHandler.cs`
 - `src/SOFIA.Application/Security/Commands/Roles/AssignPermission/AssignPermissionToRolCommandHandler.cs`
-- `src/SOFIA.Domain/Common/Result.cs`, `Error.cs`, `BaseEntity.cs`; `Entities/Laboratorio.cs`; `DependencyInjection.cs`
+- `src/SOFIA.Domain/Common/Result.cs`, `Error.cs`, `BaseEntity.cs`, `IGlobalReadEntity.cs`; `Entities/Laboratorio.cs`, `Cuenta.cs`, `UnidadMedida.cs`; `DependencyInjection.cs`
 - `src/SOFIA.SharedKernel/DependencyInjection.cs`
 - `src/SOFIA.Infrastructure/DependencyInjection.cs`
-- `src/SOFIA.Infrastructure/Authentication/JwtOptions.cs`, `HasPermissionAttribute.cs`, `PermissionAuthorizationHandler.cs`, `PermissionPolicyProvider.cs`
-- `src/SOFIA.Infrastructure/Email/EmailOptions.cs`, `AppOptions.cs`
+- `src/SOFIA.Infrastructure/Authentication/JwtOptions.cs`, `HasPermissionAttribute.cs`, `HasPermissionOrPlataformaAttribute.cs`, `PermissionAuthorizationHandler.cs`, `PermissionPolicyProvider.cs`
+- `src/SOFIA.Infrastructure/Email/EmailOptions.cs`, `AppOptions.cs`, `NotificationOptions.cs`, `NuevaEmpresaNotifier.cs`, `PlatformNotificationSettings.cs`
 - `src/SOFIA.Infrastructure/Persistence/ApplicationDbContext.cs` (líneas citadas), `Configurations/LaboratorioConfiguration.cs`
 - `src/SOFIA.Infrastructure/Services/GeminiRecetaAnalyzer.cs` (líneas 15-125 y 201-202), `OutboxProcessor.cs` (líneas 1-60), `PresidioPrivacyService.cs`
 - `src/SOFIA.ArchitectureTests/ArchitectureTests.cs`
-- `src/SOFIA.IntegrationTests/Infrastructure/SofiaWebAppFactory.cs`, `BaseIntegrationTest.cs`, `xunit.runner.json`
+- `src/SOFIA.IntegrationTests/Infrastructure/SofiaWebAppFactory.cs`, `BaseIntegrationTest.cs`, `Plataforma/AvisosVencimientoIntegrationTests.cs`, `xunit.runner.json`
 
 **`sofia-web-spa` — configuración y tooling**
 
 - `package.json`, `package-lock.json` (bloque de `@angular/cli`), `angular.json`, `tsconfig.json`, `tsconfig.app.json`, `tsconfig.spec.json`, `tsconfig.spec.shared.json`
 - `eslint.config.js`, `commitlint.config.js`, `karma.conf.js`, `.editorconfig`, `.prettierrc.json`, `.prettierignore`, `.gitignore`, `.gitattributes`
 - `.husky/pre-commit`, `.husky/commit-msg`
+- `Dockerfile`, `.dockerignore`, `nginx/default.conf.template`, `nginx/40-runtime-env.sh`, `.github/workflows/docker-publish.yml`
 - `public/environment.js`, `public/staticwebapp.config.json`, `src/index.html`, `src/typings.d.ts`
 - `src/environments/environment.ts`, `environment.prod.ts`, `environment.model.ts`
 - Para los valores por defecto de herramientas instaladas: `node_modules/husky/lib/index.js` (8.0.3) y `node_modules/@commitlint/config-conventional/lib/index.js` (19.8.1)
@@ -1264,7 +1303,7 @@ Archivos leídos para esta guía (commits `0678e40` y `37048ea`, con el árbol d
 
 - `src/main.ts`, `src/app/app.config.ts`, `src/app/app.routes.ts`
 - `src/app/core/auth/route-permissions.ts`, `permission.guard.ts`; `core/interceptors/auth.interceptor.ts`; `core/transloco/transloco-loader.ts`
-- `src/app/shared/directives/permiso.directive.ts`, `shared/utils/save-error-key.util.ts`
+- `src/app/shared/directives/permiso.directive.ts`, `shared/components/empty-state/empty-state.component.ts`, `shared/utils/save-error-key.util.ts`
 - `src/app/matdash/layouts/full/vertical/sidebar/sidebar-data.ts`, `sidebar.component.ts`
 - `src/app/pages/laboratorios/` (`laboratorios.routes.ts`, componentes de búsqueda y detalle, `services/laboratorio.service.ts`)
 - `src/app/pages/empresa/empresa.routes.ts`
@@ -1274,7 +1313,7 @@ Archivos leídos para esta guía (commits `0678e40` y `37048ea`, con el árbol d
 
 **Otros**
 
-- `docs/_inventario/REGLAS-AGENTES.md`, `docs/_inventario/README.md`, `docs/_inventario/endpoints.csv`, `docs/_inventario/i18n-scopes.csv`
+- `docs/_inventario/REGLAS-AGENTES.md`, `docs/_inventario/README.md`, `docs/_inventario/endpoints.csv`, `docs/_inventario/i18n-scopes.csv`, `docs/_inventario/scripts-dbup.csv`, `docs/_inventario/tablas.csv`, `docs/_inventario/pruebas-backend.csv`, `docs/_inventario/pruebas-spa.csv`, `docs/_inventario/rutas-spa.csv`
 - `git status`, `git log`, `git ls-files` y `git diff --cached` (solo lectura) en ambos repositorios
 - Nota del orquestador sobre el entorno local observado (2026-10-06)
 
