@@ -2,6 +2,12 @@ codigo;tipos;ocurrencias
 Aseguradora.NotFound;NotFound;3
 AseguradoraMedica.CodigoIdentificadorNacional;Validation;4
 AseguradoraMedica.NombreComercial;Validation;4
+Atencion.LoteNoVendido;Validation;1
+Atencion.MedicamentoRequerido;Validation;1
+Atencion.OtraCita;Validation;1
+Atencion.PacienteRequerido;Validation;1
+Atencion.ResultadoRequerido;Validation;1
+Atencion.VentaPrevia;Validation;1
 Auditoria.Anonimizacion.NoImplementada;Failure;1
 AuditoriaEventoSeguridad.DireccionIp;Validation;1
 AuditoriaEventoSeguridad.EmpleadoId;Validation;1
@@ -22,6 +28,12 @@ Auth.InvalidToken;Validation;1
 Auth.PlataformaAdminRequerido;Forbidden;1
 Auth.Sucursal;Unauthorized|Validation;2
 Caja;NotFound;1
+CitaServicio.Estado;Validation;1
+CitaServicio.FechaPasada;Validation;1
+CitaServicio.NotFound;NotFound;4
+CitaServicio.PacienteId;Validation;1
+CitaServicio.ServicioId;Validation;2
+CitaServicio.YaCerrada;Conflict;1
 ConfiguracionPago.Instrucciones;Validation;1
 ConfiguracionPago.Qr.Formato;Validation;1
 ConfiguracionPago.Qr.Tamano;Validation;1
@@ -160,7 +172,7 @@ MagistralOrdenProduccion.ProductoResultanteId;Validation;2
 MagistralOrdenProduccion.QuimicoPreparadorId;Validation;2
 MagistralOrdenProduccion.SucursalId;Validation;2
 Medicamento.CodigoNacional;Validation;2
-Medicamento.CodigoNacional.Duplicado;Conflict;2
+Medicamento.CodigoNacional.Duplicado;Conflict;3
 Medicamento.InUse;Conflict;1
 Medicamento.LaboratorioId;Validation;1
 Medicamento.NombreComercial;Validation;2
@@ -168,6 +180,7 @@ Medicamento.NotFound;NotFound;13
 Medicamento.PrecioVentaBase;Validation;1
 Medicamento.UnidadBaseId;Validation;1
 NotFound;NotFound;13
+Onboarding.SoloAdministrador;Forbidden;1
 Orden.Cantidad;Validation;1
 Orden.Estado;Validation;1
 Orden.NotFound;NotFound;1
@@ -175,7 +188,7 @@ OrdenMagistral.NotFound;NotFound;1
 OrdenMagistral.OtraSucursal;Forbidden;1
 Paciente.DocIdentidadGub.Duplicado;Conflict;2
 Paciente.InUse;Conflict;1
-Paciente.NotFound;NotFound;8
+Paciente.NotFound;NotFound;9
 PacienteCliente.ContactoPrimario;Validation;1
 PacienteCliente.DocIdentidadGub;Validation;2
 PacienteCliente.DocIdentidadGub.FormatoInvalido;Validation;1
@@ -253,6 +266,10 @@ SerieFiscal.PrefijoDuplicado;Conflict;2
 ServicioAgenda.ClienteId;Validation;2
 ServicioAgenda.EstadoCita;Validation;4
 ServicioAgenda.ProductoId;Validation;2
+ServicioCatalogo.EnUso;Conflict;1
+ServicioCatalogo.Nombre;Validation;1
+ServicioCatalogo.NotFound;NotFound;6
+ServicioCatalogo.Precio;Validation;1
 ServicioClinicoInmunizacion.ClienteId;Validation;1
 ServicioClinicoInmunizacion.LoteId;Validation;1
 ServicioClinicoInmunizacion.ProductoId;Validation;1
@@ -311,7 +328,7 @@ UnidadMedida.Codigo;Validation;4
 UnidadMedida.Codigo.Duplicado;Conflict;2
 UnidadMedida.Descripcion;Validation;4
 UnidadMedida.InUse;Conflict;1
-UnidadMedida.NotFound;NotFound;9
+UnidadMedida.NotFound;NotFound;10
 Venta.Actualizar;NotFound|Forbidden|Validation;3
 Venta.ActualizarDetalles;Validation;1
 Venta.Anular;NotFound|Forbidden|Validation;3
@@ -356,3 +373,4 @@ VentaReclamoSeguro.DetalleVentaId;Validation;2
 VentaReclamoSeguro.EstadoReclamo;Validation;4
 VentaReclamoSeguro.MontoCopagoPaciente;Validation;2
 VentaReclamoSeguro.MontoCubierto;Validation;2
+VentaServicio.Datos;Validation;1

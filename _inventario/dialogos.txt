@@ -1,3 +1,5 @@
+sofia-web-spa/src/app/pages/dashboard/primeros-pasos/primer-producto-dialog.component.ts
+sofia-web-spa/src/app/pages/dashboard/primeros-pasos/serie-boleta-dialog.component.ts
 sofia-web-spa/src/app/pages/empresa/dialogs/suscripcion-fecha-dialog/suscripcion-fecha-dialog.component.ts
 sofia-web-spa/src/app/pages/pos/dialogs/anular-venta-dialog/anular-venta-dialog.component.ts
 sofia-web-spa/src/app/pages/pos/dialogs/aperturar-caja-dialog/aperturar-caja-dialog.component.ts

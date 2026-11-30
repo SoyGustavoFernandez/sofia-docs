@@ -6,7 +6,16 @@ sofia-web-spa/src/app/pages/auth/forgot-password/forgot-password.component.ts
 sofia-web-spa/src/app/pages/auth/login/login.component.ts
 sofia-web-spa/src/app/pages/auth/reset-password/reset-password.component.ts
 sofia-web-spa/src/app/pages/cambiar-clave/cambiar-clave.component.ts
+sofia-web-spa/src/app/pages/catalogo-servicios/catalogo-servicios-detail/catalogo-servicios-detail.component.ts
+sofia-web-spa/src/app/pages/catalogo-servicios/catalogo-servicios-search/catalogo-servicios-search.component.ts
+sofia-web-spa/src/app/pages/citas/citas-atender/citas-atender.component.ts
+sofia-web-spa/src/app/pages/citas/citas-detail/citas-detail.component.ts
+sofia-web-spa/src/app/pages/citas/citas-search/citas-search.component.ts
 sofia-web-spa/src/app/pages/dashboard/dashboard.component.ts
+sofia-web-spa/src/app/pages/dashboard/primeros-pasos/primer-producto-dialog.component.ts
+sofia-web-spa/src/app/pages/dashboard/primeros-pasos/primeros-pasos.component.ts
+sofia-web-spa/src/app/pages/dashboard/primeros-pasos/serie-boleta-dialog.component.ts
+sofia-web-spa/src/app/pages/dashboard/servicios-hoy/servicios-hoy.component.ts
 sofia-web-spa/src/app/pages/dashboard/suscripcion-aviso/suscripcion-aviso.component.ts
 sofia-web-spa/src/app/pages/devoluciones/devoluciones-detail/devoluciones-detail.component.ts
 sofia-web-spa/src/app/pages/devoluciones/devoluciones-search/devoluciones-search.component.ts

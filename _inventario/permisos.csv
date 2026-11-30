@@ -84,10 +84,11 @@ SeriesFiscales;Actualizar;1
 SeriesFiscales;Crear;1
 SeriesFiscales;Eliminar;1
 SeriesFiscales;Leer;3
-Servicios;Actualizar;2
+Servicios;Actualizar;5
 Servicios;AgendarServicio;1
-Servicios;Eliminar;2
-Servicios;Leer;4
+Servicios;Crear;2
+Servicios;Eliminar;3
+Servicios;Leer;10
 Servicios;RegistrarInmunizacion;1
 Sucursales;Actualizar;1
 Sucursales;Crear;4

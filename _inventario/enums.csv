@@ -1,6 +1,7 @@
 enum;fuente
 CondicionVenta;sofia-apis/src/SOFIA.Domain/Enums/CondicionVenta.cs
 DestinoDevolucion;sofia-apis/src/SOFIA.Domain/Enums/DestinoDevolucion.cs
+EstadoCita;sofia-apis/src/SOFIA.Domain/Enums/EstadoCita.cs
 EstadoComprobanteSunat;sofia-apis/src/SOFIA.Domain/Enums/EstadoComprobanteSunat.cs
 EstadoDespacho;sofia-apis/src/SOFIA.Domain/Enums/EstadoDespacho.cs
 EstadoLogistico;sofia-apis/src/SOFIA.Domain/Enums/EstadoLogistico.cs
@@ -9,5 +10,5 @@ EstadoSesion;sofia-apis/src/SOFIA.Domain/Enums/EstadoSesion.cs
 EstadoVenta;sofia-apis/src/SOFIA.Domain/Enums/EstadoVenta.cs
 MetodoPago;sofia-apis/src/SOFIA.Domain/Enums/MetodoPago.cs
 ModalidadRegistro;sofia-apis/src/SOFIA.Domain/Enums/ModalidadRegistro.cs
+OrigenMedicamento;sofia-apis/src/SOFIA.Domain/Enums/OrigenMedicamento.cs
 TipoComprobante;sofia-apis/src/SOFIA.Domain/Enums/TipoComprobante.cs
-TipoDocumentoIdentidad;sofia-apis/src/SOFIA.Domain/Enums/TipoDocumentoIdentidad.cs

@@ -1,28 +1,28 @@
 # Inventarios base
 
-Generados por script (`inv-gen.js`, un script Node que no se versiona: vive en el scratchpad de la sesión) leyendo el contenido **de los commits** exportado con `git archive`, no el árbol de trabajo. Primera generación: 2026-10-06 sobre `sofia-apis` `00991bc` y `sofia-web-spa` `31af681`. Regeneración del 2026-10-13 sobre `43f5529` y `eeffbb6`. **Regenerados el 2026-11-20 sobre `sofia-apis` `0678e40` y `sofia-web-spa` `37048ea`** (ambos repositorios limpios al generarlos). Son la lista de control contra la que se validan las tablas de cobertura de cada documento.
+Generados por script (`inv-gen.js`, un script Node que no se versiona: vive en el scratchpad de la sesión) leyendo el contenido **de los commits** exportado con `git archive`, no el árbol de trabajo. Primera generación: 2026-10-06 sobre `sofia-apis` `00991bc` y `sofia-web-spa` `31af681`. Regeneración del 2026-10-13 sobre `43f5529` y `eeffbb6`. Regeneración del 2026-11-20 sobre `sofia-apis` `0678e40` y `sofia-web-spa` `37048ea`. **Regenerados el 2026-11-30 sobre `sofia-apis` `736de09` y `sofia-web-spa` `2791cb9`**. Son la lista de control contra la que se validan las tablas de cobertura de cada documento.
 
 El script se calibró antes de usarlo: se ejecutó sobre `43f5529`/`eeffbb6` y reprodujo las listas anteriores salvo en las rutas de archivo con mayúsculas distintas (ver «Rutas de archivo»).
 
 | Archivo | Contenido | Elementos |
 |---|---|---|
-| `endpoints.csv` | Controlador, método HTTP, ruta, permiso (ver «Columna `permiso`»), política de límite de peticiones, acción C# y `archivo:línea` | 249 |
-| `permisos.csv` | Pares módulo × acción usados en `[HasPermission]` y `[HasPermissionOrPlataforma]` y cuántos endpoints los exigen | 105 (27 módulos) |
-| `scripts-dbup.csv` | Scripts DbUp y su número de líneas | 29 |
-| `tablas.csv` | Tablas con el script y la línea de su `CREATE TABLE` | 51 |
-| `codigos-error.csv` | Códigos de error literales distintos, con sus tipos y número de ocurrencias | 357 |
-| `codigos-error-ocurrencias.csv` | Cada ocurrencia de `Error.<Tipo>("codigo", …)` con `archivo:línea` | 733 |
-| `codigos-error-no-literales.csv` | Llamadas a `Error.<Tipo>(…)` cuyo código es una constante o variable (hay que resolverlas a mano) | 14 |
-| `validadores.csv` | Validadores FluentValidation; su código de error es dinámico: `{Request}.{Propiedad}` | 88 |
-| `commands-queries.csv` | Commands y queries de `SOFIA.Application` (118 commands y 92 queries) | 210 |
-| `entidades.csv`, `enums.csv` | Entidades y enums de `SOFIA.Domain` | 51 y 12 |
-| `rutas-spa.csv` | Rutas enrutadas del SPA con su componente y `archivo:línea` | 89 |
-| `componentes-pages.txt` | Componentes (`*.component.ts`) bajo `src/app/pages` | 80 |
-| `dialogos.txt` | Componentes de diálogo (`*-dialog.component.ts`) | 14 |
-| `app-permiso-usos.csv` | Cada uso de la directiva `*appPermiso` en plantillas `.html` con su expresión | 85 |
-| `i18n-scopes.csv` | Scopes de traducción y número de claves en español | 36 |
-| `pruebas-backend.csv` | Archivos de prueba del backend con su número de atributos `[Fact]`/`[Theory]` | 204 archivos, 1344 pruebas |
-| `pruebas-spa.csv` | Specs del SPA con su número de casos `it(` | 83 specs, 584 casos |
+| `endpoints.csv` | Controlador, método HTTP, ruta, permiso (ver «Columna `permiso`»), política de límite de peticiones, acción C# y `archivo:línea` | 265 |
+| `permisos.csv` | Pares módulo × acción usados en `[HasPermission]` y `[HasPermissionOrPlataforma]` y cuántos endpoints los exigen | 106 (27 módulos) |
+| `scripts-dbup.csv` | Scripts DbUp y su número de líneas | 33 |
+| `tablas.csv` | Tablas con el script y la línea de su `CREATE TABLE` | 55 |
+| `codigos-error.csv` | Códigos de error literales distintos, con sus tipos y número de ocurrencias | 375 |
+| `codigos-error-ocurrencias.csv` | Cada ocurrencia de `Error.<Tipo>("codigo", …)` con `archivo:línea` | 763 |
+| `codigos-error-no-literales.csv` | Llamadas a `Error.<Tipo>(…)` cuyo código es una constante o variable (hay que resolverlas a mano) | 16 |
+| `validadores.csv` | Validadores FluentValidation; su código de error es dinámico: `{Request}.{Propiedad}` | 99 |
+| `commands-queries.csv` | Commands y queries de `SOFIA.Application` (127 commands y 98 queries) | 225 |
+| `entidades.csv`, `enums.csv` | Entidades y enums de `SOFIA.Domain` | 56 y 13 |
+| `rutas-spa.csv` | Rutas enrutadas del SPA con su componente y `archivo:línea` | 97 |
+| `componentes-pages.txt` | Componentes (`*.component.ts`) bajo `src/app/pages` | 89 |
+| `dialogos.txt` | Componentes de diálogo (`*-dialog.component.ts`) | 16 |
+| `app-permiso-usos.csv` | Cada uso de la directiva `*appPermiso` en plantillas `.html` con su expresión | 113 |
+| `i18n-scopes.csv` | Scopes de traducción y número de claves en español | 39 |
+| `pruebas-backend.csv` | Archivos de prueba del backend con su número de atributos `[Fact]`/`[Theory]` | 216 archivos, 1402 pruebas |
+| `pruebas-spa.csv` | Specs del SPA con su número de casos `it(` | 90 specs, 617 casos |
 
 ## Columna `permiso` de `endpoints.csv`
 

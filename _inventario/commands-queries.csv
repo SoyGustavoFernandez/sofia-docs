@@ -1,5 +1,16 @@
 tipo;nombre;fuente
 Command;AnonimizarDatosCommand;sofia-apis/src/SOFIA.Application/Auditoria/Commands/AnonimizarDatos/AnonimizarDatosCommand.cs
+Command;CreateServicioCatalogoCommand;sofia-apis/src/SOFIA.Application/CatalogoServicios/Commands/CreateServicioCatalogo/CreateServicioCatalogoCommand.cs
+Command;DeleteServicioCatalogoCommand;sofia-apis/src/SOFIA.Application/CatalogoServicios/Commands/DeleteServicioCatalogo/DeleteServicioCatalogoCommand.cs
+Command;UpdateServicioCatalogoCommand;sofia-apis/src/SOFIA.Application/CatalogoServicios/Commands/UpdateServicioCatalogo/UpdateServicioCatalogoCommand.cs
+Query;GetServicioCatalogoByIdQuery;sofia-apis/src/SOFIA.Application/CatalogoServicios/Queries/GetServicioCatalogoById/GetServicioCatalogoByIdQuery.cs
+Query;GetServiciosCatalogoQuery;sofia-apis/src/SOFIA.Application/CatalogoServicios/Queries/GetServiciosCatalogo/GetServiciosCatalogoQuery.cs
+Command;CerrarCitaCommand;sofia-apis/src/SOFIA.Application/Citas/Commands/CerrarCita/CerrarCitaCommand.cs
+Command;ProgramarCitaCommand;sofia-apis/src/SOFIA.Application/Citas/Commands/ProgramarCita/ProgramarCitaCommand.cs
+Command;ReprogramarCitaCommand;sofia-apis/src/SOFIA.Application/Citas/Commands/ReprogramarCita/ReprogramarCitaCommand.cs
+Query;GetCitaByIdQuery;sofia-apis/src/SOFIA.Application/Citas/Queries/GetCitaById/GetCitaByIdQuery.cs
+Query;GetCitasQuery;sofia-apis/src/SOFIA.Application/Citas/Queries/GetCitas/GetCitasQuery.cs
+Query;GetComprasPacienteQuery;sofia-apis/src/SOFIA.Application/Citas/Queries/GetComprasPaciente/GetComprasPacienteQuery.cs
 Command;AislarLoteCuarentenaCommand;sofia-apis/src/SOFIA.Application/DIGEMID/Commands/AislarLoteCuarentena/AislarLoteCuarentenaCommand.cs
 Command;CargaMasivaDigemidCommand;sofia-apis/src/SOFIA.Application/DIGEMID/Commands/CargaMasivaDigemid/CargaMasivaDigemidCommand.cs
 Command;CreateDigemidProductoCommand;sofia-apis/src/SOFIA.Application/DIGEMID/Commands/CreateDigemidProducto/CreateDigemidProductoCommand.cs
@@ -88,6 +99,9 @@ Command;UpdateMedicamentoCommand;sofia-apis/src/SOFIA.Application/Medicamentos/C
 Query;GetMedicamentoByIdQuery;sofia-apis/src/SOFIA.Application/Medicamentos/Queries/GetMedicamentoById/GetMedicamentoByIdQuery.cs
 Query;GetMedicamentosQuery;sofia-apis/src/SOFIA.Application/Medicamentos/Queries/GetMedicamentos/GetMedicamentosQuery.cs
 Query;PreviewImportMedicamentosQuery;sofia-apis/src/SOFIA.Application/Medicamentos/Queries/PreviewImportMedicamentos/PreviewImportMedicamentosQuery.cs
+Command;CrearUnidadesBasicasCommand;sofia-apis/src/SOFIA.Application/Onboarding/Commands/CrearUnidadesBasicas/CrearUnidadesBasicasCommand.cs
+Command;RegistrarPrimerProductoCommand;sofia-apis/src/SOFIA.Application/Onboarding/Commands/RegistrarPrimerProducto/RegistrarPrimerProductoCommand.cs
+Query;GetPrimerosPasosQuery;sofia-apis/src/SOFIA.Application/Onboarding/Queries/GetPrimerosPasos/GetPrimerosPasosQuery.cs
 Command;AperturarCajaCommand;sofia-apis/src/SOFIA.Application/POS/Commands/AperturarCaja/AperturarCajaCommand.cs
 Command;CerrarCajaCommand;sofia-apis/src/SOFIA.Application/POS/Commands/CerrarCaja/CerrarCajaCommand.cs
 Query;GetSesionByIdQuery;sofia-apis/src/SOFIA.Application/POS/Queries/GetSesionById/GetSesionByIdQuery.cs
@@ -99,6 +113,7 @@ Command;UpdatePacienteCommand;sofia-apis/src/SOFIA.Application/Pacientes/Command
 Query;GetPacienteByIdQuery;sofia-apis/src/SOFIA.Application/Pacientes/Queries/GetPacienteById/GetPacienteByIdQuery.cs
 Query;GetPacientesQuery;sofia-apis/src/SOFIA.Application/Pacientes/Queries/GetPacientes/GetPacientesQuery.cs
 Query;PreviewImportPacientesQuery;sofia-apis/src/SOFIA.Application/Pacientes/Queries/PreviewImportPacientes/PreviewImportPacientesQuery.cs
+Command;EnviarAvisosVencimientoCommand;sofia-apis/src/SOFIA.Application/Plataforma/Commands/EnviarAvisosVencimiento/EnviarAvisosVencimientoCommand.cs
 Command;GuardarConfiguracionPagoCommand;sofia-apis/src/SOFIA.Application/Plataforma/Commands/GuardarConfiguracionPago/GuardarConfiguracionPagoCommand.cs
 Query;GetConfiguracionPagoQuery;sofia-apis/src/SOFIA.Application/Plataforma/Queries/GetConfiguracionPago/GetConfiguracionPagoQuery.cs
 Query;GetDashboardPlataformaQuery;sofia-apis/src/SOFIA.Application/Plataforma/Queries/GetDashboardPlataforma/GetDashboardPlataformaQuery.cs

@@ -10,6 +10,14 @@ url;componente;fuente
 /aseguradoras/nueva;AseguradorasDetailComponent;sofia-web-spa/src/app/pages/aseguradoras/aseguradoras.routes.ts:12
 /aseguradoras/carga-masiva;AseguradorasCargaMasivaComponent;sofia-web-spa/src/app/pages/aseguradoras/aseguradoras.routes.ts:19
 /aseguradoras/:id;AseguradorasDetailComponent;sofia-web-spa/src/app/pages/aseguradoras/aseguradoras.routes.ts:26
+/catalogo-servicios;CatalogoServiciosSearchComponent;sofia-web-spa/src/app/pages/catalogo-servicios/catalogo-servicios.routes.ts:5
+/catalogo-servicios/nueva;CatalogoServiciosDetailComponent;sofia-web-spa/src/app/pages/catalogo-servicios/catalogo-servicios.routes.ts:10
+/catalogo-servicios/:id;CatalogoServiciosDetailComponent;sofia-web-spa/src/app/pages/catalogo-servicios/catalogo-servicios.routes.ts:15
+/citas;CitasSearchComponent;sofia-web-spa/src/app/pages/citas/citas.routes.ts:5
+/citas/nueva;CitasDetailComponent;sofia-web-spa/src/app/pages/citas/citas.routes.ts:12
+/citas/atender;CitasAtenderComponent;sofia-web-spa/src/app/pages/citas/citas.routes.ts:19
+/citas/:id/atender;CitasAtenderComponent;sofia-web-spa/src/app/pages/citas/citas.routes.ts:26
+/citas/:id;CitasDetailComponent;sofia-web-spa/src/app/pages/citas/citas.routes.ts:33
 /devoluciones;DevolucionesSearchComponent;sofia-web-spa/src/app/pages/devoluciones/devoluciones.routes.ts:5
 /devoluciones/:id;DevolucionesDetailComponent;sofia-web-spa/src/app/pages/devoluciones/devoluciones.routes.ts:10
 /digemid-catalogo;DigemidCatalogoSearchComponent;sofia-web-spa/src/app/pages/digemid-catalogo/digemid-catalogo.routes.ts:5

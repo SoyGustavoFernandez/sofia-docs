@@ -18,10 +18,16 @@ sofia-web-spa/src/app/pages/auth/forgot-password/forgot-password.component.spec.
 sofia-web-spa/src/app/pages/auth/login/login.component.spec.ts;9
 sofia-web-spa/src/app/pages/auth/reset-password/reset-password.component.spec.ts;5
 sofia-web-spa/src/app/pages/cambiar-clave/cambiar-clave.component.spec.ts;5
+sofia-web-spa/src/app/pages/citas/citas-atender/citas-atender.component.spec.ts;3
+sofia-web-spa/src/app/pages/citas/models/atraso.util.spec.ts;2
+sofia-web-spa/src/app/pages/citas/models/cita.model.spec.ts;1
 sofia-web-spa/src/app/pages/dashboard/dashboard-i18n.spec.ts;2
 sofia-web-spa/src/app/pages/dashboard/dashboard-links.spec.ts;10
 sofia-web-spa/src/app/pages/dashboard/dashboard.component.spec.ts;21
+sofia-web-spa/src/app/pages/dashboard/primeros-pasos/dialogs.spec.ts;7
+sofia-web-spa/src/app/pages/dashboard/primeros-pasos/primeros-pasos.component.spec.ts;8
 sofia-web-spa/src/app/pages/dashboard/services/dashboard.service.spec.ts;4
+sofia-web-spa/src/app/pages/dashboard/servicios-hoy/servicios-hoy.component.spec.ts;5
 sofia-web-spa/src/app/pages/dashboard/suscripcion-aviso/suscripcion-aviso.component.spec.ts;10
 sofia-web-spa/src/app/pages/devoluciones/devoluciones-detail/devoluciones-detail.component.spec.ts;5
 sofia-web-spa/src/app/pages/devoluciones/devoluciones-search/devoluciones-search.component.spec.ts;10
@@ -35,7 +41,7 @@ sofia-web-spa/src/app/pages/ingredientes-activos/ingredientes-activos-detail/ing
 sofia-web-spa/src/app/pages/laboratorios/laboratorios-detail/laboratorios-detail.component.spec.ts;3
 sofia-web-spa/src/app/pages/laboratorios/laboratorios-search/laboratorios-search.component.spec.ts;4
 sofia-web-spa/src/app/pages/lotes/lotes-detail/lotes-detail.component.spec.ts;4
-sofia-web-spa/src/app/pages/lotes/lotes-search/lotes-search.component.spec.ts;3
+sofia-web-spa/src/app/pages/lotes/lotes-search/lotes-search.component.spec.ts;6
 sofia-web-spa/src/app/pages/lotes/services/lote.service.spec.ts;7
 sofia-web-spa/src/app/pages/medicamentos/medicamentos-detail/medicamentos-detail.component.spec.ts;3
 sofia-web-spa/src/app/pages/medicamentos/medicamentos-detail/medicamentos-detail.delete.spec.ts;0
@@ -45,7 +51,7 @@ sofia-web-spa/src/app/pages/pacientes/pacientes-detail/pacientes-detail.delete.s
 sofia-web-spa/src/app/pages/plataforma/configuracion-pago/configuracion-pago.component.spec.ts;8
 sofia-web-spa/src/app/pages/pos/dialogs/comprobante-dialog/comprobante-dialog.component.spec.ts;11
 sofia-web-spa/src/app/pages/pos/dialogs/devolver-venta-dialog/devolver-venta-dialog.component.spec.ts;6
-sofia-web-spa/src/app/pages/pos/nueva-venta/nueva-venta.component.spec.ts;52
+sofia-web-spa/src/app/pages/pos/nueva-venta/nueva-venta.component.spec.ts;53
 sofia-web-spa/src/app/pages/pos/nueva-venta/pos-draft.spec.ts;7
 sofia-web-spa/src/app/pages/pos/services/receipt-print.service.spec.ts;4
 sofia-web-spa/src/app/pages/pos/services/venta.service.spec.ts;12
@@ -76,6 +82,7 @@ sofia-web-spa/src/app/pages/sucursales/services/sucursal.service.spec.ts;1
 sofia-web-spa/src/app/pages/sucursales/sucursales-detail/sucursales-detail.delete.spec.ts;0
 sofia-web-spa/src/app/shared/components/carga-masiva-page/carga-masiva-page.component.spec.ts;6
 sofia-web-spa/src/app/shared/components/datepicker-internationalization/mat-datepicker-intl.component.spec.ts;2
+sofia-web-spa/src/app/shared/components/empty-state/empty-state-pages.spec.ts;3
 sofia-web-spa/src/app/shared/components/pago-suscripcion/pago-suscripcion.component.spec.ts;7
 sofia-web-spa/src/app/shared/date/sofia-date-adapter.spec.ts;11
 sofia-web-spa/src/app/shared/directives/permiso.directive.spec.ts;10

@@ -7,6 +7,18 @@ Auth;POST;/api/v1/Auth/logout;ANONIMO;;Logout;sofia-apis/src/SOFIA.API/Controlle
 Auth;POST;/api/v1/Auth/change-password;SOLO_AUTENTICADO;AuthPolicy;ChangePassword;sofia-apis/src/SOFIA.API/Controllers/AuthController.cs:84
 Auth;POST;/api/v1/Auth/forgot-password;ANONIMO;AuthPolicy;ForgotPassword;sofia-apis/src/SOFIA.API/Controllers/AuthController.cs:104
 Auth;POST;/api/v1/Auth/reset-password;ANONIMO;AuthPolicy;ResetPassword;sofia-apis/src/SOFIA.API/Controllers/AuthController.cs:113
+CatalogoServicios;GET;/api/v1/CatalogoServicios;Servicios:Leer;;Get;sofia-apis/src/SOFIA.API/Controllers/CatalogoServiciosController.cs:17
+CatalogoServicios;GET;/api/v1/CatalogoServicios/{id:guid};Servicios:Leer;;GetById;sofia-apis/src/SOFIA.API/Controllers/CatalogoServiciosController.cs:25
+CatalogoServicios;POST;/api/v1/CatalogoServicios;Servicios:Crear;;Create;sofia-apis/src/SOFIA.API/Controllers/CatalogoServiciosController.cs:33
+CatalogoServicios;PUT;/api/v1/CatalogoServicios/{id:guid};Servicios:Actualizar;;Update;sofia-apis/src/SOFIA.API/Controllers/CatalogoServiciosController.cs:43
+CatalogoServicios;DELETE;/api/v1/CatalogoServicios/{id:guid};Servicios:Eliminar;;Delete;sofia-apis/src/SOFIA.API/Controllers/CatalogoServiciosController.cs:51
+CatalogoServicios;POST;/api/v1/CatalogoServicios/exportar;Servicios:Leer;;Exportar;sofia-apis/src/SOFIA.API/Controllers/CatalogoServiciosController.cs:59
+Citas;GET;/api/v1/Citas;Servicios:Leer;;Get;sofia-apis/src/SOFIA.API/Controllers/CitasController.cs:18
+Citas;GET;/api/v1/Citas/{id:guid};Servicios:Leer;;GetById;sofia-apis/src/SOFIA.API/Controllers/CitasController.cs:26
+Citas;GET;/api/v1/Citas/compras-paciente/{pacienteId:guid};Servicios:Leer;;ComprasPaciente;sofia-apis/src/SOFIA.API/Controllers/CitasController.cs:34
+Citas;POST;/api/v1/Citas;Servicios:Crear;;Programar;sofia-apis/src/SOFIA.API/Controllers/CitasController.cs:42
+Citas;PUT;/api/v1/Citas/{id:guid};Servicios:Actualizar;;Reprogramar;sofia-apis/src/SOFIA.API/Controllers/CitasController.cs:52
+Citas;PUT;/api/v1/Citas/{id:guid}/estado/{estado};Servicios:Actualizar;;Cerrar;sofia-apis/src/SOFIA.API/Controllers/CitasController.cs:60
 Cuentas;GET;/api/v1/Cuentas;Seguridad:Leer;;GetCuentas;sofia-apis/src/SOFIA.API/Controllers/CuentasController.cs:19
 Cuentas;GET;/api/v1/Cuentas/{id:guid};Seguridad:Leer;;GetCuentaById;sofia-apis/src/SOFIA.API/Controllers/CuentasController.cs:41
 Cuentas;POST;/api/v1/Cuentas;Seguridad:Crear;;CreateCuenta;sofia-apis/src/SOFIA.API/Controllers/CuentasController.cs:49
@@ -117,6 +129,9 @@ Medicamentos;POST;/api/v1/Medicamentos/exportar;Medicamentos:Leer;;Exportar;sofi
 Medicamentos;GET;/api/v1/Medicamentos/plantilla;Medicamentos:Crear;;GetPlantilla;sofia-apis/src/SOFIA.API/Controllers/MedicamentosController.cs:112
 Medicamentos;POST;/api/v1/Medicamentos/previsualizar;Medicamentos:Crear;;Previsualizar;sofia-apis/src/SOFIA.API/Controllers/MedicamentosController.cs:120
 Medicamentos;POST;/api/v1/Medicamentos/carga-masiva;Medicamentos:Crear;;CargaMasiva;sofia-apis/src/SOFIA.API/Controllers/MedicamentosController.cs:137
+Onboarding;GET;/api/v1/Onboarding/primeros-pasos;SOLO_AUTENTICADO;;GetPrimerosPasos;sofia-apis/src/SOFIA.API/Controllers/OnboardingController.cs:14
+Onboarding;POST;/api/v1/Onboarding/primer-producto;SOLO_AUTENTICADO;;RegistrarPrimerProducto;sofia-apis/src/SOFIA.API/Controllers/OnboardingController.cs:22
+Onboarding;POST;/api/v1/Onboarding/unidades-basicas;SOLO_AUTENTICADO;;CrearUnidadesBasicas;sofia-apis/src/SOFIA.API/Controllers/OnboardingController.cs:30
 POS;POST;/api/v1/POS/apertura;POS:AperturarCaja;;AperturarCaja;sofia-apis/src/SOFIA.API/Controllers/POSController.cs:14
 POS;POST;/api/v1/POS/cierre;POS:CerrarCaja;;CerrarCaja;sofia-apis/src/SOFIA.API/Controllers/POSController.cs:21
 POS;GET;/api/v1/POS/sesiones;POS:Leer;;GetSesiones;sofia-apis/src/SOFIA.API/Controllers/POSController.cs:29
@@ -223,6 +238,7 @@ Sucursales;POST;/api/v1/Sucursales/exportar;Sucursales:Leer;;Exportar;sofia-apis
 Sucursales;POST;/api/v1/Sucursales;Sucursales:Crear;;Create;sofia-apis/src/SOFIA.API/Controllers/SucursalesController.cs:115
 Sucursales;PUT;/api/v1/Sucursales/{id:guid};Sucursales:Actualizar;;Update;sofia-apis/src/SOFIA.API/Controllers/SucursalesController.cs:125
 Sucursales;DELETE;/api/v1/Sucursales/{id:guid};Sucursales:Eliminar;;Delete;sofia-apis/src/SOFIA.API/Controllers/SucursalesController.cs:139
+Tareas;POST;/api/v1/Tareas/avisos-vencimiento;ANONIMO;PublicInfoPolicy;EnviarAvisosVencimiento;sofia-apis/src/SOFIA.API/Controllers/TareasController.cs:20
 Transferencias;GET;/api/v1/Transferencias;Transferencias:Leer;;Get;sofia-apis/src/SOFIA.API/Controllers/TransferenciasController.cs:17
 Transferencias;GET;/api/v1/Transferencias/{id:guid};Transferencias:Leer;;GetById;sofia-apis/src/SOFIA.API/Controllers/TransferenciasController.cs:25
 Transferencias;POST;/api/v1/Transferencias;Transferencias:Crear;;Create;sofia-apis/src/SOFIA.API/Controllers/TransferenciasController.cs:33

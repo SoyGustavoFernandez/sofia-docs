@@ -5,7 +5,7 @@ script;lineas
 0004_Seed_Digemid_Catalogo.sql;29886
 0005_Empresa_MultiTenant.sql;92
 0006_RefreshTokens.sql;23
-0007_CuentasSucursales.sql;12
+0007_CuentasSucursales.sql;11
 0008_RolesSucursales.sql;7
 0009_FormulacionClinica_UnidadMedida.sql;30
 0010_PresentacionesVenta.sql;34
@@ -28,3 +28,7 @@ script;lineas
 0027_VentasPagos_Transaccion_Index.sql;5
 0028_Ventas_Sesion_Anulacion.sql;8
 0029_Plataforma_Suscripciones.sql;23
+0030_Plataforma_Avisos_Vencimiento.sql;21
+0031_Servicios_Catalogo.sql;22
+0032_Servicios_Citas.sql;24
+0033_Servicios_Atencion.sql;38
