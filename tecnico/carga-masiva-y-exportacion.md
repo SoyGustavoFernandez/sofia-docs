@@ -3,15 +3,20 @@
 | | |
 |---|---|
 | **Sistema** | SOFIA — Sistema Optimizado Farmacéutico con Inteligencia Artificial |
-| **Versión del documento** | 1.4 |
-| **Fecha** | 2026-11-21 |
-| **Backend** | `sofia-apis`, rama `main`, commit `0678e40` (versión 1.3: se agrega la exportación de devoluciones, 4.23; el resto se verificó por última vez en `6f6b837`) |
-| **Frontend** | `sofia-web-spa`, rama `main`, commit `37048ea` |
-| **Método** | Lectura de código de ambos repositorios (sin navegador y sin llamar a la API). Versión 1.2: todo se leyó de `6f6b837` y `558ad35`, por lo que no hay afirmaciones marcadas «En curso (sin commitear)»; se corrigieron 4 citas fuera de rango (`SanitizationBehavior.cs`, `ExportHeadersAttribute.cs`, `ExportLabelAttribute.cs`, `CargaMasivaMedicamentosCommandHandler.cs`) y las de `ApplicationDbContext.cs` desplazadas. |
+| **Versión del documento** | 1.5 |
+| **Fecha** | 2026-11-30 |
+| **Backend** | `sofia-apis`, rama `main`, commit `736de09` |
+| **Frontend** | `sofia-web-spa`, rama `main`, commit `2791cb9` |
+| **Método** | Lectura de código de ambos repositorios (sin navegador y sin llamar a la API). |
 
-**Versión 1.3 (2026-11-20).** Se agrega la exportación de devoluciones (4.23) y los conteos pasan de 22 a 23 exportaciones y de 58 a 59 endpoints (`sofia-apis` `0678e40`, `sofia-web-spa` `37048ea`).
+## Historial de cambios
 
-Este documento lo usan quienes escriben el manual de usuario (para explicar cada plantilla) y QA (para probar cada carga). Cubre las **12 cargas masivas** y las **23 exportaciones** del sistema (la de devoluciones, 4.23, se agregó en la versión 1.3 y no está aún en `endpoints.csv`).
+- **1.5 (2026-11-30).** Se agrega la exportación del Catálogo de servicios (`4.24`, `POST /api/v1/CatalogoServicios/exportar`), pasando las exportaciones de 23 a 24 y el total de endpoints de 59 a 60 (`sofia-apis` `736de09`, `sofia-web-spa` `2791cb9`). Se actualizan las fichas de Aseguradoras (`3.1`: corrección de `max = 150` en `PreviewImportSegurosQueryHandler.cs` y omisión de códigos duplicados en `CargaMasivaSegurosCommandHandler.cs`) y de Proveedores (`3.9`: validación de RUC de 11 dígitos con `Ruc.Create` e `invalid-digits` en `PreviewImportProveedoresQueryHandler.cs`), y se ajustan las citas `archivo:línea` desplazadas en los componentes `*-search`, `ApplicationDbContext.cs`, `route-permissions.ts` e `I18N/es.json`.
+- **1.4 (2026-11-21).** Revisión de citas y alineación de inventario.
+- **1.3 (2026-11-20).** Se agrega la exportación de devoluciones (4.23) y los conteos pasan de 22 a 23 exportaciones y de 58 a 59 endpoints (`sofia-apis` `0678e40`, `sofia-web-spa` `37048ea`).
+- **1.2.** Todo se leyó de `6f6b837` y `558ad35`, por lo que no hay afirmaciones marcadas «En curso (sin commitear)»; se corrigieron 4 citas fuera de rango (`SanitizationBehavior.cs`, `ExportHeadersAttribute.cs`, `ExportLabelAttribute.cs`, `CargaMasivaMedicamentosCommandHandler.cs`) y las de `ApplicationDbContext.cs` desplazadas.
+
+Este documento lo usan quienes escriben el manual de usuario (para explicar cada plantilla) y QA (para probar cada carga). Cubre las **12 cargas masivas** y las **24 exportaciones** del sistema.
 
 **Abreviaturas de rutas en las fuentes:** `API/` = `sofia-apis/src/SOFIA.API/`; `APP/` = `sofia-apis/src/SOFIA.Application/`; `INF/` = `sofia-apis/src/SOFIA.Infrastructure/`; `DOM/` = `sofia-apis/src/SOFIA.Domain/`; `DBUP/` = `sofia-apis/src/SOFIA.DbUp/Scripts/`; `SPA/` = `sofia-web-spa/src/app/`; `I18N/` = `sofia-web-spa/public/i18n/`.
 
@@ -26,7 +31,7 @@ Este documento lo usan quienes escriben el manual de usuario (para explicar cada
 1. [Inventario y conteos](#1-inventario-y-conteos)
 2. [Parte 1: mecánica común](#2-parte-1-mecánica-común)
 3. [Parte 2: una ficha por carga masiva (12)](#3-parte-2-una-ficha-por-carga-masiva)
-4. [Parte 3: una ficha por exportación (23)](#4-parte-3-una-ficha-por-exportación)
+4. [Parte 3: una ficha por exportación (24)](#4-parte-3-una-ficha-por-exportación)
 5. [Tabla resumen por módulo](#5-tabla-resumen-por-módulo)
 6. [Pendientes y «No verificado»](#6-pendientes-y-no-verificado)
 7. [Tabla de cobertura](#7-tabla-de-cobertura)
@@ -36,20 +41,20 @@ Este documento lo usan quienes escriben el manual de usuario (para explicar cada
 
 ## 1. Inventario y conteos
 
-Se filtró `docs/_inventario/endpoints.csv` (249 endpoints) por las rutas que terminan en `plantilla`, `previsualizar`, `carga-masiva` o `exportar` (incluye `DIGEMID/catalogo/...` y `POS/sesiones/exportar`). Resultado, verificado además con `grep` sobre los controladores:
+Se filtró `docs/_inventario/endpoints.csv` (266 endpoints) por las rutas que terminan en `plantilla`, `previsualizar`, `carga-masiva` o `exportar` (incluye `DIGEMID/catalogo/...` y `POS/sesiones/exportar`). Resultado, verificado además con `grep` sobre los controladores:
 
 | Concepto | Cantidad | Detalle |
 |---|---|---|
 | Cargas masivas | **12** | 12 × 3 endpoints (`GET …/plantilla`, `POST …/previsualizar`, `POST …/carga-masiva`) = **36 endpoints** |
-| Exportaciones | **23** | `POST …/exportar` (22, incluida `Devoluciones/exportar`) + `POST /api/v1/POS/sesiones/exportar` (1) |
-| Total de endpoints | **59** | 36 + 23 |
+| Exportaciones | **24** | `POST …/exportar` (23, incluidas `Devoluciones/exportar` y `CatalogoServicios/exportar`) + `POST /api/v1/POS/sesiones/exportar` (1) |
+| Total de endpoints | **60** | 36 + 24 |
 | Cargas con pantalla en el SPA | 12 de 12 | rutas `…/carga-masiva` (`docs/_inventario/rutas-spa.csv`) |
-| Exportaciones con botón en pantalla | 23 de 23 | ninguna es «Solo API» |
+| Exportaciones con botón en pantalla | 24 de 24 | ninguna es «Solo API» |
 | Handlers de importación sin endpoint | **0** | ver el párrafo siguiente |
 
-**Handlers de importación «sin endpoint».** Existen diez carpetas vacías `Importar*` en `SOFIA.Application` (ningún archivo dentro): `Empleados/Commands/ImportarEmpleados`, `Inventarios/Commands/ImportarInventario`, `JerarquiasUoM/Commands/ImportarJerarquiasUoM`, `Laboratorios/Commands/ImportarLaboratorios`, `Medicamentos/Commands/ImportarMedicamentos`, `Pacientes/Commands/ImportarPacientes`, `Proveedores/Commands/ImportarProveedores`, `Servicios/Commands/ImportarServicios`, `Sucursales/Commands/ImportarSucursales`, `UnidadesMedida/Commands/ImportarUnidadesMedida` (verificado con `find` sobre `SOFIA.Application`). Son carpetas sin código: **no existen handlers de importación sin endpoint**. Tampoco existe carga masiva de Empleados, Inventario (lotes y stock) ni Servicios: los tres nombres de carpeta no tienen implementación. Todas las cargas implementadas viven en carpetas `CargaMasiva*` y `PreviewImport*`, y las 12 tienen endpoint.
+**Handlers de importación «sin endpoint».** No existen carpetas ni clases `Importar*` en `SOFIA.Application`: **no existen handlers de importación sin endpoint**. Tampoco existe carga masiva de Empleados, Inventario (lotes y stock) ni Servicios (el Catálogo de servicios solo tiene exportación). Todas las cargas implementadas viven en carpetas `CargaMasiva*` y `PreviewImport*`, y las 12 tienen endpoint.
 
-Módulo × permiso exigido (columna `permiso` de `endpoints.csv`, comprobada en los atributos `[HasPermission]`): las tres rutas de cada carga exigen `<Módulo>:Crear`; la exportación exige `<Módulo>:Leer` (en Roles el módulo es `Seguridad`; en Lotes y Stock por sucursal es `Inventarios`; en Sesiones de caja es `POS`; en Recetas es `Recetas`).
+Módulo × permiso exigido (columna `permiso` de `endpoints.csv`, comprobada en los atributos `[HasPermission]`): las tres rutas de cada carga exigen `<Módulo>:Crear`; la exportación exige `<Módulo>:Leer` (en Roles el módulo es `Seguridad`; en Lotes y Stock por sucursal es `Inventarios`; en Sesiones de caja es `POS`; en Recetas es `Recetas`; en Catálogo de servicios es `Servicios`).
 
 ---
 
@@ -109,7 +114,7 @@ sequenceDiagram
     S->>U: aviso de exito y vuelta a la lista
 ```
 
-1. **Vista previa** (`POST …/previsualizar`): recibe el archivo como `multipart/form-data` en el campo `file` (`IFormFile file`). Si falta el campo `file`, la validación de modelo de ASP.NET responde 400 con un `ProblemDetails` (`errors.file`); si el archivo pesa 0 bytes, el controlador responde 400 con el texto plano «Debe adjuntar un archivo Excel.» (sin `code`; `RN-IMP-013`; comprobado en vivo en [`tecnico/api/convenciones-y-administracion`](api/convenciones-y-administracion.md)). Lee el archivo (§2.2), manda las filas a una consulta MediatR `PreviewImport<Módulo>Query` (no es un comando: no abre transacción y **no escribe nada**) y devuelve `200` con el resultado. Cada módulo valida cada fila contra los datos existentes de la empresa (las consultas están filtradas por empresa y excluyen eliminados por los filtros globales de `INF/Persistence/ApplicationDbContext.cs:92-117`).
+1. **Vista previa** (`POST …/previsualizar`): recibe el archivo como `multipart/form-data` en el campo `file` (`IFormFile file`). Si falta el campo `file`, la validación de modelo de ASP.NET responde 400 con un `ProblemDetails` (`errors.file`); si el archivo pesa 0 bytes, el controlador responde 400 con el texto plano «Debe adjuntar un archivo Excel.» (sin `code`; `RN-IMP-013`; comprobado en vivo en [`tecnico/api/convenciones-y-administracion`](api/convenciones-y-administracion.md)). Lee el archivo (§2.2), manda las filas a una consulta MediatR `PreviewImport<Módulo>Query` (no es un comando: no abre transacción y **no escribe nada**) y devuelve `200` con el resultado. Cada módulo valida cada fila contra los datos existentes de la empresa (las consultas están filtradas por empresa y excluyen eliminados por los filtros globales de `INF/Persistence/ApplicationDbContext.cs:96-121`).
 2. **Confirmación** (`POST …/carga-masiva`): el cuerpo es un **arreglo JSON** de filas (`[FromBody] List<XxxImportRow>`); el SPA envía el `data` de **solo las filas válidas** de la vista previa (`carga-masiva-page.component.ts:138-146`). El servidor **no recuerda la vista previa**: vuelve a validar y a aplicar las reglas de la entidad.
 3. El número de filas válidas lo calcula el SPA; el botón «Guardar válidos (N)» queda deshabilitado si no hay ninguna o mientras guarda (`carga-masiva-page.component.html:126-130`).
 
@@ -117,7 +122,7 @@ sequenceDiagram
 
 - Todos los `CargaMasiva<…>Command` implementan `ICommand<int>` (`APP/Common/Interfaces/ICommand.cs:11`), que `TransactionBehavior` envuelve en una transacción (`APP/Common/Behaviors/TransactionBehavior.cs:16-37`). Los 12 handlers llaman a `SaveChangesAsync` **una sola vez al final**, así que **el guardado es todo o nada a nivel de base de datos**: si SQL Server rechaza cualquier fila (por ejemplo un índice único), no se guarda ninguna. Lo que **no** es todo o nada es la validación lógica: el handler descarta en silencio las filas que no pasan sus guards (se detalla por módulo).
 - Las consultas de vista previa no son comandos, no abren transacción y no escriben.
-- El tenant (empresa) de las filas nuevas lo completa `SaveChangesAsync` con la empresa del token (`INF/Persistence/ApplicationDbContext.cs:144,175-184`); Sucursales lo pasa además explícitamente (`CargaMasivaSucursalesCommandHandler.cs:15-19,29`).
+- El tenant (empresa) de las filas nuevas lo completa `SaveChangesAsync` con la empresa del token (`INF/Persistence/ApplicationDbContext.cs:148,179-189`); Sucursales lo pasa además explícitamente (`CargaMasivaSucursalesCommandHandler.cs:15-19,29`).
 - Los textos de las filas **no pasan por el saneador**: `SanitizationBehavior` solo recorre las propiedades `string` del propio request (`APP/Common/Behaviors/SanitizationBehavior.cs:22-41`), y las filas viajan dentro de `List<…ImportRow>`. (Lectura del código; no se probó con datos.)
 
 **Forma de la respuesta de la vista previa** (`APP/Common/Excel/PreviewResult.cs:3-9`, `PreviewRowResult.cs:3-9`, `ValidationError.cs:3-7`), serializada en camelCase:
@@ -144,7 +149,7 @@ sequenceDiagram
 
 ### 2.5 Códigos de error de fila de la vista previa (lista completa)
 
-El backend emite estos **16 códigos** (conteo con `grep -rhoE 'new ValidationError\("…"'` sobre `SOFIA.Application`). El SPA los muestra con la clave `carga-masiva.validation.<code>` (`carga-masiva-page.component.html:94-97`) pasando `field` y `params` (`carga-masiva-page.component.ts:175-177`). **`{{field}}` es la clave interna en minúsculas inicial** (por ejemplo `nombreRol`), no la etiqueta traducida: el usuario ve «El campo 'nombreRol' es obligatorio».
+El backend emite estos **17 códigos** (conteo con `grep -rhoE 'new ValidationError\("…"'` sobre `SOFIA.Application`). El SPA los muestra con la clave `carga-masiva.validation.<code>` (`carga-masiva-page.component.html:94-97`) pasando `field` y `params` (`carga-masiva-page.component.ts:175-177`). **`{{field}}` es la clave interna en minúsculas inicial** (por ejemplo `nombreRol`), no la etiqueta traducida: el usuario ve «El campo 'nombreRol' es obligatorio».
 
 | Código | Texto exacto en español (`I18N/es.json`, `carga-masiva.validation.*`) | Parámetros que emite el backend | Módulos que lo emiten |
 |---|---|---|---|
@@ -158,6 +163,7 @@ El backend emite estos **16 códigos** (conteo con `grep -rhoE 'new ValidationEr
 | `future-date` | '{{field}}' no puede ser una fecha futura | — | Pacientes |
 | `invalid-decimal` | '{{field}}' debe ser un número decimal válido | — | Jerarquías, Proveedores |
 | `invalid-range` | '{{field}}' debe estar entre {{min}} y {{max}} | `min`, `max` | Proveedores |
+| `invalid-digits` | '{{field}}' debe contener exactamente {{digits}} dígitos numéricos | `digits` (11) | Proveedores |
 | `not-found` | El valor '{{value}}' del campo '{{field}}' no existe en el sistema | `value` | Jerarquías, Medicamentos |
 | `ambiguous` | El valor '{{value}}' del campo '{{field}}' coincide con varios registros del sistema | `value` | Jerarquías, Medicamentos |
 | `invalid-option` | '{{value}}' no es un valor válido para '{{field}}' | `value` | Medicamentos, Pacientes |
@@ -167,8 +173,7 @@ El backend emite estos **16 códigos** (conteo con `grep -rhoE 'new ValidationEr
 
 Notas:
 
-- La clave `carga-masiva.validation.invalid-digits` («'{{field}}' debe contener exactamente {{digits}} dígitos numéricos») **existe en `es.json` pero el backend nunca la emite** (ninguna ocurrencia de `invalid-digits` en `sofia-apis/src`).
-- Si el backend emitiera un código sin clave, el SPA mostraría la clave literal (comportamiento de Transloco con clave faltante, `app.config.ts:58`); hoy los 16 códigos tienen texto.
+- Si el backend emitiera un código sin clave, el SPA mostraría la clave literal (comportamiento de Transloco con clave faltante, `app.config.ts:58`); hoy los 17 códigos tienen texto en `I18N/es.json`.
 - Los códigos de error de **guardado** (validador de filas, archivo, tamaño) son distintos y están en §2.6.
 
 ### 2.6 Errores de archivo y de guardado, y cómo los muestra el SPA
@@ -185,7 +190,7 @@ El SPA decide el texto en `cargaMasivaErrorKey` (`carga-masiva-page.component.ts
 | Una fila del guardado no cumple el validador | `CargaMasiva<X>Command.Rows[i].<Propiedad>` (solo se informa la primera) | 400 | «Algunas filas tienen datos inválidos. Vuelve a subir el archivo y revisa la vista previa.» (`carga-masiva.errors.invalid-rows`, `:32`) | `ValidationBehavior.cs:30-31,41`; validador de cada módulo |
 | Archivo ausente o vacío en la vista previa | sin `code`: ausente, `ProblemDetails` con `errors.file`; de 0 bytes, texto plano | 400 | «Error al procesar el archivo» (`carga-masiva.preview-error`) | `BadRequest("Debe adjuntar un archivo Excel.")` en cada controlador |
 | Falla la plantilla | — | — | «Error al descargar la plantilla. Intenta de nuevo.» (`carga-masiva.download-error`) | `carga-masiva-page.component.ts:134` |
-| Solo Aseguradoras: un código ya existente, en la base o repetido en el archivo, hace fallar el índice único | `Db.Duplicado` | 409 | Sin texto propio: «Error al guardar los registros» (`carga-masiva.save-error`) | `GlobalExceptionHandler.cs:36-39,95-108`; ver ficha 3.1 |
+| Violación de índice único en base de datos (por ejemplo por carrera concurrente entre dos cargas simultáneas) | `Db.Duplicado` | 409 | Sin texto propio: «Error al guardar los registros» (`carga-masiva.save-error`) | `GlobalExceptionHandler.cs:36-39,95-108` |
 
 Validaciones del propio SPA antes de enviar (`carga-masiva-page.component.ts:97-105`): extensión `.xlsx` (si no, `carga-masiva.errors.invalid-file`) y tamaño máximo 5 MB (`carga-masiva.errors.too-large`). Si no hay filas válidas: «No hay filas válidas para guardar» (`carga-masiva.no-valid-rows`).
 
@@ -197,19 +202,19 @@ Validaciones del propio SPA antes de enviar (`carga-masiva-page.component.ts:97-
 | Filas al leer el archivo | 5000 | `ExcelReaderService.cs:62-67` | ninguna (también aplica a Aseguradoras) |
 | Filas al guardar | 1 a 5000 | `WithinImportLimits()` en el validador de cada módulo | **Aseguradoras no tiene validador de carga masiva**: no hay tope de filas ni comprobación de lista vacía en el guardado (`APP/Seguros/Commands/CargaMasivaSeguros/` solo contiene el comando y el handler). |
 | Descompresión | 50 MB totales, razón 100× en partes de más de 1 MB | `ExcelReaderService.cs:130-167` | ninguna |
-| Política de límite de peticiones (`rate limit`) | ninguna | columna `rate_limit` vacía en los 58 endpoints de `endpoints.csv` | — |
+| Política de límite de peticiones (`rate limit`) | ninguna | columna `rate_limit` vacía en los 60 endpoints de `endpoints.csv` | — |
 
 Endpoints con `[RequestSizeLimit]`: por carga masiva, 2 de 3 (`previsualizar` y `carga-masiva`); la plantilla no lo necesita. Los 11 módulos distintos de Aseguradoras lo tienen en ambos. Ninguna exportación tiene `[RequestSizeLimit]` (el cuerpo solo trae títulos y filtros; los límites de títulos están en §2.8).
 
 ### 2.8 Exportación a Excel: cómo funciona
 
-1. **Desde el SPA**: en la pantalla de búsqueda, el botón «Exportar» (`actions.export`, `I18N/es.json`; `mat-stroked-button` con icono `download`, a la izquierda del paginador, visible cuando ya hay resultados; sin `*appPermiso` propio) llama a `exportar()` del componente de búsqueda. El componente arma los **títulos de columna ya traducidos** con `transloco.translate(clave, {}, '<scope>')` y los envía en el cuerpo `POST …/exportar` junto con los **filtros actuales del formulario** y, en las pantallas con fechas, el `dateFormat`. La respuesta se pide como `blob` y se descarga con un enlace temporal (`a.download = <clave export-filename>`). El nombre del archivo lo decide el SPA, no el servidor (el servidor también envía un nombre, que se descarta).
+1. **Desde el SPA**: en la pantalla de búsqueda, el botón «Exportar» (`actions.export`, `I18N/es.json`; `mat-stroked-button` con icono `download`, a la izquierda del paginador, visible cuando ya hay resultados; sin `*appPermiso` propio) llama a `exportar()` del componente de búsqueda. El componente arma los **títulos de columna ya traducidos** con `transloco.translate(clave, {}, '<scope>')` (o `transloco.translate('<scope>.<clave>')` en Devoluciones y Catálogo de servicios) y los envía en el cuerpo `POST …/exportar` junto con los **filtros actuales del formulario** y, en las pantallas con fechas, el `dateFormat`. La respuesta se pide como `blob` y se descarga con un enlace temporal (`a.download = <clave export-filename>`). El nombre del archivo lo decide el SPA, no el servidor (el servidor también envía un nombre, que se descarta).
 2. **En el servidor**: cada acción `Exportar` arma la **misma consulta del listado** (`Get…Query`) con los filtros recibidos y `PageSize = 10 000` (`PaginationLimits.MaxPageSize`, `APP/Common/Models/PaginationLimits.cs:6`), de modo que la exportación respeta exactamente la lógica de filtrado, orden y alcance por empresa de la búsqueda. Solo se aplican los filtros que figuran en el `…ExportRequest` del controlador; los que el SPA envíe de más se ignoran (ver hallazgo de Presentaciones, §4.12).
-3. **Límite de filas**: si el total de la consulta supera 10 000, **no se genera el archivo** y se responde 400 `Export.TooManyRows` con el mensaje «La exportación supera el máximo de 10000 filas. Aplica filtros para reducir los resultados.» (`API/Extensions/ExportExtensions.cs:8-13`; `RN-IMP-008`). **Los 22 componentes de búsqueda ignoran el cuerpo del error** (piden `blob`, y ninguno lee `Export.TooManyRows`: `grep` en `SPA` sin resultados), de modo que el usuario ve solo el aviso genérico de búsqueda de la pantalla (columna «Mensaje de error» de cada ficha).
-4. **Validación de la petición** (ASP.NET `[ApiController]`, antes de ejecutar la acción; respuesta 400 con el mensaje del atributo): `Headers` (`[ExportHeaders]`): como máximo 50 títulos, ninguno nulo y cada uno de hasta 100 caracteres; mensaje `Export.Headers.Invalid` (`API/Infrastructure/ExportHeadersAttribute.cs:9-17`; `RN-IMP-009`). `DateFormat` (`[ExportDateFormat]`) en las 7 exportaciones con fechas: solo `dd/MM/yyyy`, `MM/dd/yyyy`, `dd/MM/yyyy HH:mm` o `MM/dd/yyyy HH:mm`; mensaje `Export.DateFormat.Invalid` (`ExportDateFormatAttribute.cs:9-13`; `RN-IMP-011`). Etiquetas «Sí/No» (`[ExportLabel]`) en Empresas: hasta 20 caracteres, mensaje `Export.Label.Invalid` (`ExportLabelAttribute.cs:9-13`; `RN-IMP-010`). **Aseguradoras no aplica `[ExportHeaders]`** a su petición (`SegurosController.cs:122`), por lo que no hay tope de títulos.
+3. **Límite de filas**: si el total de la consulta supera 10 000, **no se genera el archivo** y se responde 400 `Export.TooManyRows` con el mensaje «La exportación supera el máximo de 10000 filas. Aplica filtros para reducir los resultados.» (`API/Extensions/ExportExtensions.cs:8-13`; `RN-IMP-008`). **Los 24 componentes de búsqueda ignoran el cuerpo del error** (piden `blob`, y ninguno lee `Export.TooManyRows`: `grep` en `SPA` sin resultados), de modo que el usuario ve solo el aviso genérico de búsqueda de la pantalla (columna «Mensaje de error» de cada ficha).
+4. **Validación de la petición** (ASP.NET `[ApiController]`, antes de ejecutar la acción; respuesta 400 con el mensaje del atributo): `Headers` (`[ExportHeaders]`): como máximo 50 títulos, ninguno nulo y cada uno de hasta 100 caracteres; mensaje `Export.Headers.Invalid` (`API/Infrastructure/ExportHeadersAttribute.cs:9-17`; `RN-IMP-009`). `DateFormat` (`[ExportDateFormat]`) en las 8 exportaciones con fechas: solo `dd/MM/yyyy`, `MM/dd/yyyy`, `dd/MM/yyyy HH:mm` o `MM/dd/yyyy HH:mm`; mensaje `Export.DateFormat.Invalid` (`ExportDateFormatAttribute.cs:9-13`; `RN-IMP-011`). Etiquetas «Sí/No» (`[ExportLabel]`) en Empresas: hasta 20 caracteres, mensaje `Export.Label.Invalid` (`ExportLabelAttribute.cs:9-13`; `RN-IMP-010`). **Aseguradoras no aplica `[ExportHeaders]`** a su petición (`SegurosController.cs:122`), por lo que no hay tope de títulos.
 5. **No se compara la cantidad de títulos con la de columnas.** El libro escribe tantas cabeceras como títulos reciba (`ExcelTemplateGenerator.cs:27,64-75`) y tantas columnas de datos como valores tenga cada fila; si el SPA enviara menos títulos, las columnas sobrantes saldrían sin cabecera.
 6. **Libro generado** (`GenerateReport`, `ExcelTemplateGenerator.cs:22-62`; `RN-IMP-017`): una hoja llamada **«Data»**; fila 1 con el mismo estilo de la plantilla; filas pares (2, 4, …) con fondo `#F5F9FF`; ancho de columna ajustado; `null` sale como celda vacía; `int`, `long`, `double` y `decimal` (convertido a `double`) salen como números, `bool` como booleano y `string` como texto. Las exportaciones que tienen fechas **las convierten antes a texto** con `ToString(formato)`, de modo que en Excel quedan como **texto**, no como fecha.
-7. **Formato de fecha y zona horaria.** El formato lo envía el SPA: `dd/MM/yyyy` si el idioma activo es `es`, `MM/dd/yyyy` en cualquier otro idioma; Sesiones de caja agrega `HH:mm` (`dd/MM/yyyy HH:mm` o `MM/dd/yyyy HH:mm`). Empresas usa el formato fijo `dd/MM/yyyy` (no es parámetro). **El servidor nunca convierte la zona horaria**: no existe `TimeZoneInfo`, `ToLocalTime` ni conversión equivalente en `SOFIA.API`, `SOFIA.Application`, `SOFIA.Infrastructure` ni `SOFIA.Domain` (`grep` sin resultados). Las fechas con hora se formatean tal como las entrega la consulta, que las trata como UTC (`ConfigureConventions` marca todos los `DateTime` como UTC, `INF/Persistence/ApplicationDbContext.cs:70-77`; las ventas leen `FechaHoraUtc`): **la hora exportada de Sesiones de caja y la fecha de Ventas y de Series fiscales están en UTC, no en hora de Lima**. Las fechas de calendario (`DateOnly`, como la de nacimiento y la de expedición de recetas) no tienen hora que convertir. El carácter `/` del formato toma el separador de fecha de la cultura del proceso del servidor (**No verificado** cuál).
+7. **Formato de fecha y zona horaria.** El formato lo envía el SPA: `dd/MM/yyyy` si el idioma activo es `es`, `MM/dd/yyyy` en cualquier otro idioma; Sesiones de caja agrega `HH:mm` (`dd/MM/yyyy HH:mm` o `MM/dd/yyyy HH:mm`). Empresas usa el formato fijo `dd/MM/yyyy` (no es parámetro). **El servidor nunca convierte la zona horaria**: no existe `TimeZoneInfo`, `ToLocalTime` ni conversión equivalente en `SOFIA.API`, `SOFIA.Application`, `SOFIA.Infrastructure` ni `SOFIA.Domain` (`grep` sin resultados). Las fechas con hora se formatean tal como las entrega la consulta, que las trata como UTC (`ConfigureConventions` marca todos los `DateTime` como UTC, `INF/Persistence/ApplicationDbContext.cs:74-81`; las ventas leen `FechaHoraUtc`): **la hora exportada de Sesiones de caja y la fecha de Ventas, Devoluciones y Series fiscales están en UTC, no en hora de Lima**. Las fechas de calendario (`DateOnly`, como la de nacimiento y la de expedición de recetas) no tienen hora que convertir. El carácter `/` del formato toma el separador de fecha de la cultura del proceso del servidor (**No verificado** cuál).
 8. **Errores en el SPA**: ninguna exportación lee el cuerpo del error (la respuesta es un `blob`, por lo que `traceId` nunca se obtiene). Las que usan `showServerError` muestran el texto genérico sin referencia de seguimiento; las que usan `showError` también. En la ficha de cada pantalla figura el texto exacto.
 9. **Permiso**: cada exportación exige el permiso `Leer` del módulo (`[HasPermission]` en el controlador; ver §1).
 
@@ -221,7 +226,7 @@ Convenciones de las fichas:
 
 - **«Obligatoria»** significa que la vista previa marca error `required` si la celda queda vacía. «Longitud máxima» indica dónde se comprueba: «vista previa» (código `max-length` en pantalla), «guardado» (validador de filas; si una fila lo incumple **se rechaza todo el envío** con `carga-masiva.errors.invalid-rows`) o «entidad» (la fila se omite en silencio).
 - Ninguna plantilla trae **fila de ejemplo** (§2.1): la columna «Ejemplo» queda como «no trae».
-- El permiso de pantalla es el mismo que el de los tres endpoints (`<Módulo>:Crear`); la ruta `…/carga-masiva` exige `Crear` por la regla `CREATE_SEGMENTS` (`SPA/core/auth/route-permissions.ts:43`) y se llega desde el botón «Carga Masiva» (`carga-masiva.btn`) de la pantalla de búsqueda del módulo, visible con `*appPermiso="'Crear'"`.
+- El permiso de pantalla es el mismo que el de los tres endpoints (`<Módulo>:Crear`); la ruta `…/carga-masiva` exige `Crear` por la regla `CREATE_SEGMENTS` (`SPA/core/auth/route-permissions.ts:46`) y se llega desde el botón «Carga Masiva» (`carga-masiva.btn`) de la pantalla de búsqueda del módulo, visible con `*appPermiso="'Crear'"`.
 - «Etiquetas de columnas en pantalla»: las que muestra la vista previa (clave `fields.*` de la raíz de `I18N/es.json`, que el envoltorio pasa en `columns[].label`). El componente solo usa `key` y `label`; el campo `required` del envoltorio no se muestra en ningún sitio (`carga-masiva-page.component.html:77-84`).
 - Mensajes comunes a las 12 fichas: éxito «Se guardaron {{count}} registros correctamente» (`carga-masiva.save-success`, aviso de 3 s, y el SPA vuelve a la lista del módulo); errores de archivo y de guardado: tabla de §2.6.
 - Reglas de negocio de cada módulo: sección del módulo en [`negocio/reglas/catalogos`](../negocio/reglas/catalogos.md) (y [`negocio/reglas/administracion-y-seguridad`](../negocio/reglas/administracion-y-seguridad.md) para Roles y Sucursales).
@@ -247,21 +252,20 @@ Convenciones de las fichas:
 | Columna (campo) | Código de fila | Condición exacta | Línea |
 |---|---|---|---|
 | `NombreComercial` (`nombreComercial`) | `required` | vacío o solo espacios | `:41` |
-| | `max-length` | más de **150** caracteres; **el parámetro `max` que se muestra dice 200** (el mensaje de pantalla dice «no puede superar los 200 caracteres» aunque el límite real es 150) | `:41` |
+| | `max-length` | más de 150 caracteres (`max = 150`) | `:41` |
 | `CodigoIdentificadorNacional` (`codigoIdentificadorNacional`) | `required` | vacío | `:43` |
-| | `max-length` | más de 50 caracteres | `:47` |
+| | `max-length` | más de 50 caracteres (`max = 50`) | `:47` |
 | | `duplicate` | el código ya existe en la empresa en una aseguradora no eliminada, sin distinguir mayúsculas (`ToLower`, `:13-16`) | `:47` |
 | | `duplicate-in-file` | el mismo código aparece en más de una fila del archivo (sin distinguir mayúsculas); **todas** las filas repetidas quedan con error, también la primera (`:18-31`) | `:47` |
 
-**Clave de duplicado:** `CodigoIdentificadorNacional` (el nombre comercial puede repetirse).
+**Clave de duplicado:** `CodigoIdentificadorNacional` (el nombre comercial puede repetirse; para el alta y edición individual la unicidad por empresa la comprueba `APP/Seguros/Common/AseguradoraDuplicateChecker.cs:11-15`).
 
-**Guardado** (`CargaMasivaSegurosCommandHandler.cs:11-25`)
+**Guardado** (`CargaMasivaSegurosCommandHandler.cs:12-31`)
 
-- **No existe validador del comando** (no hay `CargaMasivaSegurosCommandValidator`): no se comprueba que la lista tenga entre 1 y 5000 filas ni las longitudes antes del handler (hallazgo 2 y 3 de `negocio/reglas/catalogos` §16.3).
-- Para cada fila llama a `AseguradoraMedica.Create` (nombre obligatorio y de hasta 150; código obligatorio y de hasta 50; `DOM/Entities/AseguradoraMedica.cs`); si falla, **la fila se omite en silencio** (`:16-17`).
-- **No comprueba duplicados**: agrega todas las demás filas y llama a `SaveChangesAsync` una vez (`:19-23`). Si el código ya existe (o se repite en las filas enviadas), el índice único `UX_Aseguradoras_Medicas_Tenant_Codigo_Identificador_Nacional` (`DBUP/0020_SoftDeleteAware_Uniques_And_Checks.sql:3`, solo filas no eliminadas) hace fallar el guardado: `GlobalExceptionHandler` responde **409 `Db.Duplicado`** y la transacción se revierte, **sin guardar ninguna fila** (`GlobalExceptionHandler.cs:36-39,95-108`). El SPA muestra «Error al guardar los registros».
-- Devuelve `{ savedCount }` con las filas agregadas. Sin valores por defecto adicionales.
-- **Diferencias con la vista previa:** (1) la vista previa detecta los duplicados que el guardado no sabe omitir; si entre la vista previa y el guardado otra persona crea el mismo código, o se llama a la API sin pasar por la vista previa, falla todo el envío. (2) Sin tope de filas ni de tamaño propio en el guardado (§2.7). (3) La vista previa de este módulo no pasa el nombre del archivo al lector (`SegurosController.cs:107`), por lo que **acepta archivos cuyo nombre no termina en `.xlsx`** siempre que su contenido sea un libro válido; el SPA igual lo impide antes de enviar.
+- **No existe validador del comando** (no hay `CargaMasivaSegurosCommandValidator`): no se comprueba que la lista tenga entre 1 y 5000 filas ni las longitudes antes del handler (hallazgos 2 y 3 de `negocio/reglas/catalogos` §16.3).
+- **Omitidas en silencio:** `AseguradoraMedica.Create` falla (nombre obligatorio y de hasta 150; código obligatorio y de hasta 50; `DOM/Entities/AseguradoraMedica.cs:17-46`), o el `CodigoIdentificadorNacional` ya existe entre las aseguradoras no eliminadas de la empresa (sin distinguir mayúsculas, `StringComparer.OrdinalIgnoreCase`) o ya lo tomó una fila anterior del archivo (`:15-17`, `:22-27`). Gana la primera fila.
+- Llama a `SaveChangesAsync` una vez (`:29`). Índice único `UX_Aseguradoras_Medicas_Tenant_Codigo_Identificador_Nacional` (`DBUP/0020_SoftDeleteAware_Uniques_And_Checks.sql:3`, solo filas no eliminadas). Devuelve `{ savedCount }` con las filas agregadas (`:30`). Sin valores por defecto adicionales.
+- **Diferencias con la vista previa:** (1) Mismas longitudes y misma clave de duplicado; el guardado omite en silencio los códigos duplicados igual que el resto de catálogos. (2) Sin tope de filas ni de tamaño propio en el guardado (§2.7). (3) La vista previa de este módulo no pasa el nombre del archivo al lector (`SegurosController.cs:107-108`), por lo que **acepta archivos cuyo nombre no termina en `.xlsx`** siempre que su contenido sea un libro válido; el SPA igual lo impide antes de enviar.
 
 **Mensajes que ve el usuario**: los de §2.6. Los códigos de entidad (`AseguradoraMedica.NombreComercial`, etc.) no llegan al usuario porque el handler omite la fila.
 
@@ -342,7 +346,7 @@ Convenciones de las fichas:
 
 **Clave de duplicado en la vista previa:** `CodigoAtc`. **Clave en el guardado y en la base: `DenominacionDci`** (ver abajo).
 
-**Guardado** (`CargaMasivaIngredientesActivosCommandHandler.cs:12-24`; validador `…Validator.cs:10-14`)
+**Guardado** (`CargaMasivaIngredientesActivosCommandHandler.cs:12-31`; validador `…Validator.cs:10-15`)
 
 - **Validador (rechaza todo):** lista 1 a 5000; `DenominacionDci` obligatoria y ≤ 255; `CodigoAtc` obligatorio y ≤ 15.
 - **Omitidas en silencio:** `IngredienteActivo.Create` falla (DCI o ATC vacíos o demasiado largos, `DOM/Entities/IngredienteActivo.cs:12-39`), o la **denominación DCI** ya existe entre los no eliminados (sin distinguir mayúsculas) o ya la tomó una fila anterior (`:15-17`, `:23`). El código ATC **no** se compara al guardar.
@@ -532,7 +536,7 @@ Nota: `NumberStyles.Number` permite separador de miles; con cultura invariante l
 - **Diferencias con la vista previa:** ninguna regla distinta (la vista previa y la entidad usan el mismo formato de número y el mismo cálculo de «hoy» en UTC); solo carreras entre ambos pasos.
 - **Caso a probar (No verificado):** una celda con fecha real de Excel (no texto). `GetString` no usa el formato de la celda (§2.2); lo que obtiene el lector para una fecha real no se probó, y si no es exactamente `dd/MM/yyyy` la fila sale con `invalid-date`.
 
-**Etiquetas de columnas en pantalla** (`pacientes-carga-masiva.component.ts`): `docIdentidadGub` → «Doc. Identidad»; `nombreApellidos` → «Nombre y Apellidos»; `fechaNacimiento` → «Fecha de Nacimiento»; `contactoPrimario` → «Contacto Primario». **`tipoDocumento` usa la clave `fields.tipoDocumento`, que no existe en la raíz de `I18N/es.json`** (el bloque `fields` de la raíz, `I18N/es.json:175-217`, no la tiene); el texto «Tipo de Documento» está solo en `I18N/pacientes/es.json:93`, que Transloco guarda como `pacientes.fields.tipoDocumento` (`setTranslation` prefija el scope, `node_modules/@jsverse/transloco/fesm2022/jsverse-transloco.mjs:786-799`), y el pipe `transloco` traduce la clave sin ese prefijo (`updateValue`, mismo archivo `:1382-1384`). Por lectura de código, **el encabezado de la primera columna de la vista previa se mostraría con la clave literal `fields.tipoDocumento`** (No verificado en pantalla).
+**Etiquetas de columnas en pantalla** (`pacientes-carga-masiva.component.ts`): `docIdentidadGub` → «Doc. Identidad»; `nombreApellidos` → «Nombre y Apellidos»; `fechaNacimiento` → «Fecha de Nacimiento»; `contactoPrimario` → «Contacto Primario». **`tipoDocumento` usa la clave `fields.tipoDocumento`, que no existe en la raíz de `I18N/es.json`** (el bloque `fields` de la raíz, `I18N/es.json:181-224`, no la tiene); el texto «Tipo de Documento» está solo en `I18N/pacientes/es.json:101`, que Transloco guarda como `pacientes.fields.tipoDocumento`, y el pipe `transloco` traduce la clave sin ese prefijo. Por lectura de código, **el encabezado de la primera columna de la vista previa se mostraría con la clave literal `fields.tipoDocumento`** (No verificado en pantalla).
 
 **Reglas relacionadas:** RN-PAC-001, RN-PAC-003 a RN-PAC-008, RN-PAC-011 a RN-PAC-017 ([`negocio/reglas/catalogos` §14](../negocio/reglas/catalogos.md)).
 
@@ -591,33 +595,33 @@ Nota: `NumberStyles.Number` permite separador de miles; con cultura invariante l
 | Cabecera exacta en el Excel | Dato | Obligatoria | Tipo y formato | Longitud máxima | Ejemplo |
 |---|---|---|---|---|---|
 | `RazonSocial` | Razón social | Sí | Texto | 200 (vista previa y guardado) | no trae |
-| `TaxId` | Identificador tributario (RUC / Tax ID) | Sí | Texto; no se valida como RUC | 50 (vista previa y guardado) | no trae |
+| `TaxId` | Identificador tributario (RUC) | Sí | RUC de **exactamente 11 dígitos numéricos** (`DOM/ValueObjects/Ruc.cs:10-22`, validado tanto en la vista previa como en `ProveedorDistribuidor.Create`) | 50 (validador del guardado; la regla de RUC exige 11 dígitos) | no trae |
 | `TerminosFinancieros` | Términos financieros | No | Texto | 100 (vista previa y guardado) | no trae |
 | `CalificacionEsg` | Calificación ESG | No | Número decimal entre 0 y 100, con **punto** decimal | no aplica | no trae |
-| `TasaCumplimiento` | Tasa de cumplimiento | Sí | Número decimal entre 0 y 100, con punto decimal. En esta carga no hay valor por defecto: si falta, la fila es inválida (la entidad usa 100 por defecto solo cuando no se informa el parámetro, `DOM/Entities/ProveedorDistribuidor.cs:15-20`) | no aplica | no trae |
+| `TasaCumplimiento` | Tasa de cumplimiento | Sí | Número decimal entre 0 y 100, con punto decimal. En esta carga no hay valor por defecto: si falta, la fila es inválida (la entidad usa 100 por defecto solo cuando no se informa el parámetro, `DOM/Entities/ProveedorDistribuidor.cs:16-21`) | no aplica | no trae |
 
 **Validaciones de la vista previa** (`PreviewImportProveedoresQueryHandler.cs`)
 
 | Columna (campo) | Código | Condición exacta | Línea |
 |---|---|---|---|
-| `RazonSocial` (`razonSocial`) | `required` / `max-length` | vacío / más de 200 | `:44` |
+| `RazonSocial` (`razonSocial`) | `required` / `max-length` | vacío / más de 200 (`max = 200`) | `:44` |
 | `TaxId` (`taxId`) | `required` | vacío | `:46` |
-| | `max-length` | más de 50 | `:50` |
+| | `invalid-digits` | `Domain.ValueObjects.Ruc.Create(taxId).IsFailure` (no tiene exactamente 11 dígitos numéricos, `DOM/ValueObjects/Ruc.cs:17-20`; parámetro `digits = 11`) | `:50` |
 | | `duplicate` | el TaxId ya existe entre los proveedores no eliminados, sin distinguir mayúsculas (`:13-16`) | `:50` |
 | | `duplicate-in-file` | repetido en el archivo (`:18-31`) | `:50` |
-| `TerminosFinancieros` (`terminosFinancieros`) | `max-length` | más de 100 | `:52` |
+| `TerminosFinancieros` (`terminosFinancieros`) | `max-length` | más de 100 (`max = 100`) | `:52` |
 | `CalificacionEsg` (`calificacionEsg`) | `invalid-decimal` | si no está vacía: `decimal.TryParse(valor, NumberStyles.Any, CultureInfo.InvariantCulture)` falla | `:52-54` |
 | | `invalid-range` | menor que 0 o mayor que 100 (`min = 0`, `max = 100`) | `:54` |
 | `TasaCumplimiento` (`tasaCumplimiento`) | `required` | vacío | `:56` |
 | | `invalid-decimal` | el análisis falla (mismos parámetros) | `:56` |
 | | `invalid-range` | menor que 0 o mayor que 100 | `:56` |
 
-**Clave de duplicado en la vista previa:** `TaxId`. La razón social **no** se comprueba.
+**Clave de duplicado en la vista previa:** `TaxId`. La razón social **no** se comprueba en la vista previa (en el alta y edición individual ambas claves se validan con `APP/Proveedores/Common/ProveedorDuplicateChecker.cs:12-25`).
 
-**Guardado** (`CargaMasivaProveedoresCommandHandler.cs:12-39`; validador `…Validator.cs:10-15`; fila `ProveedorImportRow` con `decimal? CalificacionEsg` y `decimal TasaCumplimiento`, `CargaMasivaProveedoresCommand.cs:5-12`)
+**Guardado** (`CargaMasivaProveedoresCommandHandler.cs:12-39`; validador `…Validator.cs:10-16`; fila `ProveedorImportRow` con `decimal? CalificacionEsg` y `decimal TasaCumplimiento`, `CargaMasivaProveedoresCommand.cs:5-12`)
 
-- **Validador (rechaza todo):** lista 1 a 5000; `RazonSocial` obligatoria ≤ 200; `TaxId` obligatorio ≤ 50; `TerminosFinancieros` ≤ 100. Los rangos numéricos no los valida el validador sino la entidad.
-- **Omitidas en silencio:** `ProveedorDistribuidor.Create` falla (textos vacíos o largos, ESG o tasa fuera de 0–100); el `TaxId` **o la razón social** ya existen entre los no eliminados o en una fila anterior (`:15-20`, `:26-34`). Gana la primera.
+- **Validador (rechaza todo):** lista 1 a 5000; `RazonSocial` obligatoria ≤ 200; `TaxId` obligatorio ≤ 50; `TerminosFinancieros` ≤ 100. Los rangos numéricos y el formato de 11 dígitos del RUC no los valida el validador sino la entidad.
+- **Omitidas en silencio:** `ProveedorDistribuidor.Create` falla (textos vacíos o largos, `Ruc.Create(taxId).IsFailure` si el `TaxId` no es un RUC de 11 dígitos, o ESG / tasa fuera de 0–100; `DOM/Entities/ProveedorDistribuidor.cs:16-66`); el `TaxId` **o la razón social** ya existen entre los no eliminados o en una fila anterior (`:15-20`, `:26-34`). Gana la primera.
 - Índices únicos: `UX_Proveedores_Dist_Tenant_Tax_ID` y `UX_Proveedores_Dist_Tenant_Razon_Social` (`DBUP/0020_SoftDeleteAware_Uniques_And_Checks.sql:41,45`). Devuelve `{ savedCount }`.
 - **Diferencia confirmada con la vista previa** (hallazgo 5 de `negocio/reglas/catalogos` §16.3, `RN-PRV-015`): una razón social repetida pasa la vista previa y la fila se omite sin aviso al guardar.
 - **Riesgo a probar (No verificado en ejecución):** la vista previa acepta números con `NumberStyles.Any` (incluye separador de miles, signo, notación exponencial); el guardado recibe esos mismos textos como números JSON (`decimal`). El cuerpo se convierte con el serializador por defecto de ASP.NET Core (no hay configuración propia: `grep` de `AddJsonOptions` sin resultados), que acepta números escritos como texto; si un texto que pasó la vista previa no es un decimal JSON válido, el guardado fallaría con un 400 de enlace de modelo sin `code` y el SPA mostraría «Error al guardar los registros».
@@ -661,7 +665,7 @@ Nota: `NumberStyles.Number` permite separador de miles; con cultura invariante l
 
 - **Validador (rechaza todo):** lista 1 a 5000; `NombreRol` obligatorio ≤ 50; `Descripcion` ≤ 255; `NivelJerarquia` ≥ 0. Regla `RN-ROL-020` de [`negocio/reglas/administracion-y-seguridad`](../negocio/reglas/administracion-y-seguridad.md).
 - **Omitidas en silencio:** `Rol.Create` falla (nombre vacío o > 50, `DOM/Entities/Rol.cs:40-63`); el nombre ya existe entre los no eliminados o en una fila anterior (`:15-17`, `:23`). Gana la primera.
-- **Valores por defecto:** el rol se crea **sin permisos asignados** (el handler no los toca) y con la empresa del token (`ApplicationDbContext.cs:175-184`). Índice único `UX_Seguridad_Roles_Tenant_Nombre_Rol` (`DBUP/0020_SoftDeleteAware_Uniques_And_Checks.sql:49`). Devuelve `{ savedCount }`.
+- **Valores por defecto:** el rol se crea **sin permisos asignados** (el handler no los toca) y con la empresa del token (`ApplicationDbContext.cs:179-189`). Índice único `UX_Seguridad_Roles_Tenant_Nombre_Rol` (`DBUP/0020_SoftDeleteAware_Uniques_And_Checks.sql:49`). Devuelve `{ savedCount }`.
 - **Diferencias con la vista previa:** (a) una descripción de más de 255 caracteres pasa la vista previa y hace rechazar **todo** el envío; (b) la vista previa es más estricta con el nivel (≥ 1) que el guardado (≥ 0).
 
 **Etiquetas de columnas en pantalla:** `nombreRol` → «Nombre del Rol»; `descripcion` → «Descripción»; `nivelJerarquia` → «Nivel de Jerarquía».
@@ -753,9 +757,9 @@ Nota: `NumberStyles.Number` permite separador de miles; con cultura invariante l
 
 ## 4. Parte 3: una ficha por exportación
 
-Reglas comunes de todas las fichas (detalle en §2.8): hoja **«Data»**; límite de **10 000 filas** (`Export.TooManyRows`, 400, sin mensaje propio en el SPA); permiso `Leer` del módulo; botón «Exportar» (`actions.export`) en la pantalla de búsqueda, que aparece cuando ya hay resultados; cada título de columna lo traduce el SPA con `transloco.translate(clave, {}, '<scope>')` (clave del scope indicada en cada tabla); el archivo lo nombra el SPA con la clave `export-filename`. **Ninguna exportación es «Solo API»**: las 22 tienen botón. Las columnas de la tabla van **en el orden del Excel**. «Texto» = la celda sale como texto; «número» = celda numérica.
+Reglas comunes de todas las fichas (detalle en §2.8): hoja **«Data»**; límite de **10 000 filas** (`Export.TooManyRows`, 400, sin mensaje propio en el SPA); permiso `Leer` del módulo; botón «Exportar» (`actions.export`) en la pantalla de búsqueda, que aparece cuando ya hay resultados; cada título de columna lo traduce el SPA con `transloco.translate(clave, {}, '<scope>')` (o `transloco.translate('<scope>.<clave>')` en Devoluciones y Catálogo de servicios; clave del scope indicada en cada tabla); el archivo lo nombra el SPA con la clave `export-filename` (`exportFilename` en Ventas y Devoluciones). **Ninguna exportación es «Solo API»**: las 24 tienen botón. Las columnas de la tabla van **en el orden del Excel**. «Texto» = la celda sale como texto; «número» = celda numérica.
 
-**Resumen de las 23 exportaciones**
+**Resumen de las 24 exportaciones**
 
 | # | Pantalla (ruta) | Endpoint (`archivo:línea`) | Permiso | Archivo que descarga el SPA | Aviso si falla |
 |---|---|---|---|---|---|
@@ -781,11 +785,12 @@ Reglas comunes de todas las fichas (detalle en §2.8): hoja **«Data»**; límit
 | 4.20 | Sucursales (`/sucursales`) | `POST /api/v1/Sucursales/exportar` (`SucursalesController.cs:81`) | `Sucursales:Leer` | `sucursales.xlsx` | Error al buscar sucursales |
 | 4.21 | Unidades de medida (`/unidades-medida`) | `POST /api/v1/UnidadesMedida/exportar` (`UnidadesMedidaController.cs:103`) | `UnidadesMedida:Leer` | `unidades-medida.xlsx` | Error al buscar unidades de medida |
 | 4.22 | Ventas (`/pos`, `VentasSearchComponent`) | `POST /api/v1/Ventas/exportar` (`VentasController.cs:103`) | `Ventas:Leer` | `ventas.xlsx` | Error al buscar ventas |
-| 4.23 | Devoluciones (`/devoluciones`, `DevolucionesSearchComponent`) | `POST /api/v1/Devoluciones/exportar` (`DevolucionesController.cs:41`) | `Devoluciones:Leer` | `devoluciones.xlsx` | No se pudo exportar las devoluciones. |
+| 4.23 | Devoluciones (`/devoluciones`, `DevolucionesSearchComponent`) | `POST /api/v1/Devoluciones/exportar` (`DevolucionesController.cs:40`) | `Devoluciones:Leer` | `devoluciones.xlsx` | No se pudo exportar las devoluciones. |
+| 4.24 | Catálogo de servicios (`/catalogo-servicios`, `CatalogoServiciosSearchComponent`) | `POST /api/v1/CatalogoServicios/exportar` (`CatalogoServiciosController.cs:59`) | `Servicios:Leer` | `servicios.xlsx` | Error al buscar servicios |
 
-Cada aviso es la clave `<scope>.search.search-error` (en Series fiscales `seriesFiscales.search.export-error`; en Ventas `pos.ventasSearch.searchError`) de `I18N/<scope>/es.json`. En las pantallas que usan `showServerError` (4.1, 4.2, 4.5, 4.6, 4.11, 4.13, 4.14) el aviso podría llevar referencia de seguimiento, pero como la respuesta es un `blob` el `traceId` nunca se lee y el efecto es el mismo que `showError`. Los archivos de descarga y avisos de la tabla se resolvieron leyendo cada `export-filename` y `search-error` en su `es.json`.
+Cada aviso es la clave `<scope>.search.search-error` (en Series fiscales `seriesFiscales.search.export-error`; en Ventas `pos.ventasSearch.searchError`; en Devoluciones `devoluciones.search.exportError`) de `I18N/<scope>/es.json`. En las pantallas que usan `showServerError` (4.1, 4.2, 4.5, 4.6, 4.11, 4.13, 4.14) el aviso podría llevar referencia de seguimiento, pero como la respuesta es un `blob` el `traceId` nunca se lee y el efecto es el mismo que `showError`. Los archivos de descarga y avisos de la tabla se resolvieron leyendo cada `export-filename` y `search-error` en su `es.json`.
 
-Ubicación en el código del SPA de cada `exportar()` (4.23 `devoluciones-search.component.ts:211-237` / `.html:267-273`; su aviso es `devoluciones.search.exportError`) (componente de búsqueda `SPA/pages/<carpeta>/<…>-search/<…>-search.component.ts`) y de su botón (`….html`): 4.1 `:117-139` / `:119`; 4.2 `:113-137` / `:124`; 4.3 `:152-182` / `:192`; 4.4 `:130-161` / `:139`; 4.5 `:123-148` / `:141`; 4.6 `:117-139` / `:118`; 4.7 `:203-233` / `:215`; 4.8 `:117-139` / `:119`; 4.9 `:168-188` / `:204`; 4.10 `:177-207` / `:227`; 4.11 `:131-160` / `:185`; 4.12 `:161-176` / `:154`; 4.13 `:116-139` / `:129`; 4.14 `:129-154` / `:127`; 4.15 `:180-210` / `:212`; 4.16 `:130-155` / `:136`; 4.17 `:150-183` / `:168`; 4.18 `:127-153` / `:169`; 4.19 `:202-224` / `:237`; 4.20 `:114-140` / `:138`; 4.21 `:116-138` / `:113`; 4.22 `pos/search/ventas-search.component.ts:214-237` / `.html:227`.
+Ubicación en el código del SPA de cada `exportar()` (componente de búsqueda `SPA/pages/<carpeta>/<…>-search/<…>-search.component.ts`) y de su botón (`….html`): 4.1 `:131-153` / `:146`; 4.2 `:113-137` / `:124`; 4.3 `:166-196` / `:219`; 4.4 `:130-161` / `:148`; 4.5 `:137-162` / `:168`; 4.6 `:131-153` / `:145`; 4.7 `:217-247` / `:242`; 4.8 `:131-153` / `:146`; 4.9 `:182-202` / `:231`; 4.10 `:191-221` / `:254`; 4.11 `:145-174` / `:212`; 4.12 `:175-190` / `:181`; 4.13 `:130-153` / `:156`; 4.14 `:143-168` / `:154`; 4.15 `:193-223` / `:239`; 4.16 `:144-169` / `:163`; 4.17 `:164-197` / `:195`; 4.18 `:140-166` / `:196`; 4.19 `:216-238` / `:264`; 4.20 `:127-153` / `:165`; 4.21 `:130-152` / `:140`; 4.22 `pos/search/ventas-search.component.ts:214-237` / `.html:227`; 4.23 `devoluciones-search.component.ts:211-237` / `.html:267-273`; 4.24 `catalogo-servicios-search.component.ts:143-157` / `.html:130`.
 
 ### 4.1 Aseguradoras
 
@@ -864,7 +869,7 @@ La exportación **no incluye** concentración, fracción, registro sanitario ni 
 ### 4.7 Jerarquías de unidades
 
 - **Petición** (`JerarquiaUoMExportRequest`, `JerarquiasUoMController.cs:147`): `headers`, `productoNombre`, `unidadMayorNombre`, `unidadMenorNombre`, `multiplicadorMin`, `multiplicadorMax`. Servidor: `jerarquias-uom.xlsx` (`:109`).
-- **Filtros que respeta:** producto, unidad mayor, unidad menor y rango de multiplicador. El SPA solo envía el mínimo o el máximo si el deslizador se movió de su extremo (`jerarquias-search.component.ts:212-220`).
+- **Filtros que respeta:** producto, unidad mayor, unidad menor y rango de multiplicador. El SPA solo envía el mínimo o el máximo si el deslizador se movió de su extremo (`jerarquias-search.component.ts:226-234`).
 
 | # | Cabecera (scope `jerarquias`) | Dato | Formato |
 |---|---|---|---|
@@ -886,7 +891,7 @@ La exportación **no incluye** concentración, fracción, registro sanitario ni 
 
 - **Petición** (`LoteExportRequest`, `LotesInventarioController.cs:132`): `headers`, `dateFormat` (`[ExportDateFormat]`), `productoNombre`, `numeroLote`, `caducidadDesde`, `caducidadHasta`, `fabricacionDesde`, `fabricacionHasta`. Servidor: `lotes.xlsx` (`:128`).
 - **Filtros que respeta:** producto, número de lote y los rangos de caducidad y de fabricación; el SPA envía las fechas como medianoche local con su desfase horario (`toLocalMidnightIso`, `SPA/shared/utils/date-only.util.ts:40-47`). La consulta toma «hasta» como inclusivo (`GetLotesQueryHandler.cs:46,57`).
-- **`dateFormat` que envía el SPA:** `dd/MM/yyyy` si el idioma es `es`, `MM/dd/yyyy` si no (`lotes-search.component.ts:176`).
+- **`dateFormat` que envía el SPA:** `dd/MM/yyyy` si el idioma es `es`, `MM/dd/yyyy` si no (`lotes-search.component.ts:190`).
 
 | # | Cabecera (scope `lotes`) | Dato | Formato |
 |---|---|---|---|
@@ -912,7 +917,7 @@ Las fechas son `DateTimeOffset`; `ToString(formato)` imprime el día del propio 
 ### 4.11 Pacientes
 
 - **Petición** (`PacienteExportRequest`, `PacientesController.cs:134`): `headers`, `dateFormat`, `tipoDocumento`, `docIdentidadGub`, `nombreApellidos`, `fechaNacimientoDesde`, `fechaNacimientoHasta` (el SPA las envía como `yyyy-MM-dd`, `toDateOnly`). Servidor: `pacientes.xlsx` (`:94`).
-- **`dateFormat`:** `dd/MM/yyyy` (idioma `es`) o `MM/dd/yyyy` (otro idioma) (`pacientes-search.component.ts:141`).
+- **`dateFormat`:** `dd/MM/yyyy` (idioma `es`) o `MM/dd/yyyy` (otro idioma) (`pacientes-search.component.ts:155`).
 
 | # | Cabecera (scope `pacientes`) | Dato | Formato |
 |---|---|---|---|
@@ -927,7 +932,7 @@ Observación (lectura de código, no probado por API): `FechaNacimiento` es un `
 ### 4.12 Presentaciones de venta
 
 - **Petición** (`PresentacionVentaExportRequest`, `PresentacionesVentaController.cs:92`): `headers`, `productoNombre`, `descripcion`. Servidor: `presentaciones-venta.xlsx` (`:88`).
-- **Hallazgo de filtros:** el SPA arma `{ productoId, productoNombre, descripcion }` (`presentaciones-venta-search.component.ts:104-110`) y cuando se eligió un producto de la lista **pone `productoNombre` en `undefined`**; la petición de exportación **no tiene `productoId`**, de modo que el servidor lo descarta. Consecuencia por lectura de código: con un producto elegido del autocompletado, el Excel **no queda filtrado por ese producto** (solo por la descripción, si se escribió). No verificado en ejecución.
+- **Hallazgo de filtros:** el SPA arma `{ productoId, productoNombre, descripcion }` (`presentaciones-venta-search.component.ts:109-116`) y cuando se eligió un producto de la lista **pone `productoNombre` en `undefined`**; la petición de exportación **no tiene `productoId`**, de modo que el servidor lo descarta. Consecuencia por lectura de código: con un producto elegido del autocompletado, el Excel **no queda filtrado por ese producto** (solo por la descripción, si se escribió). No verificado en ejecución.
 
 | # | Cabecera (scope `presentacionesVenta`) | Dato | Formato |
 |---|---|---|---|
@@ -948,7 +953,7 @@ Observación (lectura de código, no probado por API): `FechaNacimiento` es un `
 
 ### 4.14 Proveedores
 
-- **Petición** (`ProveedorExportRequest`, `ProveedoresController.cs:146`): `headers`, `razonSocial`, `taxId`, `tasaCumplimientoDesde`, `tasaCumplimientoHasta`. Servidor: `proveedores.xlsx` (`:106`). El SPA envía el rango de tasa solo si el deslizador se movió de su extremo (`proveedores-search.component.ts:140-141`).
+- **Petición** (`ProveedorExportRequest`, `ProveedoresController.cs:146`): `headers`, `razonSocial`, `taxId`, `tasaCumplimientoDesde`, `tasaCumplimientoHasta`. Servidor: `proveedores.xlsx` (`:106`). El SPA envía el rango de tasa solo si el deslizador se movió de su extremo (`proveedores-search.component.ts:154-155`).
 
 | # | Cabecera (scope `proveedores`) | Dato | Formato |
 |---|---|---|---|
@@ -961,7 +966,7 @@ La exportación no incluye términos financieros ni calificación ESG.
 ### 4.15 Recetas médicas
 
 - **Petición** (`RecetaExportRequest`, `RecetasController.cs:113`): `headers`, `dateFormat`, `clienteId`, `medicoId`, `fechaInicio`, `fechaFin`. Servidor: `recetas-medicas.xlsx` (`:109`). La consulta se invoca con página 1 y tamaño 10 000 (`:86-88`).
-- **Filtros que respeta:** paciente elegido, médico elegido y rango de fechas de expedición (las fechas del selector se envían con `toISOString()`, `recetas-search.component.ts:197-198`). `dateFormat`: `dd/MM/yyyy` (idioma `es`) o `MM/dd/yyyy`.
+- **Filtros que respeta:** paciente elegido, médico elegido y rango de fechas de expedición (las fechas del selector se envían con `toISOString()`, `recetas-search.component.ts:210-211`). `dateFormat`: `dd/MM/yyyy` (idioma `es`) o `MM/dd/yyyy` (`:203`).
 
 | # | Cabecera (scope `recetasMedicas`) | Dato | Formato |
 |---|---|---|---|
@@ -975,7 +980,7 @@ Igual que en Pacientes, `FechaExpedicion` es `DateOnly` (`APP/Recetas/Queries/Ge
 
 ### 4.16 Roles
 
-- **Petición** (`RolExportRequest`, `RolesController.cs:233`): `headers`, `nombreRol`, `descripcion`, `nivelJerarquiaDesde`, `nivelJerarquiaHasta`. Servidor: `roles.xlsx` (`:190`). Regla `RN-ROL-023`. El SPA envía el rango de nivel solo si el deslizador se movió (`roles-search.component.ts:141-142`).
+- **Petición** (`RolExportRequest`, `RolesController.cs:233`): `headers`, `nombreRol`, `descripcion`, `nivelJerarquiaDesde`, `nivelJerarquiaHasta`. Servidor: `roles.xlsx` (`:190`). Regla `RN-ROL-023`. El SPA envía el rango de nivel solo si el deslizador se movió (`roles-search.component.ts:155-156`).
 
 | # | Cabecera (scope `roles`) | Dato | Formato |
 |---|---|---|---|
@@ -986,8 +991,8 @@ Igual que en Pacientes, `FechaExpedicion` es `DateOnly` (`APP/Recetas/Queries/Ge
 ### 4.17 Series fiscales
 
 - **Petición** (`SerieFiscalExportRequest`, `SeriesFiscalesController.cs:96`): `headers`, `dateFormat`, `tipoLabels` y `estadoLabels` (diccionarios obligatorios), `sucursalId`, `tipoComprobante`, `estadoSerie`, `prefijoSerie`. Servidor: `series-fiscales.xlsx` (`:92`). Regla `RN-SER-014`.
-- **Filtros que respeta:** sucursal, tipo de comprobante, estado y prefijo (el SPA lo recorta y pasa a mayúsculas, `series-fiscales-search.component.ts:94-101`).
-- **Etiquetas traducidas que manda el SPA** (`:152-155`): tipos `Boleta` = «Boleta», `Factura` = «Factura», `NotaCredito` = «Nota de Crédito», `Proforma` = «Proforma»; estados `Activa` = «Activa», `Inactiva` = «Inactiva» (`I18N/series-fiscales/es.json`). Un tipo que no esté en el diccionario (`Ticket`, `NotaDebito`) sale con su nombre interno (`GetValueOrDefault`, `:84`).
+- **Filtros que respeta:** sucursal, tipo de comprobante, estado y prefijo (el SPA lo recorta y pasa a mayúsculas, `series-fiscales-search.component.ts:99-107`).
+- **Etiquetas traducidas que manda el SPA** (`:166-169`): tipos `Boleta` = «Boleta», `Factura` = «Factura», `NotaCredito` = «Nota de Crédito», `Proforma` = «Proforma»; estados `Activa` = «Activa», `Inactiva` = «Inactiva» (`I18N/series-fiscales/es.json`). Un tipo que no esté en el diccionario (`Ticket`, `NotaDebito`) sale con su nombre interno (`GetValueOrDefault`, `:84`).
 
 | # | Cabecera (scope `seriesFiscales`) | Dato | Formato |
 |---|---|---|---|
@@ -998,13 +1003,13 @@ Igual que en Pacientes, `FechaExpedicion` es `DateOnly` (`APP/Recetas/Queries/Ge
 | 5 | Estado (`table.estadoSerie`) | `EstadoSerie` | texto traducido con `estadoLabels` |
 | 6 | Fecha de Creación (`table.createdAt`) | `CreatedAt` | texto con `dateFormat` (`DateTimeOffset`, sin conversión de zona; `:88`) |
 
-El aviso de error de esta pantalla es el único específico de exportación: `seriesFiscales.search.export-error`.
+El aviso de error de esta pantalla es específico de exportación: `seriesFiscales.search.export-error`.
 
 ### 4.18 Sesiones de caja (`POST /api/v1/POS/sesiones/exportar`)
 
 - **Petición** (`SesionCajaExportRequest`, `POSController.cs:80`): `headers`, `dateFormat`, `sucursalId`, `estadoSesion`, `fechaInicio`, `fechaFin`. Servidor: `sesiones-caja.xlsx` (`:76`). Es la única exportación cuya ruta no empieza por el controlador del módulo (`POS/sesiones/exportar`).
-- **Filtros que respeta:** estado de la sesión y rango de fechas de apertura (inicio al comienzo del día local y fin al último instante del día local, `toLocalDayStartIso`/`toLocalDayEndIso`, `sesiones-search.component.ts:68-75`). El servidor admite `sucursalId`, pero **la pantalla no tiene ese filtro y no lo envía** (el formulario solo tiene estado, fecha inicio y fecha fin, `:42-46`).
-- **`dateFormat`:** el único que incluye hora: `dd/MM/yyyy HH:mm` (idioma `es`) o `MM/dd/yyyy HH:mm` (`:140`). La hora sale **en UTC** (§2.8).
+- **Filtros que respeta:** estado de la sesión y rango de fechas de apertura (inicio al comienzo del día local y fin al último instante del día local, `toLocalDayStartIso`/`toLocalDayEndIso`, `sesiones-search.component.ts:72-79`). El servidor admite `sucursalId`, pero **la pantalla no tiene ese filtro y no lo envía** (el formulario solo tiene estado, fecha inicio y fecha fin, `:45-49`).
+- **`dateFormat`:** el único que incluye hora: `dd/MM/yyyy HH:mm` (idioma `es`) o `MM/dd/yyyy HH:mm` (`:153`). La hora sale **en UTC** (§2.8).
 
 | # | Cabecera (scope `sesionesCaja`) | Dato | Formato |
 |---|---|---|---|
@@ -1021,7 +1026,7 @@ El aviso de error de esta pantalla es el único específico de exportación: `se
 ### 4.19 Stock por sucursal
 
 - **Petición** (`StockPorSucursalExportRequest`, `StockPorSucursalController.cs:81`): `headers`, `dateFormat`, `sucursalNombre`, `productoNombre`, `numeroLote`, `caducidadDesde`, `caducidadHasta`, `cantidadMin`, `cantidadMax`, `soloConStock` (por defecto `true`). Servidor: `stock-por-sucursal.xlsx` (`:75`).
-- **Filtros que respeta:** todos los anteriores; el SPA envía `soloConStock = true` si el control no tiene valor (`stock-search.component.ts:150`) y las fechas con `toLocalMidnightIso`. `dateFormat`: `dd/MM/yyyy` (idioma `es`) o `MM/dd/yyyy` (`:211`).
+- **Filtros que respeta:** todos los anteriores; el SPA envía `soloConStock = true` si el control no tiene valor (`stock-search.component.ts:155`) y las fechas con `toLocalMidnightIso`. `dateFormat`: `dd/MM/yyyy` (idioma `es`) o `MM/dd/yyyy` (`:225`).
 
 | # | Cabecera (scope `stockPorSucursal`) | Dato | Formato |
 |---|---|---|---|
@@ -1060,7 +1065,7 @@ El aviso de error es «Error al consultar el stock» (`stockPorSucursal.search.s
 
 | # | Cabecera (scope `pos`) | Dato | Formato |
 |---|---|---|---|
-| 1 | Código de Venta (`ventasTable.colCodigo`) | `CodigoVenta` | texto: `<serie>-<correlativo de 8 dígitos>` del comprobante, o los 8 primeros caracteres del identificador en mayúsculas si no hay comprobante (`APP/Ventas/Queries/GetVentas/GetVentasQueryHandler.cs:81-84`) |
+| 1 | Código de Venta (`ventasTable.colCodigo`) | `CodigoVenta` | texto: `<serie>-<correlativo de 8 dígitos>` del comprobante, o los 8 primeros caracteres del identificador en mayúsculas si no hay comprobante (`APP/Ventas/Queries/GetVentas/GetVentasQueryHandler.cs:80-84`) |
 | 2 | Fecha (`ventasTable.colFecha`) | `FechaHora` | texto con `dateFormat`; sin hora; **fecha UTC** (la consulta usa `FechaHoraUtc`) |
 | 3 | Cliente (`ventasTable.colCliente`) | `ClienteNombre` | texto; «Público General» si la venta no tiene cliente |
 | 4 | Empleado (`ventasTable.colEmpleado`) | `EmpleadoNombre` | texto; «N/A» si no hay empleado |
@@ -1093,6 +1098,20 @@ Ficha agregada en la versión 1.3 (`0678e40`, `37048ea`); ejemplo de uso y error
 
 No exporta las líneas devueltas ni el destino. **No verificado:** el contenido real del archivo (no se descargó) y cómo escribe el generador las celdas nulas (lectura de código).
 
+### 4.24 Catálogo de servicios
+
+Ficha agregada en la versión 1.5 (`736de09`, `2791cb9`).
+
+- **Petición** (`ServicioCatalogoExportRequest`, `CatalogoServiciosController.cs:90-94`): `headers` (`[ExportHeaders]`), `nombre`, `precioMin`, `precioMax`. Servidor y SPA (`catalogoServicios.search.export-filename`, `I18N/catalogo-servicios/es.json:15`): `servicios.xlsx` (`CatalogoServiciosController.cs:86`; hoja `"Data"`, generada por `ExcelTemplateGenerator.GenerateReport`, `:85`).
+- **Filtros que respeta:** nombre (contiene, `GetServiciosCatalogoQueryHandler.cs:15-18`) y rango de precio (`PrecioMin` y `PrecioMax` inclusivos, `:20-28`), ordenados por `Nombre` y luego `Id` (`:31`). Invoca `GetServiciosCatalogoQuery` con `PageSize = PaginationLimits.MaxPageSize` (`10 000`, `CatalogoServiciosController.cs:62-68`) y rechaza con 400 `Export.TooManyRows` si `ExceedsExportLimit()` (`:74-77`). El SPA solo envía `precioMin` o `precioMax` si el deslizador se movió de sus extremos `0` y `200` (`catalogo-servicios-search.component.ts:39-40,91-98`) e invoca `POST /api/v1/catalogoservicios/exportar` desde `SPA/pages/catalogo-servicios/services/servicio-catalogo.service.ts:41-43`.
+
+| # | Cabecera (scope `catalogo-servicios`, prefijo `catalogoServicios`) | Dato | Formato |
+|---|---|---|---|
+| 1 | Servicio (`fields.nombre`) | `Nombre` | texto (`CatalogoServiciosController.cs:81`) |
+| 2 | Precio (`fields.precio`) | `Precio` | número decimal (`decimal` convertido a `double`, `:82`) |
+
+La exportación no incluye las banderas `AplicaMedicamento` ni `RegistraResultado` aunque forman parte de `ServicioCatalogoDto` (`APP/CatalogoServicios/Common/ServicioCatalogoDto.cs:3`). Aviso en caso de fallo: «Error al buscar servicios» (`catalogoServicios.search.search-error`, `catalogo-servicios-search.component.ts:154`).
+
 ---
 
 ## 5. Tabla resumen por módulo
@@ -1101,8 +1120,9 @@ No exporta las líneas devueltas ni el destino. **No verificado:** el contenido 
 
 | Módulo | Carga masiva | Exportación | Límite de tamaño de la carga | Clave de duplicado |
 |---|---|---|---|---|
-| Aseguradoras | Sí (3.1) | Sí (4.1) | **Sin `RequestSizeLimit`** (valores por defecto del framework); sin validador de filas | `CodigoIdentificadorNacional` (el guardado no omite duplicados: falla todo con 409 `Db.Duplicado`) |
+| Aseguradoras | Sí (3.1) | Sí (4.1) | **Sin `RequestSizeLimit`** (valores por defecto del framework); sin validador de filas | `CodigoIdentificadorNacional` (vista previa y guardado omiten duplicados) |
 | Catálogo DIGEMID | Sí (3.2) | Sí (4.2) | 5 MB | `CodProd` |
+| Catálogo de servicios | No | Sí (4.24) | — | — |
 | Empleados | No | Sí (4.3) | — | — |
 | Empresas | No | Sí (4.4) | — | — |
 | Formulaciones clínicas | No | Sí (4.5) | — | — |
@@ -1114,7 +1134,7 @@ No exporta las líneas devueltas ni el destino. **No verificado:** el contenido 
 | Pacientes | Sí (3.7) | Sí (4.11) | 5 MB | `DocIdentidadGub` |
 | Presentaciones de venta | No | Sí (4.12) | — | — |
 | Profesionales de salud | Sí (3.8) | Sí (4.13) | 5 MB | `NumeroRegistro` |
-| Proveedores | Sí (3.9) | Sí (4.14) | 5 MB | Vista previa: `TaxId`; guardado: `TaxId` o `RazonSocial` |
+| Proveedores | Sí (3.9) | Sí (4.14) | 5 MB | Vista previa: `TaxId` (RUC de 11 dígitos); guardado: `TaxId` o `RazonSocial` |
 | Recetas médicas | No | Sí (4.15) | — | — |
 | Roles | Sí (3.10) | Sí (4.16) | 5 MB | `NombreRol` |
 | Series fiscales | No | Sí (4.17) | — | — |
@@ -1124,15 +1144,14 @@ No exporta las líneas devueltas ni el destino. **No verificado:** el contenido 
 | Unidades de medida | Sí (3.12) | Sí (4.21) | 5 MB | `Codigo` |
 | Ventas | No | Sí (4.22) | — | — |
 | Devoluciones | No | Sí (4.23) | — | — |
-| Carpetas `Importar*` vacías (Empleados, Inventario, Servicios y otras 7) | **Sin implementación ni endpoint** | — | — | — |
 
-Totales: 12 módulos con carga masiva, 23 exportaciones.
+Totales: 12 módulos con carga masiva, 24 exportaciones.
 
 ---
 
 ## 6. Pendientes y «No verificado»
 
-**En curso (sin commitear):** ninguno. `git status --short` en `sofia-apis` y `sofia-web-spa` no mostró cambios al escribir este documento (commits `43f5529` y `eeffbb6`).
+**En curso (sin commitear):** ninguno. Todo se verificó sobre `sofia-apis` `736de09` y `sofia-web-spa` `2791cb9`.
 
 **No verificado**
 
@@ -1141,26 +1160,24 @@ Totales: 12 módulos con carga masiva, 23 exportaciones.
 3. Valor por defecto de Kestrel para los endpoints de Aseguradoras sin `[RequestSizeLimit]` (viene de la documentación del framework, no del repo).
 4. Encabezado `fields.tipoDocumento` de Pacientes sin traducir en la vista previa: deducido del código de Transloco, no visto en pantalla (3.7).
 5. Conversión de números de la vista previa de Proveedores al guardar (separadores de miles, notación exponencial) y resultado exacto de «0,5» en Jerarquías (3.4, 3.9).
-6. Filtro de Presentaciones por producto en la exportación (4.12) y fechas UTC en Ventas y Sesiones (4.18, 4.22): inferencias por lectura de código, no probadas con datos.
+6. Filtro de Presentaciones por producto en la exportación (4.12) y fechas UTC en Ventas, Devoluciones y Sesiones (4.18, 4.22, 4.23): inferencias por lectura de código, no probadas con datos.
 7. Formato con `HH:mm` enviado por API directa a Pacientes y Recetas (`DateOnly`): lectura de código, no probado (4.11, 4.15).
 8. Celdas combinadas, filas ocultas y fórmulas en el Excel subido.
 
 **Hallazgos para el orquestador (confirmados en el código actual)**
 
-- Aseguradoras: sin validador de carga masiva, sin `RequestSizeLimit`, sin omisión de duplicados (409 `Db.Duplicado` y no se guarda nada), preview sin nombre de archivo y mensaje `max-length` del nombre con 200 en vez de 150, y exportación sin `[ExportHeaders]`.
+- Aseguradoras: sin validador de carga masiva, sin `RequestSizeLimit`, preview sin nombre de archivo y exportación sin `[ExportHeaders]`. (En esta versión ya se corrigieron el parámetro `max = 150` en la vista previa y la omisión de códigos duplicados en `CargaMasivaSegurosCommandHandler.cs`.)
 - Vistas previas que dan por válido lo que el guardado omite o rechaza: Ingredientes (DCI), Jerarquías (duplicados y conflictos), Laboratorios (código), Proveedores (razón social), DIGEMID (longitudes), Roles (descripción > 255), Jerarquías (longitudes y multiplicador > 30 caracteres).
-- `carga-masiva.validation.invalid-digits` existe y el backend nunca la emite.
 - Los `{{field}}` de los errores de fila muestran la clave interna (`nombreRol`), no la etiqueta.
 - Nadie en el SPA traduce `Export.TooManyRows`; ninguna exportación muestra la causa.
 - `negocio/reglas/catalogos` `RN-UDM-014` cita etiquetas `unidadesMedida.fields.*` que ya no existen en el envoltorio (usa `fields.codigo` y `fields.descripcion`).
 - `negocio/reglas/administracion-y-seguridad` menciona `RN-IMP-001` a `011` en el encargo, pero el documento llega a `RN-IMP-017`.
-- Carpetas `Importar*` vacías en `SOFIA.Application` (10), sin código.
 
 ---
 
 ## 7. Tabla de cobertura
 
-Los 58 endpoints del inventario (`docs/_inventario/endpoints.csv`) y su apartado. Cada carga cubre sus tres endpoints (plantilla, previsualizar, carga-masiva) en la ficha indicada.
+Los 60 endpoints del inventario (`docs/_inventario/endpoints.csv`) y su apartado. Cada carga cubre sus tres endpoints (plantilla, previsualizar, carga-masiva) en la ficha indicada.
 
 | Endpoint | Apartado |
 |---|---|
@@ -1199,21 +1216,22 @@ Los 58 endpoints del inventario (`docs/_inventario/endpoints.csv`) y su apartado
 | `POST UnidadesMedida/exportar` | 4.21 |
 | `POST Ventas/exportar` | 4.22 |
 | `POST Devoluciones/exportar` | 4.23 |
-| Handlers de importación sin endpoint | §1: ninguno (10 carpetas `Importar*` vacías) |
+| `POST CatalogoServicios/exportar` | 4.24 |
+| Handlers de importación sin endpoint | §1: ninguno |
 
-Conteo: 36 endpoints de carga masiva + 23 de exportación = 59, todos cubiertos (el de devoluciones, escrito desde el código, aún no está en `endpoints.csv`). Mecánica común: §2.
+Conteo: 36 endpoints de carga masiva + 24 de exportación = 60, todos cubiertos en `endpoints.csv`. Mecánica común: §2.
 
 ---
 
 ## 8. Fuentes
 
-**Backend (`sofia-apis/src`):** `SOFIA.Infrastructure/Excel/ExcelReaderService.cs`, `ExcelTemplateGenerator.cs`; `SOFIA.Application/Common/Excel/*` (`ImportLimits`, `ImportNameLookup`, `ImportRowsRuleExtensions`, `PreviewResult`, `PreviewRowResult`, `ValidationError`, `ExcelRow`, `ExcelImportException`, `IExcelReaderService`); `SOFIA.Application/Common/Behaviors/` (`ValidationBehavior`, `TransactionBehavior`, `SanitizationBehavior`); `Common/Interfaces/ICommand.cs`; `Common/Models/PaginationLimits.cs`, `PaginatedList.cs`; los handlers, comandos, validadores y consultas `CargaMasiva*` y `PreviewImport*` de DIGEMID, IngredientesActivos, JerarquiasUoM, Laboratorios, Medicamentos, Pacientes, Profesionales, Proveedores, Security/Roles, Seguros, Sucursales y UnidadesMedida; `SOFIA.Application/JerarquiasUoM/Common/JerarquiaConversionResolver.cs`; consultas de listado de Ventas, POS, Recetas, Inventarios, SeriesFiscales; `SOFIA.Domain/Entities` (`AseguradoraMedica`, `DigemidCatalogoProducto`, `IngredienteActivo`, `JerarquiaUoM`, `Laboratorio`, `Medicamento`, `PacienteCliente`, `ProfesionalSalud`, `ProveedorDistribuidor`, `Rol`, `Sucursal`, `UnidadMedida`, `LoteInventario`, `Empresa`), `Enums/` (`TipoDocumentoIdentidad`, `CondicionVenta`, `EstadoSesion`, `EstadoVenta`, `TipoComprobante`); `SOFIA.API/Controllers/` (los 22 controladores con rutas de plantilla, previsualización, carga masiva o exportación), `Extensions/ExportExtensions.cs`, `ResultExtensions.cs`, `Infrastructure/ExportHeadersAttribute.cs`, `ExportDateFormatAttribute.cs`, `ExportLabelAttribute.cs`, `GlobalExceptionHandler.cs`; `SOFIA.Infrastructure/Persistence/ApplicationDbContext.cs`; `SOFIA.IntegrationTests/Excel/ExcelReaderServiceTests.cs`, `Api/ExportRequestValidationIntegrationTests.cs`.
+**Backend (`sofia-apis/src`):** `SOFIA.Infrastructure/Excel/ExcelReaderService.cs`, `ExcelTemplateGenerator.cs`; `SOFIA.Application/Common/Excel/*` (`ImportLimits`, `ImportNameLookup`, `ImportRowsRuleExtensions`, `PreviewResult`, `PreviewRowResult`, `ValidationError`, `ExcelRow`, `ExcelImportException`, `IExcelReaderService`); `SOFIA.Application/Common/Behaviors/` (`ValidationBehavior`, `TransactionBehavior`, `SanitizationBehavior`); `Common/Interfaces/ICommand.cs`; `Common/Models/PaginationLimits.cs`, `PaginatedList.cs`; los handlers, comandos, validadores y consultas `CargaMasiva*` y `PreviewImport*` de DIGEMID, IngredientesActivos, JerarquiasUoM, Laboratorios, Medicamentos, Pacientes, Profesionales, Proveedores, Security/Roles, Seguros, Sucursales y UnidadesMedida; `SOFIA.Application/Seguros/Common/AseguradoraDuplicateChecker.cs`, `SOFIA.Application/Proveedores/Common/ProveedorDuplicateChecker.cs`, `SOFIA.Application/JerarquiasUoM/Common/JerarquiaConversionResolver.cs`; consultas de listado de CatalogoServicios (`GetServiciosCatalogoQuery`, `GetServiciosCatalogoQueryHandler`, `ServicioCatalogoDto`), Ventas, Devoluciones, POS, Recetas, Inventarios, SeriesFiscales; `SOFIA.Domain/Entities` (`AseguradoraMedica`, `DigemidCatalogoProducto`, `IngredienteActivo`, `JerarquiaUoM`, `Laboratorio`, `Medicamento`, `PacienteCliente`, `ProfesionalSalud`, `ProveedorDistribuidor`, `Rol`, `ServicioCatalogo`, `Sucursal`, `UnidadMedida`, `LoteInventario`, `Empresa`), `ValueObjects/Ruc.cs`, `Enums/` (`TipoDocumentoIdentidad`, `CondicionVenta`, `EstadoSesion`, `EstadoVenta`, `TipoComprobante`); `SOFIA.API/Controllers/` (los 24 controladores con rutas de plantilla, previsualización, carga masiva o exportación, incluidos `DevolucionesController.cs` y `CatalogoServiciosController.cs`), `Extensions/ExportExtensions.cs`, `ResultExtensions.cs`, `Infrastructure/ExportHeadersAttribute.cs`, `ExportDateFormatAttribute.cs`, `ExportLabelAttribute.cs`, `GlobalExceptionHandler.cs`; `SOFIA.Infrastructure/Persistence/ApplicationDbContext.cs`; `SOFIA.IntegrationTests/Excel/ExcelReaderServiceTests.cs`, `Api/ExportRequestValidationIntegrationTests.cs`.
 
 **Scripts DbUp:** `0001_Initial_Schema.sql`, `0005_Empresa_MultiTenant.sql`, `0020_SoftDeleteAware_Uniques_And_Checks.sql`.
 
-**Frontend (`sofia-web-spa`):** `src/app/shared/components/carga-masiva-page/` (`.ts`, `.html`), `shared/models/carga-masiva.model.ts`, `shared/utils/date-only.util.ts`, `core/services/shared/error-notifier.service.ts`, `core/auth/route-permissions.ts`, `app.config.ts`, `core/transloco/transloco-loader.ts`, los 12 componentes `*-carga-masiva`, los 22 componentes `*-search` (y sus `.html`) y sus servicios `exportar`; `node_modules/@jsverse/transloco/fesm2022/jsverse-transloco.mjs` (resolución de scopes).
+**Frontend (`sofia-web-spa`):** `src/app/shared/components/carga-masiva-page/` (`.ts`, `.html`), `shared/models/carga-masiva.model.ts`, `shared/utils/date-only.util.ts`, `core/services/shared/error-notifier.service.ts`, `core/auth/route-permissions.ts`, `app.config.ts`, `core/transloco/transloco-loader.ts`, los 12 componentes `*-carga-masiva`, los 24 componentes `*-search` (y sus `.html`, incluidos `devoluciones-search` y `catalogo-servicios-search`) y sus servicios `exportar` (incluido `servicio-catalogo.service.ts`).
 
-**Textos:** `public/i18n/es.json` (bloques `carga-masiva`, `fields`, `breadcrumbs`, `actions`, `generic-labels`) y los `es.json` de los scopes aseguradoras, digemidCatalogo, empleados, empresa, formulacionesClinicas, ingredientesActivos, jerarquias, laboratorios, lotes, medicamentos, pacientes, pos, presentaciones-venta, profesionalesSalud, proveedores, recetas-medicas, roles, series-fiscales, sesiones-caja, stock-por-sucursal, sucursales y unidadesMedida.
+**Textos:** `public/i18n/es.json` (bloques `carga-masiva`, `fields`, `breadcrumbs`, `actions`, `generic-labels`) y los `es.json` de los scopes aseguradoras, catalogo-servicios, devoluciones, digemidCatalogo, empleados, empresa, formulacionesClinicas, ingredientesActivos, jerarquias, laboratorios, lotes, medicamentos, pacientes, pos, presentaciones-venta, profesionalesSalud, proveedores, recetas-medicas, roles, series-fiscales, sesiones-caja, stock-por-sucursal, sucursales y unidadesMedida.
 
 **Otros:** `docs/_inventario/endpoints.csv`, `rutas-spa.csv`; `ClosedXML.xml` del paquete NuGet 0.104.2 (documentación de `GetString`); documentos [`negocio/reglas/administracion-y-seguridad`](../negocio/reglas/administracion-y-seguridad.md), [`negocio/reglas/catalogos`](../negocio/reglas/catalogos.md) y [`producto/pantallas/acceso-layout-y-compartidos`](../producto/pantallas/acceso-layout-y-compartidos.md).
 
