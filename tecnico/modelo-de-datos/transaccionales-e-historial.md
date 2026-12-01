@@ -3,23 +3,38 @@
 | | |
 |---|---|
 | **Sistema** | SOFIA — Sistema Optimizado Farmacéutico con Inteligencia Artificial |
-| **Versión del documento** | 1.4 |
-| **Fecha** | 2026-11-21 |
-| **Backend** | `sofia-apis`, rama `main`, commit `6f6b837` (versión 1.2: revisión contra el código y alta del script `0029` en el historial; las 23 tablas de esta Parte B no cambiaron respecto de `43f5529`) |
-| **Frontend** | `sofia-web-spa`, rama `main`, commit `37048ea` (v1.3: solo la mención de las pantallas de devoluciones) |
-| **Método** | Lectura de código: scripts DbUp `0001`–`0029` leídos completos y en orden (fuente de verdad), contrastados con las configuraciones de EF Core y las entidades de dominio; historial de commits con `git log` de solo lectura. No se consultó la base de datos ni la API. |
+| **Versión del documento** | 1.5 |
+| **Fecha** | 2026-11-30 |
+| **Backend** | `sofia-apis`, rama `main`, commit `736de09` |
+| **Frontend** | `sofia-web-spa`, rama `main`, commit `2791cb9` |
+| **Método** | Lectura de código: scripts DbUp `0001`–`0033` leídos completos y en orden (fuente de verdad), contrastados con las configuraciones de EF Core y las entidades de dominio; historial de commits con `git log` de solo lectura. No se consultó la base de datos ni la API. |
+
+## Historial de cambios
+
+### Versión 1.5 (2026-11-30)
+
+Reconciliación con `sofia-apis` `736de09` y `sofia-web-spa` `2791cb9`: avisos de vencimiento de suscripción (`0030`), catálogo de servicios (`0031`), citas de servicios (`0032`) y atención y cobro de servicios en el punto de venta (`0033`).
+
+| Apartado | Decía | Dice ahora | Commit |
+|---|---|---|---|
+| 1, 2, 11, 13, 15 y 16 (alcance y conteos) | 23 tablas en esta Parte B (51 en total con las 28 de la Parte A) y 29 scripts DbUp (`0001`–`0029`). | **25 tablas** en esta Parte B (**55 en total**: 30 en la Parte A + 25 en esta Parte B) y **33 scripts DbUp** (`0001`–`0033`). | `21d06c8`, `736de09` |
+| 6.2 `Ventas_Cabecera` y 6.6 `Ventas_Servicios` (nuevo) | `Ventas_Cabecera` solo tenía líneas de producto (`Ventas_Detalle`); `Ventas_Servicios` no existía. | Se documenta `Ventas_Servicios` (`0033:18-38`, entidad `VentaServicio`, 13 columnas, 3 FKs, 1 `CHECK`, 1 índice) y el impacto en `Venta` (`Ent/Venta.cs:10,37-39,60-63,158-162,170`): una venta puede cobrar productos, servicios o ambos, y los servicios cobrados no admiten devolución. Nota de verificación: `0033_Servicios_Atencion.sql` no agrega columnas ni índices a `Ventas_Cabecera`; los datos de la atención viven en `Servicios_Citas` y el vínculo de cobro en `Ventas_Servicios`. | `736de09` |
+| 9 y 9.6 `Servicios_Citas` (nuevo) | Ningún módulo de la sección 9 tenía pantalla; solo existían `Servicios_Agenda` y `Servicios_Clinicos_Inmunizacion`. | Se documenta `Servicios_Citas` (`0032:2-24` y `0033:2-15`, entidad `CitaServicio`, 23 columnas, 2 FKs, 1 índice filtrado), usada por las pantallas `/citas`, `/citas/nueva`, `/citas/:id`, `/citas/atender` y `/citas/:id/atender` (`2791cb9`). `Servicios_Agenda` y `Servicios_Clinicos_Inmunizacion` siguen sin pantalla. | `736de09`, `2791cb9` |
+| 10.3 y 10.5 (diagramas ER) | Sin `Ventas_Servicios`, `Servicios_Citas` ni `Servicios_Catalogo`. | Se incorporan `Ventas_Servicios`, `Servicios_Citas` y su relación con `Ventas_Cabecera`, `Pacientes_Clientes` y `Servicios_Catalogo`. | `736de09` |
+| 12 (discrepancias) y citas `DbContext:n` | Citas a `ConfigureConventions` en `DbContext:70-77`; discrepancias sobre 23 tablas. | Citas actualizadas a `DbContext:74-81` (5 `DbSet` nuevos en `DbContext:65-69`) y discrepancias ampliadas a `Servicios_Citas` y `Ventas_Servicios` (D-02, D-04, D-05, D-06, D-07). | `21d06c8`, `736de09` |
+| 13 (historial de scripts) y 15 (contraste con CSV) | 29 scripts (`0001`–`0029`); `tablas.csv` y `scripts-dbup.csv` desfasados. | 33 scripts (`0001`–`0033`), incluyendo `0030` (21 líneas), `0031` (22 líneas), `0032` (24 líneas) y `0033` (38 líneas); `tablas.csv` (55 tablas) y `scripts-dbup.csv` (33 scripts, con `0007` en 11 líneas) coinciden con el código. | `21d06c8`, `736de09` |
 
 ## 1. Alcance y forma de lectura
 
-Este documento es la Parte B del diccionario de datos. Cubre las **23 tablas transaccionales** (inventario y transferencias, cuarentena y actas DIGEMID, recetas, caja, ventas, SUNAT, devoluciones, delivery, magistrales y servicios) y el **historial de los 29 scripts DbUp**. Las otras 28 tablas (maestros y seguridad) están en [tecnico/modelo-de-datos/maestros-y-seguridad.md](maestros-y-seguridad.md).
+Este documento es la Parte B del diccionario de datos. Cubre las **25 tablas transaccionales** (inventario y transferencias, cuarentena y actas DIGEMID, recetas, caja, ventas, SUNAT, devoluciones, delivery, magistrales y servicios) y el **historial de los 33 scripts DbUp** (`0001` a `0033`). Las otras **30 tablas** (maestros, seguridad y plataforma, para un total de **55 tablas**) están en [tecnico/modelo-de-datos/maestros-y-seguridad.md](maestros-y-seguridad.md).
 
-El esquema descrito es el **estado final tras aplicar los scripts `0001` a `0029`**. El `0029` (`Es_Admin_Plataforma` y `Plataforma_Configuracion_Pago`) solo toca tablas de la Parte A. Commits verificados con `git log -1 --format=%h`: `sofia-apis` `6f6b837` y `sofia-web-spa` `558ad35`; todo se leyó del commit con `git archive`/`git show`, así que nada de este documento depende de archivos sin commitear.
+El esquema descrito es el **estado final tras aplicar los scripts `0001` a `0033`**. Los scripts `0029` (`Es_Admin_Plataforma` y `Plataforma_Configuracion_Pago`), `0030` (`Plataforma_Avisos_Enviados`) y `0031` (`Servicios_Catalogo`) crean y modifican tablas de la Parte A; los scripts `0032` (`Servicios_Citas`) y `0033` (columnas de atención en `Servicios_Citas` y tabla `Ventas_Servicios`) crean y modifican tablas de esta Parte B. Commits verificados: `sofia-apis` `736de09` y `sofia-web-spa` `2791cb9`.
 
 ### 1.1 Abreviaturas de las fuentes
 
 | Abreviatura | Ruta real |
 |---|---|
-| `0001:148` | `sofia-apis/src/SOFIA.DbUp/Scripts/0001_Initial_Schema.sql`, línea 148. Igual para `0002` … `0029` (nombres completos en la sección de Fuentes). |
+| `0001:148` | `sofia-apis/src/SOFIA.DbUp/Scripts/0001_Initial_Schema.sql`, línea 148. Igual para `0002` … `0033` (nombres completos en la sección de Fuentes). |
 | `Cfg/X.cs:n` | `sofia-apis/src/SOFIA.Infrastructure/Persistence/Configurations/X.cs`, línea n |
 | `Ent/X.cs:n` | `sofia-apis/src/SOFIA.Domain/Entities/X.cs`, línea n |
 | `DbContext:n` | `sofia-apis/src/SOFIA.Infrastructure/Persistence/ApplicationDbContext.cs`, línea n |
@@ -30,14 +45,14 @@ Igual que en la Parte A ([secciones 1.2 y 2](maestros-y-seguridad.md#12-cómo-le
 
 ## 2. Convenciones comunes (enlazadas a la Parte A)
 
-- Claves primarias `UNIQUEIDENTIFIER` con `DEFAULT NEWSEQUENTIALID()` y sin nombre en el script: [Parte A, 2.1](maestros-y-seguridad.md#21-claves-primarias). Las claves foráneas de estas tablas, salvo indicación, **no definen `ON DELETE`** (sin acción).
-- `TenantId`: [Parte A, 2.2](maestros-y-seguridad.md#22-multiempresa-columna-tenantid). Las 23 tablas de esta Parte B tenían `IsDeleted` cuando corrió el `0005`, así que **las 23 recibieron `TenantId UNIQUEIDENTIFIER NULL`** del SQL dinámico (`0005:59-75`), sin clave foránea y sin valor por defecto. Por eso `TenantId` no se repite en cada tabla de columnas: figura en la línea «Multiempresa, borrado lógico, auditoría, RowVersion» de cada una.
+- Claves primarias `UNIQUEIDENTIFIER` con `DEFAULT NEWSEQUENTIALID()`: [Parte A, 2.1](maestros-y-seguridad.md#21-claves-primarias). En las 23 tablas del `0001` la clave primaria no tiene nombre en el script; en `Servicios_Citas` (`PK_Servicios_Citas`, `0032:4`) y `Ventas_Servicios` (`PK_Ventas_Servicios`, `0033:20`) sí tiene nombre explícito. Las claves foráneas de estas tablas, salvo indicación, **no definen `ON DELETE`** (sin acción).
+- `TenantId`: [Parte A, 2.2](maestros-y-seguridad.md#22-multiempresa-columna-tenantid). Las 23 tablas del `0001` tenían `IsDeleted` cuando corrió el `0005`, así que recibieron `TenantId UNIQUEIDENTIFIER NULL` del SQL dinámico (`0005:59-75`), mientras que `Servicios_Citas` (`0032:11`) y `Ventas_Servicios` (`0033:25`) declaran `TenantId UNIQUEIDENTIFIER NULL` directamente en su `CREATE TABLE`, en todos los casos sin clave foránea y sin valor por defecto.
 - Borrado lógico y auditoría: [Parte A, 2.3](maestros-y-seguridad.md#23-borrado-lógico-y-auditoría). `RowVersion`: [Parte A, 2.4](maestros-y-seguridad.md#24-concurrencia-rowversion).
 - Unicidad por empresa y sensible al borrado lógico: [Parte A, 2.6](maestros-y-seguridad.md#26-unicidad-por-empresa-y-sensible-al-borrado-lógico).
 
 ### 2.1 Resumen por tabla
 
-`RowVersion` solo lo agrega el `0019` (`0019:2-16`). La única tabla de esta Parte B que se aparta del patrón de auditoría es `Servicios_Agenda` (ver su apartado).
+`RowVersion` solo lo agrega el `0019` (`0019:2-16`). La única tabla de esta Parte B que se aparta del patrón de 7 columnas de auditoría es `Servicios_Agenda` (ver su apartado); `Servicios_Citas` y `Ventas_Servicios` tienen las 7 columnas con `NVARCHAR(100)` en las tres de usuario y nombres explícitos en sus `DEFAULT` (`0032:12-18`, `0033:26-32`).
 
 | Tabla | `TenantId` | Borrado lógico | Auditoría | `RowVersion` |
 |---|---|---|---|---|
@@ -55,6 +70,7 @@ Igual que en la Parte A ([secciones 1.2 y 2](maestros-y-seguridad.md#12-cómo-le
 | `Ventas_Detalle` | Sí | Sí | Completa | No |
 | `Ventas_Pagos` | Sí | Sí | Completa | No |
 | `Ventas_Reclamos_Seguro` | Sí | Sí | Completa | No |
+| `Ventas_Servicios` | Sí | Sí | Completa (`NVARCHAR(100)`) | No |
 | `SUNAT_Series_Fiscales` | Sí | Sí | Completa | No |
 | `SUNAT_Comprobantes_Emitidos` | Sí | Sí | Completa | No |
 | `Devoluciones_Cabecera` | Sí | Sí | Completa | No |
@@ -64,16 +80,17 @@ Igual que en la Parte A ([secciones 1.2 y 2](maestros-y-seguridad.md#12-cómo-le
 | `Magistrales_Consumo_Insumos` | Sí | Sí | Completa | No |
 | `Servicios_Agenda` | Sí | Sí (solo `IsDeleted`) | Parcial: solo `CreatedAt` y `CreatedBy` (`0001:760-762`) | No |
 | `Servicios_Clinicos_Inmunizacion` | Sí | Sí | Completa | No |
+| `Servicios_Citas` | Sí | Sí | Completa (`NVARCHAR(100)`) | No |
 
-(Fuentes de la tabla: `0001` para cada `CREATE TABLE`, `0005:59-75`, `0019:2-16`.)
+(Fuentes de la tabla: `0001`, `0032` y `0033` para cada `CREATE TABLE`, `0005:59-75`, `0019:2-16`.)
 
 ### 2.2 Columnas de auditoría estándar de las tablas de esta Parte B
 
-Salvo `Servicios_Agenda`, las 22 tablas restantes declaran las siete columnas de la [sección 2.3 de la Parte A](maestros-y-seguridad.md#23-borrado-lógico-y-auditoría) con los tipos del `0001`: `CreatedAt DATETIMEOFFSET NOT NULL DEFAULT SYSDATETIMEOFFSET()`, `CreatedBy VARCHAR(100) NULL`, `LastModifiedAt DATETIMEOFFSET NULL`, `LastModifiedBy VARCHAR(100) NULL`, `IsDeleted BIT NOT NULL DEFAULT 0`, `DeletedAt DATETIMEOFFSET NULL`, `DeletedBy VARCHAR(100) NULL`. En las tablas de columnas de abajo se muestran como una sola fila «Auditoría estándar (7 columnas)» con el rango de líneas del script; en los conteos de la tabla de cobertura **sí se cuentan una por una** (7 columnas), más `TenantId` (agregada por el `0005`) y, donde corresponde, `RowVersion` (agregada por el `0019`).
+Salvo `Servicios_Agenda`, las 24 tablas restantes declaran las siete columnas de la [sección 2.3 de la Parte A](maestros-y-seguridad.md#23-borrado-lógico-y-auditoría): en las 22 del `0001` con `CreatedAt DATETIMEOFFSET NOT NULL DEFAULT SYSDATETIMEOFFSET()`, `CreatedBy VARCHAR(100) NULL`, `LastModifiedAt DATETIMEOFFSET NULL`, `LastModifiedBy VARCHAR(100) NULL`, `IsDeleted BIT NOT NULL DEFAULT 0`, `DeletedAt DATETIMEOFFSET NULL`, `DeletedBy VARCHAR(100) NULL`, y en `Servicios_Citas` (`0032:12-18`) y `Ventas_Servicios` (`0033:26-32`) con `NVARCHAR(100)` en `CreatedBy`, `LastModifiedBy` y `DeletedBy` y restricciones `DEFAULT` con nombre. En las tablas de columnas de abajo se muestran como una sola fila «Auditoría estándar (7 columnas)» con el rango de líneas del script; en los conteos de la tabla de cobertura **sí se cuentan una por una** (7 columnas), más `TenantId` y, donde corresponde, `RowVersion` (agregada por el `0019`).
 
 ### 2.3 Fechas `DATETIME` y conversión a UTC
 
-Varias columnas de fecha de estas tablas son `DATETIME` (sin zona horaria). El `ApplicationDbContext` convierte toda propiedad `DateTime` y `DateTime?` con un conversor a UTC para que el JSON salga con `Z` (`DbContext:70-77`, comentario en `DbContext:72`). No se hace ninguna conversión para las columnas `DATETIMEOFFSET`.
+Varias columnas de fecha de estas tablas son `DATETIME` (sin zona horaria). El `ApplicationDbContext` convierte toda propiedad `DateTime` y `DateTime?` con un conversor a UTC para que el JSON salga con `Z` (`DbContext:74-81`, comentario en `DbContext:76`). No se hace ninguna conversión para las columnas `DATETIMEOFFSET` (como las de `Lotes_Inventario`, `Servicios_Citas` y las columnas de auditoría).
 
 ---
 
@@ -82,7 +99,7 @@ Varias columnas de fecha de estas tablas son `DATETIME` (sin zona horaria). El `
 ### 3.1 `Lotes_Inventario`
 
 **Propósito.** Catálogo de lotes de fabricante de cada producto: número de lote, fecha de fabricación y caducidad. Es el eje de la trazabilidad: ventas, transferencias, cuarentena, magistrales e inmunizaciones apuntan a un lote. La existencia por sucursal vive en `Inventario_Sucursal`.
-**Entidad.** `LoteInventario` (`Ent/LoteInventario.cs:5`), configurada en `Cfg/LoteInventarioConfiguration.cs`. `DbSet LotesInventario` (`DbContext:31`); la usan 12 archivos de `SOFIA.Application`/`SOFIA.API`/`SOFIA.Infrastructure` (búsqueda de `.LotesInventario`).
+**Entidad.** `LoteInventario` (`Ent/LoteInventario.cs:5`), configurada en `Cfg/LoteInventarioConfiguration.cs`. `DbSet LotesInventario` (`DbContext:31`); la usan 16 archivos de `SOFIA.Application` (búsqueda de `.LotesInventario`).
 **Creada en** `0001:148-162`; el `UX_Lotes_Producto_NumeroLote` se agregó editando el propio `0001` (ver sección de historial).
 
 | Columna | Tipo | Nulo | Valor por defecto | Descripción | Script |
@@ -101,7 +118,7 @@ Varias columnas de fecha de estas tablas son `DATETIME` (sin zona horaria). El `
 |---|---|---|---|---|
 | `FK_Lotes_Prod` | `Producto_ID` | `Medicamentos.Producto_ID` (Parte A) | No definido (sin acción) | `0001:161` |
 
-**Referenciada por:** `Inventario_Sucursal.Lote_ID`, `Transferencias_Det.Lote_ID`, `Ventas_Detalle.Lote_ID`, `DIGEMID_Inventario_Cuarentena.Lote_ID`, `Magistrales_Ordenes_Produccion.Lote_Generado_ID`, `Magistrales_Consumo_Insumos.Lote_Materia_Prima_ID`, `Servicios_Clinicos_Inmunizacion.Lote_ID`.
+**Referenciada por:** `Inventario_Sucursal.Lote_ID`, `Transferencias_Det.Lote_ID`, `Ventas_Detalle.Lote_ID`, `DIGEMID_Inventario_Cuarentena.Lote_ID`, `Magistrales_Ordenes_Produccion.Lote_Generado_ID`, `Magistrales_Consumo_Insumos.Lote_Materia_Prima_ID`, `Servicios_Clinicos_Inmunizacion.Lote_ID` y, lógicamente (sin clave foránea en el script), `Servicios_Citas.Lote_ID` (`0033:8`).
 
 | Índice | Tipo | Columnas | Filtro | Script |
 |---|---|---|---|---|
@@ -114,7 +131,7 @@ Varias columnas de fecha de estas tablas son `DATETIME` (sin zona horaria). El `
 ### 3.2 `Inventario_Sucursal`
 
 **Propósito.** Existencia física de un lote en una sucursal: una fila por par (sucursal, lote) con la cantidad en la unidad base del producto.
-**Entidad.** `InventarioSucursal` (`Ent/InventarioSucursal.cs:5`), configurada en `Cfg/InventarioSucursalConfiguration.cs`. `DbSet LotesEnSucursal` (`DbContext:32`); en uso (22 archivos).
+**Entidad.** `InventarioSucursal` (`Ent/InventarioSucursal.cs:5`), configurada en `Cfg/InventarioSucursalConfiguration.cs`. `DbSet LotesEnSucursal` (`DbContext:32`); en uso (24 archivos de `SOFIA.Application`).
 **Creada en** `0001:168-183`; modificada en `0018` (índice único) y `0019` (`RowVersion`).
 
 | Columna | Tipo | Nulo | Valor por defecto | Descripción | Script |
@@ -415,8 +432,8 @@ La restricción `UNIQUE` en línea del `0001:657` (nombre autogenerado) la elimi
 ### 6.2 `Ventas_Cabecera`
 
 **Propósito.** Cabecera de cada venta del punto de venta: sucursal, cajero, cliente opcional, sesión de caja, monto total, estado y trazabilidad de la verificación de receta y de la anulación.
-**Entidad.** `Venta` (`Ent/Venta.cs:6`), configurada en `Cfg/VentaConfiguration.cs`. `DbSet Ventas` (`DbContext:33`); en uso intensivo (módulo de ventas, devoluciones, dashboard, delivery, servicios).
-**Creada en** `0001:337-359` (las columnas `Estado` y `Motivo_Anulacion` y su `CHECK` se agregaron editando el propio `0001`, ver historial); modificada en `0012`, `0019`, `0020`, `0025` y `0028`.
+**Entidad.** `Venta` (`Ent/Venta.cs:6`), configurada en `Cfg/VentaConfiguration.cs`. `DbSet Ventas` (`DbContext:33`); en uso intensivo (módulo de ventas, devoluciones, dashboard, delivery, servicios y citas). En el dominio (`Ent/Venta.cs:10,37-39,60-63,170`), una venta puede incluir líneas de producto (`Detalles`, `Ventas_Detalle`), servicios cobrados (`Servicios`, `Ventas_Servicios`) o ambos; `MontoTotalBruto` suma ambos subtotales y `RegistrarDevolucion` impide que una venta con servicios cobrados pase a `Devuelta`, porque un servicio cobrado no se devuelve (`Ent/Venta.cs:158-162`).
+**Creada en** `0001:337-359` (las columnas `Estado` y `Motivo_Anulacion` y su `CHECK` se agregaron editando el propio `0001`, ver historial); modificada en `0012`, `0019`, `0020`, `0025` y `0028`. El script `0033_Servicios_Atencion.sql` no altera `Ventas_Cabecera` (no le agrega columnas ni índices): el vínculo entre la venta y el servicio o cita atendida se almacena en la tabla hija `Ventas_Servicios` (6.6) y en las columnas de atención de `Servicios_Citas` (9.6).
 
 | Columna | Tipo | Nulo | Valor por defecto | Descripción | Script (creación / última modificación) |
 |---|---|---|---|---|---|
@@ -447,7 +464,7 @@ La restricción `UNIQUE` en línea del `0001:657` (nombre autogenerado) la elimi
 | `FK_VentaCab_Empleado_Verifica_Receta` | `Empleado_Verifica_Receta_ID` | `Empleados.Empleado_ID` | No definido | `0025:14-15` |
 | `FK_VentaCab_Sesion_Anulacion` | `Sesion_Anulacion_ID` | `POS_Sesiones_Caja.Sesion_ID` | No definido | `0028:6-7` |
 
-**Referenciada por:** `Ventas_Detalle.Transaccion_ID`, `Ventas_Pagos.Transaccion_ID`, `SUNAT_Comprobantes_Emitidos.Transaccion_ID`, `Despachos_Delivery.Transaccion_ID`, `Servicios_Clinicos_Inmunizacion.Transaccion_ID`, `Servicios_Agenda.Venta_ID`.
+**Referenciada por:** `Ventas_Detalle.Transaccion_ID`, `Ventas_Pagos.Transaccion_ID`, `Ventas_Servicios.Transaccion_ID` (`0033:21`), `SUNAT_Comprobantes_Emitidos.Transaccion_ID`, `Despachos_Delivery.Transaccion_ID`, `Servicios_Clinicos_Inmunizacion.Transaccion_ID`, `Servicios_Agenda.Venta_ID` y, lógicamente (sin clave foránea en el script), `Servicios_Citas.VentaPrevia_ID` y `Servicios_Citas.VentaId` (`0033:12-13`).
 
 | Índice / constraint | Tipo | Columnas | Definición | Script |
 |---|---|---|---|---|
@@ -461,7 +478,7 @@ La restricción `UNIQUE` en línea del `0001:657` (nombre autogenerado) la elimi
 ### 6.3 `Ventas_Detalle`
 
 **Propósito.** Líneas de la venta: lote vendido, cantidad en unidad base, precio fijado, costo histórico y, opcionalmente, receta y presentación de venta.
-**Entidad.** `DetalleVenta` (`Ent/DetalleVenta.cs:5`), configurada en `Cfg/DetalleVentaConfiguration.cs`. `DbSet DetallesVenta` (`DbContext:34`); en uso (7 archivos).
+**Entidad.** `DetalleVenta` (`Ent/DetalleVenta.cs:5`), configurada en `Cfg/DetalleVentaConfiguration.cs`. `DbSet DetallesVenta` (`DbContext:34`); en uso (9 archivos de `SOFIA.Application`).
 **Creada en** `0001:361-379`; modificada en `0010`, `0020` y `0024`.
 
 | Columna | Tipo | Nulo | Valor por defecto | Descripción | Script (creación / última modificación) |
@@ -558,9 +575,41 @@ La restricción `UNIQUE` en línea del `0001:657` (nombre autogenerado) la elimi
 **Multiempresa, borrado lógico, auditoría, RowVersion:** `TenantId` sí; `IsDeleted` sí; auditoría completa; `RowVersion` no.
 **Datos sembrados:** ninguno.
 
+### 6.6 `Ventas_Servicios`
+
+**Propósito.** Servicios del catálogo (`Servicios_Catalogo`, Parte A) cobrados en una venta, vinculados a la cita o atención sin cita (`Servicios_Citas`, 9.6) que originó el cobro. Se guardan separados de `Ventas_Detalle` porque un servicio no tiene lote, ni descuenta stock propio, ni admite devolución (`Ent/VentaServicio.cs:5`, `Ent/Venta.cs:158-162`).
+**Entidad.** `VentaServicio` (`Ent/VentaServicio.cs:6`), configurada en `Cfg/VentaServicioConfiguration.cs`. `DbSet VentasServicios` (`DbContext:69`); se crea en `VentaAtencionProcessor.PrepararAsync` (`sofia-apis/src/SOFIA.Application/Ventas/Common/VentaAtencionProcessor.cs:38`) al registrar una venta con atención (`CreateVentaCommandHandler.cs:56-71`) y se lee en el detalle de venta (`GetVentaByIdQueryHandler.cs:32,61-65,122`).
+**Creada en** `0033:18-33`, con su índice en `0033:36-37`.
+
+| Columna | Tipo | Nulo | Valor por defecto | Descripción | Script |
+|---|---|---|---|---|---|
+| `VentaServicio_ID` | `UNIQUEIDENTIFIER` | No | `NEWSEQUENTIALID()` (`DF_Ventas_Servicios_ID`) | Identificador de la línea de servicio. Clave primaria (`PK_Ventas_Servicios`). | `0033:20` |
+| `Transaccion_ID` | `UNIQUEIDENTIFIER` | No | — | Venta en la que se cobra el servicio. | `0033:21` |
+| `Servicio_ID` | `UNIQUEIDENTIFIER` | No | — | Servicio del catálogo cobrado (`Servicios_Catalogo`, Parte A). | `0033:22` |
+| `Cita_ID` | `UNIQUEIDENTIFIER` | No | — | Cita o atención al paso asociada al cobro (`Servicios_Citas`). | `0033:23` |
+| `Precio` | `DECIMAL(10,2)` | No | — | Precio cobrado por el servicio; debe ser mayor que cero (`CHK_Ventas_Servicios_Precio`). | `0033:24` |
+| `TenantId` | `UNIQUEIDENTIFIER` | Sí | — | Empresa dueña de la fila (declarada en el `CREATE TABLE`). | `0033:25` |
+| Auditoría estándar (7 columnas) | ver 2.2 | — | — | `CreatedAt` (`DF_Ventas_Servicios_CreatedAt`), `CreatedBy`, `LastModifiedAt`, `LastModifiedBy`, `IsDeleted` (`DF_Ventas_Servicios_IsDeleted`), `DeletedAt`, `DeletedBy` (con `NVARCHAR(100)` en las tres de usuario). | `0033:26-32` |
+
+**Clave primaria:** `PK_Ventas_Servicios` sobre `VentaServicio_ID` (`0033:20`).
+
+| Clave foránea | Columna | Referencia | ON DELETE | Script |
+|---|---|---|---|---|
+| `FK_Ventas_Servicios_Venta` | `Transaccion_ID` | `Ventas_Cabecera.Transaccion_ID` | No definido (sin acción) | `0033:21` |
+| `FK_Ventas_Servicios_Servicio` | `Servicio_ID` | `Servicios_Catalogo.Servicio_ID` (Parte A) | No definido (sin acción) | `0033:22` |
+| `FK_Ventas_Servicios_Cita` | `Cita_ID` | `Servicios_Citas.Cita_ID` | No definido (sin acción) | `0033:23` |
+
+| Índice / constraint | Tipo | Columnas | Definición | Script |
+|---|---|---|---|---|
+| `CHK_Ventas_Servicios_Precio` | `CHECK` | `Precio` | `[Precio] > 0` | `0033:24` |
+| `IX_Ventas_Servicios_Transaccion` | No agrupado | `Transaccion_ID` | — | `0033:36-37` |
+
+**Multiempresa, borrado lógico, auditoría, RowVersion:** `TenantId` sí; `IsDeleted` sí; auditoría completa (`NVARCHAR(100)` en las columnas de usuario); `RowVersion` no.
+**Datos sembrados:** ninguno.
+
 ## 7. SUNAT: series y comprobantes
 
-**El envío de comprobantes a SUNAT no existe en el código.** Los comprobantes se emiten con estado `NoEnviado` (`VentaComprobanteGenerator.cs:55,69`; `ProcesarDevolucionCommandHandler.cs:206`) y las constantes `Aceptado` y `Rechazado` están marcadas en el propio enum como reservadas para una futura integración con un OSE/PSE (`sofia-apis/src/SOFIA.Domain/Enums/EstadoComprobanteSunat.cs:3`).
+**El envío de comprobantes a SUNAT no existe en el código.** Los comprobantes se emiten con estado `NoEnviado` (`VentaComprobanteGenerator.cs:55,69`; `ProcesarDevolucionCommandHandler.cs:207`) y las constantes `Aceptado` y `Rechazado` están marcadas en el propio enum como reservadas para una futura integración con un OSE/PSE (`sofia-apis/src/SOFIA.Domain/Enums/EstadoComprobanteSunat.cs:3`).
 
 ### 7.1 `SUNAT_Series_Fiscales`
 
@@ -724,7 +773,7 @@ Las escribe `ProcesarDevolucionCommandHandler`. Desde `37048ea` el SPA tiene las
 
 ## 9. Delivery, magistrales y servicios
 
-Ninguno de estos módulos tiene pantalla enrutada (**Solo API (sin pantalla)**; ninguna ruta de delivery, magistrales o servicios en `docs/_inventario/rutas-spa.csv`).
+`Despachos_Delivery`, `Magistrales_Ordenes_Produccion`, `Magistrales_Consumo_Insumos`, `Servicios_Agenda` y `Servicios_Clinicos_Inmunizacion` no tienen pantalla enrutada (**Solo API (sin pantalla)**; no tienen rutas en `docs/_inventario/rutas-spa.csv`). En cambio, `Servicios_Citas` (9.6, creada en `0032` y ampliada en `0033`) sí tiene las pantallas `/citas`, `/citas/nueva`, `/citas/:id`, `/citas/atender` y `/citas/:id/atender` (`sofia-web-spa/src/app/pages/citas/citas.routes.ts:5-33`), además de integrarse con el punto de venta (`/pos/nueva` y `/pos/:id`).
 
 ### 9.1 `Despachos_Delivery`
 
@@ -897,11 +946,55 @@ Ninguno de estos módulos tiene pantalla enrutada (**Solo API (sin pantalla)**; 
 **Multiempresa, borrado lógico, auditoría, RowVersion:** `TenantId` sí; `IsDeleted` sí; auditoría completa; `RowVersion` no.
 **Datos sembrados:** ninguno.
 
+### 9.6 `Servicios_Citas`
+
+**Propósito.** Citas programadas y atenciones sin cita («al paso») de los servicios del catálogo (`Servicios_Catalogo`, Parte A) en cada sucursal, incluyendo lo registrado al atender y cobrar el servicio (origen del medicamento aplicado, lote, medicamento traído por el paciente, dosis, resultado, venta previa de donde salió el medicamento y venta en la que se cobró la atención).
+**Entidad.** `CitaServicio` (`Ent/CitaServicio.cs:7`), configurada en `Cfg/CitaServicioConfiguration.cs`. `DbSet CitasServicio` (`DbContext:68`); en uso en los comandos y consultas de `SOFIA.Application/Citas`, en el cobro y la anulación de ventas (`VentaAtencionProcessor.cs`, `CreateVentaCommandHandler.cs`, `AnularVentaCommandHandler.cs`) y en las validaciones de dependencias al eliminar pacientes (`DeletePacienteCommandHandler.cs:27,40`) y servicios del catálogo (`DeleteServicioCatalogoCommandHandler.cs:18-21`). Pantallas en el SPA: `/citas`, `/citas/nueva`, `/citas/:id`, `/citas/atender` y `/citas/:id/atender` (`sofia-web-spa/src/app/pages/citas/citas.routes.ts:5-33`).
+**Creada en** `0032:2-24`; modificada en `0033:2-15` (`Cliente_ID` pasa a admitir `NULL` y se agregan las 8 columnas de atención).
+
+| Columna | Tipo | Nulo | Valor por defecto | Descripción | Script (creación / última modificación) |
+|---|---|---|---|---|---|
+| `Cita_ID` | `UNIQUEIDENTIFIER` | No | `NEWSEQUENTIALID()` (`DF_Servicios_Citas_ID`) | Identificador de la cita. Clave primaria (`PK_Servicios_Citas`). | `0032:4` |
+| `Cliente_ID` | `UNIQUEIDENTIFIER` | Sí | — | Paciente (`Pacientes_Clientes`, Parte A). Nació `NOT NULL` en `0032:5` y el `0033:2` la cambió a `NULL` para admitir atenciones al paso sin paciente cuando el servicio no aplica medicamento ni registra resultado (`Ent/CitaServicio.cs:16-17,67-69,106-109`). | `0032:5` → `0033:2` |
+| `Servicio_ID` | `UNIQUEIDENTIFIER` | No | — | Servicio del catálogo (`Servicios_Catalogo`, Parte A). | `0032:6` |
+| `Sucursal_ID` | `UNIQUEIDENTIFIER` | No | — | Sucursal donde se programa o atiende la cita (sin clave foránea en el script). | `0032:7` |
+| `FechaHora` | `DATETIMEOFFSET` | No | — | Fecha y hora programada de la cita (o instante de creación en una atención sin cita, `Ent/CitaServicio.cs:69`). | `0032:8` |
+| `Estado` | `INT` | No | — | Estado de la cita, sin `CHECK` en la base. Valores del enum `EstadoCita` (`sofia-apis/src/SOFIA.Domain/Enums/EstadoCita.cs:3-9`): `0` `Programada`, `1` `Atendida`, `2` `Cancelada`, `3` `NoAsistio`. | `0032:9` |
+| `AceptaRecordatorio` | `BIT` | No | `0` (`DF_Servicios_Citas_Acepta`) | Indica si el paciente acepta recordatorio de la cita. | `0032:10` |
+| `TenantId` | `UNIQUEIDENTIFIER` | Sí | — | Empresa dueña de la fila (declarada en el `CREATE TABLE`). | `0032:11` |
+| Auditoría estándar (7 columnas) | ver 2.2 | — | — | `CreatedAt` (`DF_Servicios_Citas_CreatedAt`), `CreatedBy`, `LastModifiedAt`, `LastModifiedBy`, `IsDeleted` (`DF_Servicios_Citas_IsDeleted`), `DeletedAt`, `DeletedBy` (con `NVARCHAR(100)` en las tres de usuario). | `0032:12-18` |
+| `Origen` | `INT` | Sí | — | Origen del medicamento aplicado cuando el servicio tiene `AplicaMedicamento = 1` (sin `CHECK` en la base). Valores del enum `OrigenMedicamento` (`sofia-apis/src/SOFIA.Domain/Enums/OrigenMedicamento.cs:4-9`): `0` `CompradoAhora`, `1` `CompradoAntes`, `2` `TraidoPorPaciente`. | `0033:7` |
+| `Lote_ID` | `UNIQUEIDENTIFIER` | Sí | — | Lote aplicado (`Lotes_Inventario.Lote_ID`, sin clave foránea en el script) cuando `Origen` es `CompradoAhora` o `CompradoAntes` (`Ent/CitaServicio.cs:86,123-124`). | `0033:8` |
+| `MedicamentoTraido` | `NVARCHAR(200)` | Sí | — | Nombre o descripción del medicamento traído por el paciente cuando `Origen = TraidoPorPaciente` (`Ent/CitaServicio.cs:87,125`). | `0033:9` |
+| `Dosis` | `NVARCHAR(200)` | Sí | — | Dosis aplicada cuando el servicio aplica medicamento (`Ent/CitaServicio.cs:88,129`). | `0033:10` |
+| `Resultado` | `NVARCHAR(200)` | Sí | — | Resultado o lectura registrada cuando el servicio tiene `RegistraResultado = 1` (`Ent/CitaServicio.cs:90,111-114`). | `0033:11` |
+| `VentaPrevia_ID` | `UNIQUEIDENTIFIER` | Sí | — | Venta completada previa (`Ventas_Cabecera.Transaccion_ID`, sin clave foránea en el script) de donde proviene el medicamento cuando `Origen = CompradoAntes` (`Ent/CitaServicio.cs:89,124`, `VentaAtencionProcessor.cs:58-68`). | `0033:12` |
+| `VentaId` | `UNIQUEIDENTIFIER` | Sí | — | Venta en la que se cobró la atención (`Ventas_Cabecera.Transaccion_ID`, sin guion bajo en el nombre de columna y sin clave foránea en el script). Si se anula la venta, `AnularCobro()` limpia `VentaId = null` y devuelve la cita a `Programada` (o a `Cancelada` si era una atención sin paciente, `Ent/CitaServicio.cs:91,98-102`, `AnularVentaCommandHandler.cs:92-93`). | `0033:13` |
+| `FechaAtencion` | `DATETIMEOFFSET` | Sí | — | Fecha y hora en que se realizó la atención (`Ent/CitaServicio.cs:30,92`). | `0033:14` |
+
+**Clave primaria:** `PK_Servicios_Citas` sobre `Cita_ID` (`0032:4`).
+
+| Clave foránea | Columna | Referencia | ON DELETE | Script |
+|---|---|---|---|---|
+| `FK_Servicios_Citas_Cliente` | `Cliente_ID` | `Pacientes_Clientes.Cliente_ID` (Parte A) | No definido (sin acción) | `0032:5` |
+| `FK_Servicios_Citas_Servicio` | `Servicio_ID` | `Servicios_Catalogo.Servicio_ID` (Parte A) | No definido (sin acción) | `0032:6` |
+
+Las columnas `Sucursal_ID` (`0032:7`), `Lote_ID` (`0033:8`), `VentaPrevia_ID` (`0033:12`) y `VentaId` (`0033:13`) apuntan lógicamente a `Sucursales`, `Lotes_Inventario` y `Ventas_Cabecera`, pero no tienen restricción `FOREIGN KEY` en los scripts ni en EF.
+
+**Referenciada por:** `Ventas_Servicios.Cita_ID` (`FK_Ventas_Servicios_Cita`, `0033:23`).
+
+| Índice | Tipo | Columnas | Filtro | Script |
+|---|---|---|---|---|
+| `IX_Servicios_Citas_Sucursal_Fecha` | No agrupado, filtrado | `TenantId`, `Sucursal_ID`, `FechaHora` | `WHERE IsDeleted = 0` | `0032:22-23` |
+
+**Multiempresa, borrado lógico, auditoría, RowVersion:** `TenantId` sí; `IsDeleted` sí; auditoría completa (`NVARCHAR(100)` en las columnas de usuario); `RowVersion` no.
+**Datos sembrados:** ninguno.
+
 ---
 
 ## 10. Diagramas entidad-relación
 
-Misma convención que la [Parte A, sección 9](maestros-y-seguridad.md#9-diagramas-entidad-relación): una columna `NOT NULL` da relación obligatoria (`||`) y una columna que admite `NULL` da relación opcional (`|o`). Cada entidad muestra su clave primaria, sus claves foráneas y algunas columnas clave. Las tablas de la Parte A (`Sucursales`, `Empleados`, `Medicamentos`, `Pacientes_Clientes`, `Profesionales_Salud`, `Aseguradoras_Medicas`, `Presentaciones_Venta`, `Registro_Privacidad_Presidio`) se dibujan solo con su clave primaria. `TenantId` no se dibuja como relación porque ningún script le pone clave foránea.
+Misma convención que la [Parte A, sección 9](maestros-y-seguridad.md#9-diagramas-entidad-relación): una columna `NOT NULL` da relación obligatoria (`||`) y una columna que admite `NULL` da relación opcional (`|o`). Cada entidad muestra su clave primaria, sus claves foráneas y algunas columnas clave. Las tablas de la Parte A (`Sucursales`, `Empleados`, `Medicamentos`, `Pacientes_Clientes`, `Profesionales_Salud`, `Aseguradoras_Medicas`, `Presentaciones_Venta`, `Registro_Privacidad_Presidio`, `Servicios_Catalogo`) se dibujan solo con su clave primaria. `TenantId` no se dibuja como relación porque ningún script le pone clave foránea.
 
 ### 10.1 Inventario y transferencias
 
@@ -1023,6 +1116,9 @@ erDiagram
     Ventas_Detalle ||--o{ Ventas_Reclamos_Seguro : "reclamo"
     Aseguradoras_Medicas ||--o{ Ventas_Reclamos_Seguro : "cubre"
     Ventas_Cabecera ||--o{ Ventas_Pagos : "pagos"
+    Ventas_Cabecera ||--o{ Ventas_Servicios : "servicios cobrados"
+    Servicios_Catalogo ||--o{ Ventas_Servicios : "servicio"
+    Servicios_Citas ||--o{ Ventas_Servicios : "cita cobrada"
     Sucursales ||--o{ SUNAT_Series_Fiscales : "series"
     SUNAT_Series_Fiscales ||--o{ SUNAT_Comprobantes_Emitidos : "numera"
     Ventas_Cabecera ||--o{ SUNAT_Comprobantes_Emitidos : "comprobantes"
@@ -1052,6 +1148,12 @@ erDiagram
     }
     Aseguradoras_Medicas {
         uniqueidentifier Aseguradora_ID PK
+    }
+    Servicios_Catalogo {
+        uniqueidentifier Servicio_ID PK
+    }
+    Servicios_Citas {
+        uniqueidentifier Cita_ID PK
     }
     Registro_Privacidad_Presidio {
         uniqueidentifier Anonimizacion_ID PK
@@ -1099,6 +1201,13 @@ erDiagram
         uniqueidentifier Detalle_ID FK
         uniqueidentifier Aseguradora_ID FK
         varchar Estado_Reclamo
+    }
+    Ventas_Servicios {
+        uniqueidentifier VentaServicio_ID PK
+        uniqueidentifier Transaccion_ID FK
+        uniqueidentifier Servicio_ID FK
+        uniqueidentifier Cita_ID FK
+        decimal Precio
     }
     SUNAT_Series_Fiscales {
         uniqueidentifier Serie_ID PK
@@ -1198,9 +1307,17 @@ erDiagram
     Empleados ||--o{ Servicios_Clinicos_Inmunizacion : "administra"
     Medicamentos ||--o{ Servicios_Clinicos_Inmunizacion : "producto"
     Lotes_Inventario ||--o{ Servicios_Clinicos_Inmunizacion : "lote"
+    Pacientes_Clientes |o--o{ Servicios_Citas : "paciente"
+    Servicios_Catalogo ||--o{ Servicios_Citas : "servicio"
+    Servicios_Citas ||--o{ Ventas_Servicios : "cobrada en"
+    Servicios_Catalogo ||--o{ Ventas_Servicios : "servicio cobrado"
+    Ventas_Cabecera ||--o{ Ventas_Servicios : "servicios"
 
     Ventas_Cabecera {
         uniqueidentifier Transaccion_ID PK
+    }
+    Servicios_Catalogo {
+        uniqueidentifier Servicio_ID PK
     }
     Sucursales {
         uniqueidentifier Sucursal_ID PK
@@ -1259,6 +1376,26 @@ erDiagram
         uniqueidentifier Lote_ID FK
         varchar Modalidad_Registro
     }
+    Servicios_Citas {
+        uniqueidentifier Cita_ID PK
+        uniqueidentifier Cliente_ID FK
+        uniqueidentifier Servicio_ID FK
+        uniqueidentifier Sucursal_ID
+        datetimeoffset FechaHora
+        int Estado
+        int Origen
+        uniqueidentifier Lote_ID
+        uniqueidentifier VentaPrevia_ID
+        uniqueidentifier VentaId
+        datetimeoffset FechaAtencion
+    }
+    Ventas_Servicios {
+        uniqueidentifier VentaServicio_ID PK
+        uniqueidentifier Transaccion_ID FK
+        uniqueidentifier Servicio_ID FK
+        uniqueidentifier Cita_ID FK
+        decimal Precio
+    }
 ```
 
 Notas de los diagramas:
@@ -1266,12 +1403,13 @@ Notas de los diagramas:
 - `Ventas_Cabecera` → `Despachos_Delivery` se dibuja como «uno a cero o uno» porque el índice único filtrado `UX_Despachos_Delivery_Transaccion` deja como máximo un despacho vigente por venta (`0021:2-5`); la clave foránea sola permitiría varios.
 - `Servicios_Clinicos_Inmunizacion.Profesional_Admn_ID` apunta a `Empleados`, no a `Profesionales_Salud` (`0001:407`).
 - `Magistrales_Consumo_Insumos.Unidad_Medida` es texto libre, sin clave foránea a `Unidades_Medida`.
+- En `Servicios_Citas`, solo `Cliente_ID` (`FK_Servicios_Citas_Cliente`, opcional tras `0033:2`) y `Servicio_ID` (`FK_Servicios_Citas_Servicio`) tienen clave foránea en el script (`0032:5-6`); `Sucursal_ID`, `Lote_ID`, `VentaPrevia_ID` y `VentaId` son columnas `UNIQUEIDENTIFIER` sin restricción `FOREIGN KEY`.
 
 ---
 
 ## 11. Datos sembrados y modificados por scripts
 
-**Ninguno de los 29 scripts inserta, actualiza ni borra filas de las 23 tablas de esta Parte B.** Lo comprobé leyendo cada script completo: las únicas sentencias de datos son el `INSERT` de roles (`0002`, Parte A), el seed del catálogo DIGEMID (`0004`, Parte A), el `UPDATE` de `Formulacion_Clinica` (`0009`), el `DELETE` de `Presentaciones_Venta` (`0013`), el `INSERT` de permisos (`0017`) y el `UPDATE` de `Laboratorios` (`0020`); todas tocan tablas de la Parte A (ver su [sección 10](maestros-y-seguridad.md#10-datos-sembrados-y-modificados-por-scripts) y la tabla de scripts de la sección 13 de este documento). Las 23 tablas nacen vacías. Tampoco existe un sembrador en el código del backend para ellas (la Parte A buscó «seed» en `SOFIA.API`, `SOFIA.Infrastructure`, `SOFIA.Application` y `SOFIA.DbUp` sin resultados en `.cs`).
+**Ninguno de los 33 scripts inserta, actualiza ni borra filas de las 25 tablas de esta Parte B.** Lo comprobé leyendo cada script completo: las únicas sentencias de datos son el `INSERT` de roles (`0002`, Parte A), el seed del catálogo DIGEMID (`0004`, Parte A), el `UPDATE` de `Formulacion_Clinica` (`0009`), el `DELETE` de `Presentaciones_Venta` (`0013`), el `INSERT` de permisos (`0017`) y el `UPDATE` de `Laboratorios` (`0020`); todas tocan tablas de la Parte A (ver su [sección 10](maestros-y-seguridad.md#10-datos-sembrados-y-modificados-por-scripts) y la tabla de scripts de la sección 13 de este documento). Las 25 tablas nacen vacías. Tampoco existe un sembrador en el código del backend para ellas (el alta de empresa solo siembra las unidades básicas en `Unidades_Medida`, Parte A, desde `f86cac6`).
 
 Lo que sí hacen los scripts sobre estas tablas es **cambiar su estructura sobre filas ya existentes**, con efecto potencial sobre datos:
 
@@ -1281,10 +1419,11 @@ Lo que sí hacen los scripts sobre estas tablas es **cambiar su estructura sobre
 | `0016` | `Devoluciones_Cabecera` | Agrega tres columnas `NULL`; las devoluciones previas quedan sin sesión ni reembolso. | `0016:2-5` |
 | `0018` | `SUNAT_Series_Fiscales`, `SUNAT_Comprobantes_Emitidos`, `Inventario_Sucursal` | Crea índices únicos; si ya hubiera duplicados el `CREATE UNIQUE INDEX` fallaría (no hay paso de limpieza en el script). | `0018:10-31` |
 | `0019` | cuatro tablas | Agrega `RowVersion ROWVERSION NOT NULL`; SQL Server asigna el valor a las filas existentes. | `0019:2-16` |
-| `0020` | varias | `ADD CONSTRAINT … CHECK` sobre columnas de ventas, pagos, transferencias, devoluciones y caja; no hay paso previo que corrija filas que no cumplan. Comportamiento de SQL Server ante filas existentes: **No verificado** (no se ejecutó). | `0020:89-136` |
+| `0020` | varias | `ADD CONSTRAINT … CHECK` sobre columnas de ventas, pagos, detalle, transferencias, devoluciones y caja; no hay paso previo que corrija filas que no cumplan. Comportamiento de SQL Server ante filas existentes: **No verificado** (no se ejecutó). | `0020:89-136` |
 | `0021` | `Despachos_Delivery` | Crea índice único por venta; fallaría con despachos duplicados. | `0021:2-5` |
 | `0025` | `Ventas_Cabecera`, `Recetas_Medicas` | Agrega columnas `NULL`; las ventas y recetas previas quedan sin verificación ni número. | `0025:6-19` |
 | `0028` | `Ventas_Cabecera` | Agrega `Sesion_Anulacion_ID` `NULL`; las ventas anuladas antes del script no tienen sesión de anulación. | `0028:2-3` |
+| `0033` | `Servicios_Citas` | Relaja `Cliente_ID` a `NULL` y agrega 8 columnas `NULL` de atención; las citas previas quedan con las 8 columnas en `NULL`. | `0033:2-15` |
 
 ---
 
@@ -1295,34 +1434,34 @@ Los scripts son la fuente de verdad: la base se crea con DbUp, no con migracione
 | ID | Tabla / columna | Script | Configuración de EF / entidad | Observación |
 |---|---|---|---|---|
 | D-01 | `Servicios_Agenda`: `LastModifiedAt`, `LastModifiedBy`, `DeletedAt`, `DeletedBy` | **No existen.** El `CREATE TABLE` solo tiene `CreatedAt`, `CreatedBy` e `IsDeleted` (`0001:760-762`) y ningún script posterior las crea. | EF las mapea (`Cfg/ServicioAgendaConfiguration.cs:41-42,44-45`). | Es la discrepancia más seria. EF incluye en el `INSERT` todas las columnas mapeadas, de modo que agendar un servicio (`AgendarServicioCommandHandler`) debería fallar por columna inexistente; **No verificado en ejecución**. El estado de la base se confirmó solo por lectura de los scripts. |
-| D-02 | `CHECK` de los scripts `0001` y `0018` | Existen ocho: `CHK_Inventario_Positivo` (`0001:180`), `CHK_Estado_Logistico` (`0001:201`), `CHK_Estado_Sesion` (`0001:332`), `CHK_Venta_Estado` (`0001:358`), `CHK_Tipo_Comprobante` (`0001:555`, recreado en `0018:6-7`), `CHK_Destino_Devolucion` (`0001:624`), `CHK_Estado_Despacho` (`0001:479`), `CHK_Modalidad_Reg` (`0001:404`). | EF no declara ninguno: las configuraciones de esas tablas no llaman a `HasCheckConstraint`. | Los nueve `CHECK` del `0020` sí están declarados en EF con el mismo nombre y condición: `Cfg/DetalleTransferenciaConfiguration.cs:58-59`, `Cfg/PosSesionCajaConfiguration.cs:94`, `Cfg/VentaConfiguration.cs:93`, `Cfg/DetalleVentaConfiguration.cs:67-68`, `Cfg/VentaPagoConfiguration.cs:65`, `Cfg/DevolucionCabeceraConfiguration.cs:93`, `Cfg/DevolucionDetalleConfiguration.cs:59`. |
-| D-03 | Precisión de decimales | `POS_Sesiones_Caja`: `DECIMAL(10,2)` en los cuatro montos (`0001:320-323`); `Ventas_Reclamos_Seguro`: `DECIMAL(10,2)` (`0001:448-449`); `Servicios_Clinicos_Inmunizacion.Volumen_Dosis`: `DECIMAL(8,2)` (`0001:393`). | `POS_Sesiones_Caja`: `HasPrecision(12, 2)` (`Cfg/PosSesionCajaConfiguration.cs:37-51`); `Ventas_Reclamos_Seguro`: `(12, 2)` (`Cfg/VentaReclamoSeguroConfiguration.cs:27-34`); `Volumen_Dosis`: `(12, 4)` (`Cfg/ServicioClinicoInmunizacionConfiguration.cs:50-51`). | EF cree que caben valores que la base rechazaría (por ejemplo montos de caja sobre 99 999 999,99). Las demás precisiones coinciden. |
-| D-04 | Longitud y tipo de texto | `Devoluciones_Detalle.Destino_Fisico_Logico` `VARCHAR(30)` (`0001:616`); `Devoluciones_Cabecera.Motivo_SUNAT_Catalogo` `VARCHAR(2)` (`0001:596`); `Recetas_Medicas.Indicaciones_Uso` `VARCHAR(MAX)` (`0001:302`). | `HasMaxLength(50)` (`Cfg/DevolucionDetalleConfiguration.cs:34-36`); `HasMaxLength(2).IsFixedLength()` (`Cfg/DevolucionCabeceraConfiguration.cs:31-34`); `HasMaxLength(1000)` (`Cfg/RecetaMedicaConfiguration.cs:36-37`). | Longitudes distintas. Además, como en la [Parte A, D-08](maestros-y-seguridad.md#11-discrepancias-entre-scripts-y-ef), EF trata las columnas de texto como Unicode salvo `Recetas_Medicas.Numero_Receta`, que sí declara `IsUnicode(false)` y coincide con `VARCHAR(30)` (`Cfg/RecetaMedicaConfiguration.cs:39-42`). |
-| D-05 | Comportamiento `ON DELETE` | Ninguna clave foránea de estas tablas define `ON DELETE` (sin acción). | `DeleteBehavior.Cascade` en: `Transferencias_Cab`→`Transferencias_Det` (`Cfg/TransferenciaConfiguration.cs:81-84`, `Cfg/DetalleTransferenciaConfiguration.cs:46-49`); `DIGEMID_Actas_Destruccion`→`DIGEMID_Actas_Detalle` (`Cfg/DigemidActaDestruccionConfiguration.cs:60-63`, `Cfg/DigemidActaDetalleConfiguration.cs:42-45`); `Ventas_Cabecera`→`Ventas_Detalle` (`Cfg/DetalleVentaConfiguration.cs:46-49`); `Ventas_Cabecera`→`Ventas_Pagos` (`Cfg/VentaPagoConfiguration.cs:54-57`); `Devoluciones_Cabecera`→`Devoluciones_Detalle` (`Cfg/DevolucionCabeceraConfiguration.cs:88-91`, `Cfg/DevolucionDetalleConfiguration.cs:49-52`); `Magistrales_Ordenes_Produccion`→`Magistrales_Consumo_Insumos` (`Cfg/MagistralOrdenProduccionConfiguration.cs:80-83`, `Cfg/MagistralConsumoInsumoConfiguration.cs:47-50`); `Recetas_Digitalizadas_IA`→`Registro_Privacidad_Presidio` (`Cfg/RecetaDigitalizadaIAConfiguration.cs:57-60`). | La base no borra en cascada. En la práctica el borrado es lógico y la cascada de EF solo actuaría sobre entidades rastreadas. |
-| D-06 | Claves foráneas que el script crea y EF no modela como relación | `FK_Cuarentena_Devolucion` (`0001:652`), `FK_VentaDet_Receta` (`0001:378`), `FK_Magistral_Receta` (`0001:710`), `FK_RecetaIA_Receta` (`0001:428`), `FK_Agenda_Cliente` (`0001:763`), `FK_Inmunizacion_Cliente` (`0001:406`). | Las columnas se mapean como propiedades simples (`Detalle_Dev_ID`: `Cfg/DigemidInventarioCuarentenaConfiguration.cs:28`; `Receta_ID` en ventas: `Cfg/DetalleVentaConfiguration.cs:25`; en magistrales: `Cfg/MagistralOrdenProduccionConfiguration.cs:24`; en recetas digitalizadas: `Cfg/RecetaDigitalizadaIAConfiguration.cs:20`) sin `HasOne`, y en `Servicios_Agenda` y `Servicios_Clinicos_Inmunizacion` no hay navegación al cliente. | La base sí hace cumplir esas relaciones; el modelo de EF no las conoce (no hay `Include` posible). |
-| D-07 | Índices | En el script y no en EF: `IX_Ventas_Cabecera_Sucursal_Fecha_Estado` (`0012:2`), `IX_Devoluciones_Sesion` (`0016:12`), `IX_Agenda_Fecha` (`0001:768`). En EF y no en el script: índices por `Cliente_ID` y por `Medico_ID` en `Recetas_Medicas` (`Cfg/RecetaMedicaConfiguration.cs:65-66`) y por `Sucursal_ID` y por `Empleado_ID` en `POS_Sesiones_Caja` (`Cfg/PosSesionCajaConfiguration.cs:84-85`). `Lotes_Inventario`: el script lo llama `IX_Lotes_Caducidad` (`0001:166`). | EF declara `HasIndex(x => x.FechaCaducidad)` sin nombre (`Cfg/LoteInventarioConfiguration.cs:49`); por convención lo nombraría `IX_Lotes_Inventario_Fecha_Caducidad`. | Los índices de EF que el script no crea no existen en la base. Los demás índices (`UX_*` y `IX_*` de ventas, pagos, comprobantes, series, delivery y actas) coinciden en nombre y filtro. |
+| D-02 | `CHECK` de los scripts `0001`, `0018` y `0033` | Existen nueve: `CHK_Inventario_Positivo` (`0001:180`), `CHK_Estado_Logistico` (`0001:201`), `CHK_Estado_Sesion` (`0001:332`), `CHK_Venta_Estado` (`0001:358`), `CHK_Tipo_Comprobante` (`0001:555`, recreado en `0018:6-7`), `CHK_Destino_Devolucion` (`0001:624`), `CHK_Estado_Despacho` (`0001:479`), `CHK_Modalidad_Reg` (`0001:404`) y `CHK_Ventas_Servicios_Precio` (`0033:24`). | EF no declara ninguno: las configuraciones de esas tablas no llaman a `HasCheckConstraint`. | Los nueve `CHECK` del `0020` sí están declarados en EF con el mismo nombre y condición: `Cfg/DetalleTransferenciaConfiguration.cs:58-59`, `Cfg/PosSesionCajaConfiguration.cs:94`, `Cfg/VentaConfiguration.cs:93`, `Cfg/DetalleVentaConfiguration.cs:67-68`, `Cfg/VentaPagoConfiguration.cs:65`, `Cfg/DevolucionCabeceraConfiguration.cs:93`, `Cfg/DevolucionDetalleConfiguration.cs:59`. |
+| D-03 | Precisión de decimales | `POS_Sesiones_Caja`: `DECIMAL(10,2)` en los cuatro montos (`0001:320-323`); `Ventas_Reclamos_Seguro`: `DECIMAL(10,2)` (`0001:448-449`); `Servicios_Clinicos_Inmunizacion.Volumen_Dosis`: `DECIMAL(8,2)` (`0001:393`). | `POS_Sesiones_Caja`: `HasPrecision(12, 2)` (`Cfg/PosSesionCajaConfiguration.cs:37-51`); `Ventas_Reclamos_Seguro`: `(12, 2)` (`Cfg/VentaReclamoSeguroConfiguration.cs:27-34`); `Volumen_Dosis`: `(12, 4)` (`Cfg/ServicioClinicoInmunizacionConfiguration.cs:50-51`). | EF cree que caben valores que la base rechazaría (por ejemplo montos de caja sobre 99 999 999,99). Las demás precisiones (incluida `Ventas_Servicios.Precio` en `10,2`, `Cfg/VentaServicioConfiguration.cs:21`) coinciden. |
+| D-04 | Longitud y tipo de texto | `Devoluciones_Detalle.Destino_Fisico_Logico` `VARCHAR(30)` (`0001:616`); `Devoluciones_Cabecera.Motivo_SUNAT_Catalogo` `VARCHAR(2)` (`0001:596`); `Recetas_Medicas.Indicaciones_Uso` `VARCHAR(MAX)` (`0001:302`); `Servicios_Citas.MedicamentoTraido`, `.Dosis` y `.Resultado` `NVARCHAR(200)` (`0033:9-11`). | `HasMaxLength(50)` (`Cfg/DevolucionDetalleConfiguration.cs:34-36`); `HasMaxLength(2).IsFixedLength()` (`Cfg/DevolucionCabeceraConfiguration.cs:31-34`); `HasMaxLength(1000)` (`Cfg/RecetaMedicaConfiguration.cs:36-37`); sin `HasMaxLength` en `Cfg/CitaServicioConfiguration.cs` (lo restringe el validador de solicitud a 200). | Longitudes distintas en EF. Además, como en la [Parte A, D-08](maestros-y-seguridad.md#11-discrepancias-entre-scripts-y-ef), EF trata las columnas de texto del `0001` como Unicode salvo `Recetas_Medicas.Numero_Receta`, que sí declara `IsUnicode(false)` y coincide con `VARCHAR(30)` (`Cfg/RecetaMedicaConfiguration.cs:39-42`). |
+| D-05 | Comportamiento `ON DELETE` | Ninguna clave foránea de estas tablas define `ON DELETE` (sin acción). | `DeleteBehavior.Cascade` en: `Transferencias_Cab`→`Transferencias_Det` (`Cfg/TransferenciaConfiguration.cs:81-84`, `Cfg/DetalleTransferenciaConfiguration.cs:46-49`); `DIGEMID_Actas_Destruccion`→`DIGEMID_Actas_Detalle` (`Cfg/DigemidActaDestruccionConfiguration.cs:60-63`, `Cfg/DigemidActaDetalleConfiguration.cs:42-45`); `Ventas_Cabecera`→`Ventas_Detalle` (`Cfg/DetalleVentaConfiguration.cs:46-49`); `Ventas_Cabecera`→`Ventas_Pagos` (`Cfg/VentaPagoConfiguration.cs:54-57`); `Ventas_Cabecera`→`Ventas_Servicios` (`Cfg/VentaServicioConfiguration.cs:23-26`); `Devoluciones_Cabecera`→`Devoluciones_Detalle` (`Cfg/DevolucionCabeceraConfiguration.cs:88-91`, `Cfg/DevolucionDetalleConfiguration.cs:49-52`); `Magistrales_Ordenes_Produccion`→`Magistrales_Consumo_Insumos` (`Cfg/MagistralOrdenProduccionConfiguration.cs:80-83`, `Cfg/MagistralConsumoInsumoConfiguration.cs:47-50`); `Recetas_Digitalizadas_IA`→`Registro_Privacidad_Presidio` (`Cfg/RecetaDigitalizadaIAConfiguration.cs:57-60`). | La base no borra en cascada. En la práctica el borrado es lógico y la cascada de EF solo actuaría sobre entidades rastreadas. |
+| D-06 | Claves foráneas que el script crea y EF no modela como relación | `FK_Cuarentena_Devolucion` (`0001:652`), `FK_VentaDet_Receta` (`0001:378`), `FK_Magistral_Receta` (`0001:710`), `FK_RecetaIA_Receta` (`0001:428`), `FK_Agenda_Cliente` (`0001:763`), `FK_Inmunizacion_Cliente` (`0001:406`), `FK_Servicios_Citas_Cliente` (`0032:5`), `FK_Servicios_Citas_Servicio` (`0032:6`), `FK_Ventas_Servicios_Servicio` (`0033:22`) y `FK_Ventas_Servicios_Cita` (`0033:23`). | Las columnas se mapean como propiedades escalares (`Detalle_Dev_ID`: `Cfg/DigemidInventarioCuarentenaConfiguration.cs:28`; `Receta_ID` en ventas: `Cfg/DetalleVentaConfiguration.cs:25`; en magistrales: `Cfg/MagistralOrdenProduccionConfiguration.cs:24`; en recetas digitalizadas: `Cfg/RecetaDigitalizadaIAConfiguration.cs:20`; `Cliente_ID` y `Servicio_ID` en citas: `Cfg/CitaServicioConfiguration.cs:19-20`; `Servicio_ID` y `Cita_ID` en ventas de servicios: `Cfg/VentaServicioConfiguration.cs:19-20`) sin `HasOne`, y en `Servicios_Agenda` y `Servicios_Clinicos_Inmunizacion` no hay navegación al cliente. | La base sí hace cumplir esas relaciones; el modelo de EF no las conoce (las consultas resuelven los nombres en lecturas separadas, como en `CitaDtoMapper.cs:17-22` y `GetVentaByIdQueryHandler.cs:61-65`). |
+| D-07 | Índices | En el script y no en EF: `IX_Ventas_Cabecera_Sucursal_Fecha_Estado` (`0012:2`), `IX_Devoluciones_Sesion` (`0016:12`), `IX_Agenda_Fecha` (`0001:768`), `IX_Servicios_Citas_Sucursal_Fecha` (`0032:22-23`). En EF y no en el script: índices por `Cliente_ID` y por `Medico_ID` en `Recetas_Medicas` (`Cfg/RecetaMedicaConfiguration.cs:65-66`) y por `Sucursal_ID` y por `Empleado_ID` en `POS_Sesiones_Caja` (`Cfg/PosSesionCajaConfiguration.cs:84-85`). `Lotes_Inventario`: el script lo llama `IX_Lotes_Caducidad` (`0001:166`). | EF declara `HasIndex(x => x.FechaCaducidad)` sin nombre (`Cfg/LoteInventarioConfiguration.cs:49`); por convención lo nombraría `IX_Lotes_Inventario_Fecha_Caducidad`. | Los índices de EF que el script no crea no existen en la base. Los demás índices (`UX_*` y `IX_*` de ventas, pagos, servicios de venta, comprobantes, series, delivery y actas) coinciden en nombre y filtro. |
 | D-08 | Valores por defecto con significado distinto | `Estado_Aceptacion` `DEFAULT 'Pendiente'` (`0001:573`); `Estado_Produccion` `DEFAULT 'En_Proceso'` (`0001:701`). | El código inserta siempre `NoEnviado` (`VentaComprobanteGenerator.cs:55,69`) y `Iniciada` (`Ent/MagistralOrdenProduccion.cs:9`). | Los valores por defecto de la base no se usan nunca y no son valores válidos del dominio. |
 | D-09 | Columnas con `DEFAULT` pero sin `NOT NULL` | Admiten `NULL`: `Repeticiones_Max` (`0001:301`), `Requiere_Revision_Humana` y `Fecha_Procesamiento` (`0001:419-420`), `Estado_Resolucion` y `Fecha_Ingreso_Cuarentena` (`0001:639-640`), `Estado_Cita` (`0001:759`). Igual otras (`Estado_Serie`, `Estado_Aceptacion`, `Estado_Produccion`, `Fecha_*`). | Obligatorias (`IsRequired()`): `Repeticiones_Max` (`Cfg/RecetaMedicaConfiguration.cs:32-34`), `Requiere_Revision_Humana` y `Fecha_Procesamiento` (`Cfg/RecetaDigitalizadaIAConfiguration.cs:40-46`), `Estado_Resolucion` y `Fecha_Ingreso_Cuarentena` (`Cfg/DigemidInventarioCuarentenaConfiguration.cs:40-48`), `Estado_Cita` (`Cfg/ServicioAgendaConfiguration.cs:33-36`). | Misma naturaleza que la D-02 de la Parte A. La aplicación siempre envía valor; el resto de las columnas de este grupo (`Estado_Serie`, `Estado_Aceptacion`, `Estado_Produccion`, `Fecha_Emision`, etc.): No verificado si EF las marca obligatorias. |
-| D-10 | Fechas `DATETIME` | `Fecha_Despacho`, `Fecha_Recepcion`, `Fecha_Hora_Apertura`, `Fecha_Hora_UTC`, `Fecha_Pago`, `Fecha_Emision`, `Fecha_Devolucion`, `Fecha_Preparacion`, `Fecha_Hora_Programada`, `Fecha_Admn_Fisica`, `Fecha_Verificacion_Receta`, etc. | Propiedades `DateTime` sin tipo de columna; EF usa `datetime2` por convención y el contexto fuerza `Kind = Utc` con un conversor (`DbContext:70-77`). | Como en la Parte A, D-09. No se guarda zona horaria: los valores se interpretan como UTC. |
+| D-10 | Fechas `DATETIME` | `Fecha_Despacho`, `Fecha_Recepcion`, `Fecha_Hora_Apertura`, `Fecha_Hora_UTC`, `Fecha_Pago`, `Fecha_Emision`, `Fecha_Devolucion`, `Fecha_Preparacion`, `Fecha_Hora_Programada`, `Fecha_Admn_Fisica`, `Fecha_Verificacion_Receta`, etc. | Propiedades `DateTime` sin tipo de columna; EF usa `datetime2` por convención y el contexto fuerza `Kind = Utc` con un conversor (`DbContext:74-81`). | Como en la Parte A, D-09. No se guarda zona horaria: los valores se interpretan como UTC. |
 | D-11 | `Ventas_Cabecera.Estado` | `VARCHAR(20)`, valores del `CHECK` = nombres del enum. | La configuración declara dos conversiones seguidas, una con `EnumDescriptionConverter<EstadoVenta>` y otra `HasConversion<string>()` (`Cfg/VentaConfiguration.cs:44-47`). | El enum no tiene atributos `Description`, por lo que ambas guardan el nombre. Cuál prevalece de las dos: No verificado (no se ejecutó). Sin consecuencia visible con los valores actuales. |
 
-**Coincidencias comprobadas** (para que no se busquen como discrepancias): nombres de las 23 tablas y de las columnas mapeadas (salvo D-01 y las propiedades de los índices); `RowVersion` de las cuatro tablas del `0019` (`IsRowVersion`); valores de `Estado_Logistico` y de las descripciones de `Estado_Sesion`, `Estado_Despacho`, `Destino_Fisico_Logico`, `Modalidad_Registro` y `Tipo_Comprobante` con los `CHECK` o valores del dominio; `UX_Inventario_Sucursal_Lote`, `UX_Lotes_Producto_NumeroLote`, `UX_POS_Sesiones_Caja_Empleado_Abierta`, `UX_Despachos_Delivery_Transaccion`, `UX_DIGEMID_Actas_Destruccion_Tenant_Numero_Resolucion_Interna` y los índices de `SerieFiscalIndexes` (`sofia-apis/src/SOFIA.Application/SeriesFiscales/SerieFiscalIndexes.cs:5-7`) con su nombre en el script.
+**Coincidencias comprobadas** (para que no se busquen como discrepancias): nombres de las 25 tablas y de las columnas mapeadas (salvo D-01 y las propiedades de los índices); `RowVersion` de las cuatro tablas del `0019` (`IsRowVersion`); valores de `Estado_Logistico` y de las descripciones de `Estado_Sesion`, `Estado_Despacho`, `Destino_Fisico_Logico`, `Modalidad_Registro` y `Tipo_Comprobante` con los `CHECK` o valores del dominio; `UX_Inventario_Sucursal_Lote`, `UX_Lotes_Producto_NumeroLote`, `UX_POS_Sesiones_Caja_Empleado_Abierta`, `UX_Despachos_Delivery_Transaccion`, `UX_DIGEMID_Actas_Destruccion_Tenant_Numero_Resolucion_Interna`, `IX_Ventas_Servicios_Transaccion` y los índices de `SerieFiscalIndexes` (`sofia-apis/src/SOFIA.Application/SeriesFiscales/SerieFiscalIndexes.cs:5-7`) con su nombre en el script.
 
 ---
 
-## 13. Historial de los 29 scripts
+## 13. Historial de los 33 scripts
 
-Fuentes del «por qué», y solo estas: (a) los comentarios del propio script; (b) el asunto del commit que lo agregó o modificó, obtenido con `git -C sofia-apis log --format="%h %ad %s" --date=short -- src/SOFIA.DbUp/Scripts/<archivo>`; (c) el código que necesita el cambio. Los commits de este repositorio solo tienen asunto (sin cuerpo), así que cuando el script no trae comentario el motivo se limita al asunto del commit. Donde ni uno ni otro dan el motivo, dice «Motivo no documentado». Las líneas son las de `wc -l` (el CSV `docs/_inventario/scripts-dbup.csv` cuenta una más en cada archivo; ver apartado de pendientes). «Idempotente» = se puede volver a correr sin error ni cambios (usa `IF NOT EXISTS`, `IF COL_LENGTH(...) IS NULL`, `DROP … IF EXISTS` o equivalente).
+Fuentes del «por qué», y solo estas: (a) los comentarios del propio script; (b) el asunto del commit que lo agregó o modificó, obtenido con `git -C sofia-apis log --format="%h %ad %s" --date=short -- src/SOFIA.DbUp/Scripts/<archivo>`; (c) el código que necesita el cambio. Los commits de este repositorio solo tienen asunto (sin cuerpo), así que cuando el script no trae comentario el motivo se limita al asunto del commit. Donde ni uno ni otro dan el motivo, dice «Motivo no documentado». Las líneas coinciden exactamente con `docs/_inventario/scripts-dbup.csv` (conteo exacto de saltos de línea `\n`). «Idempotente» = se puede volver a correr sin error ni cambios (usa `IF NOT EXISTS`, `IF COL_LENGTH(...) IS NULL`, `IF OBJECT_ID(...) IS NULL`, `DROP … IF EXISTS` o equivalente).
 
 El commit `ed9a464` (2026-05-25, «chore(infra): restructure project directories moving to src folder») solo movió `0001` a `0004` de carpeta; no se repite en la tabla.
 
 | N.º | Archivo (líneas) | Commits (fecha) | Qué hace | Por qué | Idempotente | Datos existentes |
 |---|---|---|---|---|---|---|
-| 0001 | `0001_Initial_Schema.sql` (857) | Creado `01e4100` (2026-05-03). **Editado después en el mismo archivo** por `6578414` (05-03), `77a0e26` (05-04), `c166f90` (05-05), `5b14dd7` (05-06) y `513ca79` (08-28) | Crea **44 tablas** (`CREATE TABLE` en el script): las 23 de esta Parte B y 21 de la Parte A, con sus claves, `CHECK` y claves foráneas; más los índices `UX_Lotes_Producto_NumeroLote` (`:164`), `IX_Lotes_Caducidad` (`:166`), `IX_Agenda_Fecha` (`:768`), `IX_Cuentas_Login` (`:852`) y `UX_Empleados_LicenciaProf` (`:855`). | `01e4100`: «implement DbUp for database schema management and initial script». Las ediciones: `6578414` «implementar modulo completo de seguridad y rbac» (agregó `Recovery_Token`, `Recovery_Token_Expiry` y las columnas de auditoría de roles y permisos); `77a0e26` «implementar módulo LoteInventario con CRUD completo…» (las fechas de lote pasaron de `DATE` a `DATETIMEOFFSET`); `c166f90` «validar duplicidad en lotes y consolidar esquema inicial» (agregó `UX_Lotes_Producto_NumeroLote`); `5b14dd7` «implementar modulo de ventas y correccion de claims» (agregó `Estado`, `Motivo_Anulacion` y `CHK_Venta_Estado` a `Ventas_Cabecera`); `513ca79` «add CRUD commands, multi-tenant schema and unit test fixes» (quitó el `UNIQUE` global de `Sucursales.Numero_Licencia` y de `Empleados.Licencia_Prof` y agregó `UX_Empleados_LicenciaProf`). El motivo de cada columna o tabla del esquema inicial: Motivo no documentado. | No | No toca datos |
+| 0001 | `0001_Initial_Schema.sql` (857) | Creado `01e4100` (2026-05-03). **Editado después en el mismo archivo** por `6578414` (05-03), `77a0e26` (05-04), `c166f90` (05-05), `5b14dd7` (05-06) y `513ca79` (08-28) | Crea **44 tablas** (`CREATE TABLE` en el script): 23 de esta Parte B y 21 de la Parte A, con sus claves, `CHECK` y claves foráneas; más los índices `UX_Lotes_Producto_NumeroLote` (`:164`), `IX_Lotes_Caducidad` (`:166`), `IX_Agenda_Fecha` (`:768`), `IX_Cuentas_Login` (`:852`) y `UX_Empleados_LicenciaProf` (`:855`). | `01e4100`: «implement DbUp for database schema management and initial script». Las ediciones: `6578414` «implementar modulo completo de seguridad y rbac» (agregó `Recovery_Token`, `Recovery_Token_Expiry` y las columnas de auditoría de roles y permisos); `77a0e26` «implementar módulo LoteInventario con CRUD completo…» (las fechas de lote pasaron de `DATE` a `DATETIMEOFFSET`); `c166f90` «validar duplicidad en lotes y consolidar esquema inicial» (agregó `UX_Lotes_Producto_NumeroLote`); `5b14dd7` «implementar modulo de ventas y correccion de claims» (agregó `Estado`, `Motivo_Anulacion` y `CHK_Venta_Estado` a `Ventas_Cabecera`); `513ca79` «add CRUD commands, multi-tenant schema and unit test fixes» (quitó el `UNIQUE` global de `Sucursales.Numero_Licencia` y de `Empleados.Licencia_Prof` y agregó `UX_Empleados_LicenciaProf`). El motivo de cada columna o tabla del esquema inicial: Motivo no documentado. | No | No toca datos |
 | 0002 | `0002_SeedBaseRoles.sql` (39) | `f0680a9` (2026-05-03) | Inserta 6 roles base en `Seguridad_Roles` (`Admin`, `Gerente`, `Farmaceutico`, `Tecnico`, `Cajero`, `Auditor`) si no existen por nombre. | Encabezado: «SEED BASE ROLES FOR RBAC»; commit: «finalize RBAC module and fix JWT validation issues». | Sí (`IF NOT EXISTS` por rol, `:5,11,17,23,29,35`) | **Inserta** datos (Parte A) |
 | 0003 | `0003_Digemid_Catalogo.sql` (27) | `ec0f91f` (2026-05-24). **Editado** en `34089ec` (2026-10-28) | Crea `DIGEMID_Catalogo_Productos` (con las columnas `Forma_Farmaceutica_Simplificada`, `Presentacion` y `Fecha_Vencimiento_Registro`, agregadas por `34089ec`) y el índice `IX_DIGEMID_Catalogo_Productos_Nom_Prod`. | Commit: «add digemid operations and security auditing». El script no trae comentario de motivo. | No | No toca datos |
 | 0004 | `0004_Seed_Digemid_Catalogo.sql` (29 886) | `ec0f91f` (2026-05-24). **Reescrito** en `34089ec` (2026-10-28) | Inserta en `DIGEMID_Catalogo_Productos` las 29 698 filas del catálogo oficial, en 60 lotes dentro de una transacción, y verifica el conteo y los caracteres antes de confirmar (la versión original copiaba desde la base `SofiaDb` si existía). | Comentario: «Seed of the DIGEMID catalog from the official CSV export, all-or-nothing and self-verified before commit». | No: no tiene guarda de «tabla vacía»; sobre una tabla con datos falla la verificación de conteo (`:29883`) y la transacción se revierte | **Inserta** el catálogo oficial (Parte A) |
-| 0005 | `0005_Empresa_MultiTenant.sql` (92) | `513ca79` (2026-08-28). **Editado** en `34089ec` (2026-10-28): se separó en lotes con `GO` | Crea `Empresas` y `IX_Empresas_RUC`; agrega `Empresa_ID`, `TenantId` y `FK_Sucursales_Empresa` a `Sucursales`; `TenantId` a `Empleados` y `Seguridad_Cuentas`; con SQL dinámico agrega `TenantId` a toda tabla con `IsDeleted` que no la tenga (**las 23 de esta Parte B**); crea `UX_Sucursales_Empresa_Licencia`. | Encabezado: «EMPRESA - MULTI-TENANT SUPPORT. Creates the Empresas table and adds multi-tenant columns to existing tables». | Parcial: el SQL dinámico y el índice final están protegidos (`:65-69`, `:81-85`); `CREATE TABLE` y los `ALTER TABLE ADD` no | No rellena `TenantId` de las filas existentes (quedan `NULL`) |
+| 0005 | `0005_Empresa_MultiTenant.sql` (92) | `513ca79` (2026-08-28). **Editado** en `34089ec` (2026-10-28): se separó en lotes con `GO` | Crea `Empresas` y `IX_Empresas_RUC`; agrega `Empresa_ID`, `TenantId` y `FK_Sucursales_Empresa` a `Sucursales`; `TenantId` a `Empleados` y `Seguridad_Cuentas`; con SQL dinámico agrega `TenantId` a toda tabla con `IsDeleted` que no la tenga (**las 23 del `0001` de esta Parte B**); crea `UX_Sucursales_Empresa_Licencia`. | Encabezado: «EMPRESA - MULTI-TENANT SUPPORT. Creates the Empresas table and adds multi-tenant columns to existing tables». | Parcial: el SQL dinámico y el índice final están protegidos (`:65-69`, `:81-85`); `CREATE TABLE` y los `ALTER TABLE ADD` no | No rellena `TenantId` de las filas existentes (quedan `NULL`) |
 | 0006 | `0006_RefreshTokens.sql` (23) | Creado `6c5cc2b` (2026-08-28). **Editado** en `b11f950` (2026-08-31) | Crea `RefreshTokens` con sus dos índices. | Comentario: «Refresh token store for short-lived JWT rotation»; commit `6c5cc2b`: «add refresh token rotation with explicit revocation on logout». La edición `b11f950` cambió la clave foránea de `[dbo].[Cuentas]([Id])` a `[dbo].[Seguridad_Cuentas]([Cuenta_ID])` (diff del commit); su asunto («implement core domain entities, controllers, and CQRS handlers for DIGEMID, patient, professional, and corporate management modules») no menciona ese cambio. | No | No toca datos |
 | 0007 | `0007_CuentasSucursales.sql` (11) | `3bee107` (2026-09-06) | Crea `Seguridad_CuentasSucursales`. | Commit: «user accounts CRUD with branch assignment and tenant-scoped creation». Sin comentario en el script. | No | No toca datos |
 | 0008 | `0008_RolesSucursales.sql` (7) | `3bee107` (2026-09-06) | Crea `Seguridad_Roles_Sucursales`. | Mismo commit que el `0007`; sin comentario en el script. | No | No toca datos |
@@ -1347,8 +1486,12 @@ El commit `ed9a464` (2026-05-25, «chore(infra): restructure project directories
 | 0027 | `0027_VentasPagos_Transaccion_Index.sql` (5) | `00991bc` (2026-10-02) | Crea `IX_Ventas_Pagos_Transaccion`. | Comentario: los pagos «are always read by sale (receipt, cash count, dashboard), which otherwise scans the whole table»; commit: «add dashboard summary endpoints with branch scope and real figures». | Sí | No toca datos |
 | 0028 | `0028_Ventas_Sesion_Anulacion.sql` (8) | `358935e` (2026-10-08) | Agrega `Ventas_Cabecera.Sesion_Anulacion_ID` y `FK_VentaCab_Sesion_Anulacion`. | Comentario: sesión de caja desde la que se anuló una venta cobrada, «so the cash handed back is counted in the drawer it left»; commit: «require an open cash session to void a charged sale and count the refund there». | Sí | No toca datos |
 | 0029 | `0029_Plataforma_Suscripciones.sql` (23) | `6f6b837` (2026-11-14) | Agrega `Seguridad_Cuentas.Es_Admin_Plataforma BIT NOT NULL` con `DF_Seguridad_Cuentas_Es_Admin_Plataforma` (`0029:2-3`) y crea `Plataforma_Configuracion_Pago` (`0029:6-22`). Ambas tablas son de la Parte A. | Comentario: marca de operador de plataforma «set by hand, never by the application» y fila única con los datos de pago que ven las empresas que deben pagar; commit: «add platform operator subscription management». | Sí (`IF COL_LENGTH(...) IS NULL` y `IF OBJECT_ID(...) IS NULL`) | No toca datos: no marca ninguna cuenta como operador ni inserta la fila de pago |
+| 0030 | `0030_Plataforma_Avisos_Vencimiento.sql` (21) | `21d06c8` (2026-11-26) | Crea `Plataforma_Avisos_Enviados` (`0030:2-16`, Parte A) con `PK_Plataforma_Avisos_Enviados` sobre `Aviso_ID` y el índice único `UX_Plataforma_Avisos_Enviados` sobre (`Empresa_ID`, `Fecha`, `Dias`) (`0030:19-20`). | Comentario: «Remembers which expiry notices already went out, so a retried or repeated daily run never mails twice»; commit: «send daily subscription expiry notices to companies and the owner». | Sí (`IF OBJECT_ID(...) IS NULL` y `IF NOT EXISTS`) | No toca datos |
+| 0031 | `0031_Servicios_Catalogo.sql` (22) | `736de09` (2026-11-27) | Crea `Servicios_Catalogo` (`0031:2-17`, Parte A) con `PK_Servicios_Catalogo` sobre `Servicio_ID`, `CK_Servicios_Catalogo_Precio` (`[Precio] > 0`) y el índice único filtrado `UX_Servicios_Catalogo_Tenant_Nombre` sobre (`TenantId`, `Nombre`) `WHERE IsDeleted = 0` (`0031:20-21`). | Comentario: «Services each company charges for; nothing is preloaded and names are unique per company»; commit: «add services catalog, appointments and charging of performed services». | Sí (`IF OBJECT_ID(...) IS NULL` y `IF NOT EXISTS`) | No toca datos |
+| 0032 | `0032_Servicios_Citas.sql` (24) | `736de09` (2026-11-27) | Crea `Servicios_Citas` (`0032:2-19`, apartado 9.6) con `PK_Servicios_Citas` sobre `Cita_ID`, `FK_Servicios_Citas_Cliente` (`Pacientes_Clientes`), `FK_Servicios_Citas_Servicio` (`Servicios_Catalogo`) y el índice filtrado `IX_Servicios_Citas_Sucursal_Fecha` sobre (`TenantId`, `Sucursal_ID`, `FechaHora`) `WHERE IsDeleted = 0` (`0032:22-23`). | Comentario: «Service appointments of each branch»; commit: «add services catalog, appointments and charging of performed services». | Sí (`IF OBJECT_ID(...) IS NULL` y `IF NOT EXISTS`) | No toca datos |
+| 0033 | `0033_Servicios_Atencion.sql` (38) | `736de09` (2026-11-27) | En `Servicios_Citas` cambia `Cliente_ID` a `NULL` (`0033:2`) y agrega 8 columnas de atención (`Origen`, `Lote_ID`, `MedicamentoTraido`, `Dosis`, `Resultado`, `VentaPrevia_ID`, `VentaId`, `FechaAtencion`, `0033:5-14`). Crea `Ventas_Servicios` (`0033:18-33`, apartado 6.6) con `PK_Ventas_Servicios`, tres claves foráneas (`FK_Ventas_Servicios_Venta`, `FK_Ventas_Servicios_Servicio`, `FK_Ventas_Servicios_Cita`), `CHK_Ventas_Servicios_Precio` (`[Precio] > 0`) y el índice `IX_Ventas_Servicios_Transaccion` (`0033:36-37`). | Comentarios: «What is recorded when a service is performed; a walk-in may have no patient» y «Services charged in a sale»; commit: «add services catalog, appointments and charging of performed services». | Sí (`ALTER COLUMN … NULL` sobre columna existente, `IF COL_LENGTH(...) IS NULL`, `IF OBJECT_ID(...) IS NULL` y `IF NOT EXISTS`) | No toca datos (las 8 columnas nuevas de `Servicios_Citas` son `NULL`) |
 
-**Resumen:** idempotentes con guardas explícitas: `0002`, `0015` y `0017` a `0029` (15 scripts; el `0004` dejó de serlo en `34089ec`). Parcialmente: `0005` (1). No idempotentes: `0001`, `0003`, `0004`, `0006` a `0014` y `0016` (13). Scripts que modifican o eliminan datos existentes: `0009` (relleno y borrado de columna), `0013` (borra todas las presentaciones de venta) y `0020` (`UPDATE` de laboratorios); insertan filas `0002`, `0004` y `0017`. Los scripts `0009`, `0013` y `0020` tocan solo tablas de la Parte A.
+**Resumen:** idempotentes con guardas explícitas: `0002`, `0015` y `0017` a `0033` (19 scripts; el `0004` dejó de serlo en `34089ec`). Parcialmente: `0005` (1). No idempotentes: `0001`, `0003`, `0004`, `0006` a `0014` y `0016` (13). Scripts que modifican o eliminan datos existentes: `0009` (relleno y borrado de columna), `0013` (borra todas las presentaciones de venta) y `0020` (`UPDATE` de laboratorios); insertan filas `0002`, `0004` y `0017`. Los scripts `0009`, `0013` y `0020` tocan solo tablas de la Parte A.
 
 ---
 
@@ -1360,7 +1503,7 @@ La guía del desarrollador ya explica cómo ejecutar DbUp y cómo agregar un scr
 
 - Toma la cadena de conexión del primer argumento o de `ConnectionStrings:DefaultConnection` (`Program.cs:12-14`) y termina con código `-1` si falta (`:16-22`).
 - Crea la base si no existe (`EnsureDatabase.For.SqlDatabase`, `:25`).
-- Construye el actualizador con los scripts `.sql` incrustados en el ensamblado (`WithScriptsEmbeddedInAssembly`, `:27-32`; el `.csproj` incrusta `Scripts\*.sql`, `SOFIA.DbUp.csproj:18-20`) y ejecuta `PerformUpgrade()` (`:34`). Si falla imprime el error y devuelve `-1` (`:36-45`).
+- Construye el actualizador con los scripts `.sql` incrustados en el ensamblado (`WithScriptsEmbeddedInAssembly`, `:27-32`; el `.csproj` incrusta `Scripts\*.sql`, `SOFIA.DbUp.csproj:20-22`) y ejecuta `PerformUpgrade()` (`:34`). Si falla imprime el error y devuelve `-1` (`:36-45`).
 - **No** llama a `JournalTo…` ni a `WithTransaction…` ni a `WithScriptNameComparer`: usa el diario, el modo de transacción y el comparador por defecto de la biblioteca.
 
 **Cómo registra los scripts aplicados.** Con el diario por defecto de `dbup-sqlserver` 7.2.0. La documentación XML del propio paquete, que está en el caché local de NuGet, dice que el diario de SQL Server «tracks version numbers … using a table called dbo.SchemaVersions» (`~/.nuget/packages/dbup-sqlserver/7.2.0/lib/netstandard2.0/dbup-sqlserver.xml:161-165`). **No se consultó la base de datos**, así que el nombre de la tabla y sus columnas quedan como **No verificado** en un entorno real; el código del repositorio no nombra la tabla.
@@ -1373,7 +1516,7 @@ La guía del desarrollador ya explica cómo ejecutar DbUp y cómo agregar un scr
 2. Si se **renombra**, DbUp lo trata como un script nuevo y lo ejecuta de nuevo; los scripts sin guardas (por ejemplo los `CREATE TABLE`) fallarían en las bases que ya tienen el objeto.
 3. Un script que falla a mitad deja los cambios anteriores sin deshacer si no hay transacción (el programa no pide transacción): modo por defecto de la biblioteca, **No verificado**.
 
-**Esto ya pasó en este repositorio.** `0001_Initial_Schema.sql` fue editado cinco veces después de su commit inicial (`6578414`, `77a0e26`, `c166f90`, `5b14dd7`, `513ca79`) y `0006_RefreshTokens.sql` una vez (`b11f950`); los detalles están en la tabla de la sección 13. Esas ediciones no pudieron llegar por DbUp a ninguna base creada antes de cada edición. El propio `0018` lo ilustra: dice que `UX_Inventario_Sucursal_Lote` estaba «declared by the EF model since the start but never created by a script» (`0018:27`). Los scripts `0007` a `0028` tienen cada uno un solo commit que toca su contenido (salida de `git log` por archivo), y desde el `0017` todos llevan guardas de idempotencia (ver el resumen de la sección 13); eso coincide con la regla «nunca modifiques ni renombres un script ya aplicado» de la guía (apartado 8.4).
+**Esto ya pasó en este repositorio.** `0001_Initial_Schema.sql` fue editado cinco veces después de su commit inicial (`6578414`, `77a0e26`, `c166f90`, `5b14dd7`, `513ca79`), `0003` y `0005` en `34089ec`, `0004` fue reescrito en `34089ec` y `0006_RefreshTokens.sql` fue editado una vez (`b11f950`); los detalles están en la tabla de la sección 13. Esas ediciones no pudieron llegar por DbUp a ninguna base creada antes de cada edición. El propio `0018` lo ilustra: dice que `UX_Inventario_Sucursal_Lote` estaba «declared by the EF model since the start but never created by a script» (`0018:27`). Los scripts `0007` a `0033` tienen cada uno un solo commit que toca su contenido (salida de `git log` por archivo), y desde el `0017` todos llevan guardas de idempotencia (ver el resumen de la sección 13); eso coincide con la regla «nunca modifiques ni renombres un script ya aplicado» de la guía (apartado 8.4).
 
 ---
 
@@ -1398,25 +1541,26 @@ La guía del desarrollador ya explica cómo ejecutar DbUp y cómo agregar un scr
 - `DIGEMID_Actas_Detalle` y `Recetas_Digitalizadas_IA` **no las escribe ni las lee ningún código**. Además, `GenerarActaDestruccionCommandHandler` crea el acta sin líneas, así que una acta no registra qué se destruyó.
 - `Ventas_Reclamos_Seguro` se escribe con estado fijo `Aprobado` y un código de autorización generado localmente (`VentaSeguroProcessor.cs:18-25`); no hay integración con aseguradoras.
 - No existe el envío de comprobantes a SUNAT: todos los comprobantes quedan `NoEnviado`, y las columnas `Hash_Firma_Digital`, `Ruta_Archivo_XML`, `Ruta_Archivo_CDR` y `URL_Publica_Verificacion` no tienen quién las llene.
-- Sin pantalla enrutada: `Transferencias_Cab`/`Transferencias_Det`, `DIGEMID_Inventario_Cuarentena`, `DIGEMID_Actas_*`, `Despachos_Delivery`, `Magistrales_*`, `Servicios_Agenda`, `Servicios_Clinicos_Inmunizacion`.
-- Columnas de estado sin `CHECK` en la base: `Estado_Resolucion` (cuarentena), `Estado_Reclamo`, `Estado_Cita`, `Estado_Produccion`, `Estado_Serie`, `Estado_Aceptacion` y `Metodo_Pago`; solo el dominio las restringe, y dos de ellas tienen un valor por defecto en la base que el dominio no usa (D-08).
+- Sin pantalla enrutada: `Transferencias_Cab`/`Transferencias_Det`, `DIGEMID_Inventario_Cuarentena`, `DIGEMID_Actas_*`, `Despachos_Delivery`, `Magistrales_*`, `Servicios_Agenda` y `Servicios_Clinicos_Inmunizacion` (`Servicios_Citas` y `Ventas_Servicios` sí tienen pantallas en `/citas` y `/pos`).
+- Columnas de estado o enum sin `CHECK` en la base: `Estado_Resolucion` (cuarentena), `Estado_Reclamo`, `Estado_Cita` (`Servicios_Agenda`), `Estado` y `Origen` (`Servicios_Citas`), `Estado_Produccion`, `Estado_Serie`, `Estado_Aceptacion` y `Metodo_Pago`; solo el dominio las restringe, y dos de ellas tienen un valor por defecto en la base que el dominio no usa (D-08).
+- En `Servicios_Citas`, las columnas `Sucursal_ID`, `Lote_ID`, `VentaPrevia_ID` y `VentaId` no tienen clave foránea en la base (`0032:7`, `0033:8,12-13`), y `VentaId` se nombró sin guion bajo a diferencia de `VentaPrevia_ID`.
 - `SUNAT_Series_Fiscales.Correlativo_Actual` no tiene `RowVersion`; la unicidad del número emitido la garantiza `UX_SUNAT_Comprobantes_Emitidos_Serie_Correlativo`, que no ignora las filas con borrado lógico.
-- Ocho `CHECK` de la base no están declarados en EF (D-02) y varias relaciones de la base no existen en el modelo de EF (D-06).
+- Nueve `CHECK` de la base no están declarados en EF (D-02) y diez relaciones de la base no existen en el modelo de EF (D-06).
 - `Magistrales_Consumo_Insumos.Unidad_Medida` es texto libre, sin relación con `Unidades_Medida`.
 - La base no impide que `Transferencias_Cab` tenga la misma sucursal de origen y de destino (sin `CHECK`), pero el dominio sí lo rechaza (`Transferencia.cs:47-50`).
 
-**En curso (sin commitear):** ninguno. Ningún apartado de este documento se apoya en archivos con cambios locales (los hay en ambos repositorios por otra tarea; se leyó solo de los commits `6f6b837` y `558ad35`).
+**En curso (sin commitear):** ninguno. Todo el documento se verificó contra los commits `sofia-apis` `736de09` y `sofia-web-spa` `2791cb9`.
 
 **Contraste con los inventarios CSV**
 
-- `docs/_inventario/tablas.csv` **coincide** con lo encontrado: lista las 23 tablas de esta Parte B con el mismo script y la misma línea de su `CREATE TABLE` (todas en `0001_Initial_Schema.sql`). Total del CSV: 50 tablas (23 de esta parte + 27 de la Parte A); el `0001` crea 44 de ellas. Con el `0029` hay 51 (23 + 28).
-- `docs/_inventario/scripts-dbup.csv` lista 28 scripts: no incluye el `0029` (hay 29 en `6f6b837`); `docs/_inventario/tablas.csv` tampoco lista `Plataforma_Configuracion_Pago` (51 tablas en los scripts). Para los 28 que lista, coincide. Su columna de líneas es **una más** que `wc -l` en todos los scripts (por ejemplo `0001` figura con 858 y tiene 857); no afecta a nada y no se investigó la causa; se usan en esta Parte B los números de `wc -l`.
+- `docs/_inventario/tablas.csv` **coincide** con lo encontrado: lista las **55 tablas** del sistema (**25 de esta Parte B** y **30 de la Parte A**) con el script y la línea exacta de su `CREATE TABLE` (`0001` crea 44; `0003`, `0005`, `0006`, `0007`, `0008`, `0010`, `0029`, `0030`, `0031`, `0032` y `0033` crean una cada uno).
+- `docs/_inventario/scripts-dbup.csv` **coincide** con los **33 scripts** (`0001` a `0033`) y sus conteos de líneas por saltos `\n` (incluido `0007_CuentasSucursales.sql` con 11, y los cuatro nuevos: `0030` con 21, `0031` con 22, `0032` con 24 y `0033` con 38).
 
 ---
 
 ## 16. Tabla de cobertura
 
-Inventario: las **23 tablas** asignadas y los **29 scripts** `0001` a `0029`. «Columnas» incluye las siete de auditoría y borrado lógico, `TenantId` (0005) y, donde aplica, `RowVersion` (0019) y las agregadas por otros scripts; «Índices» cuenta los índices distintos de la clave primaria; «Constraints `CHECK`» es el estado final. Los conteos se calcularon con un script de solo lectura sobre los `.sql` (columnas del `CREATE TABLE` más `ALTER TABLE … ADD` posteriores, más una por `TenantId`; claves foráneas; `CHECK` finales) y se compararon con las filas escritas en cada apartado del documento; coinciden.
+Inventario: las **25 tablas** asignadas (de las **55 tablas** totales: 30 en la Parte A + 25 en esta Parte B) y los **33 scripts** `0001` a `0033`. «Columnas» incluye las siete de auditoría y borrado lógico, `TenantId` y, donde aplica, `RowVersion` (0019) y las agregadas por otros scripts; «Índices» cuenta los índices distintos de la clave primaria; «Constraints `CHECK`» es el estado final. Los conteos se verificaron contra los `.sql` (columnas del `CREATE TABLE` más `ALTER TABLE … ADD` posteriores, más `TenantId` cuando vino del `0005`; claves foráneas; `CHECK` finales) y coinciden con las filas escritas en cada apartado del documento.
 
 | # | Tabla | Columnas | FKs | Índices | `CHECK` | Scripts que la tocan | Apartado |
 |---|---|---|---|---|---|---|---|
@@ -1434,50 +1578,54 @@ Inventario: las **23 tablas** asignadas y los **29 scripts** `0001` a `0029`. «
 | 12 | `Ventas_Detalle` | 17 | 4 | 1 | 2 | `0001`, `0005`, `0010`, `0020`, `0024` | 6.3 |
 | 13 | `Ventas_Pagos` | 14 | 1 | 1 | 1 | `0001`, `0005`, `0020`, `0027` | 6.4 |
 | 14 | `Ventas_Reclamos_Seguro` | 15 | 2 | 0 | 0 | `0001`, `0005` | 6.5 |
-| 15 | `SUNAT_Series_Fiscales` | 14 | 1 | 2 | 1 | `0001`, `0005`, `0018` | 7.1 |
-| 16 | `SUNAT_Comprobantes_Emitidos` | 25 | 2 | 2 | 0 | `0001`, `0005`, `0018`, `0024` | 7.2 |
-| 17 | `Devoluciones_Cabecera` | 18 | 4 | 1 | 1 | `0001`, `0005`, `0016`, `0020` | 8.1 |
-| 18 | `Devoluciones_Detalle` | 13 | 2 | 0 | 2 | `0001`, `0005`, `0020` | 8.2 |
-| 19 | `Despachos_Delivery` | 16 | 1 | 1 | 1 | `0001`, `0005`, `0021` | 9.1 |
-| 20 | `Magistrales_Ordenes_Produccion` | 17 | 5 | 0 | 0 | `0001`, `0005` | 9.2 |
-| 21 | `Magistrales_Consumo_Insumos` | 13 | 2 | 0 | 0 | `0001`, `0005` | 9.3 |
-| 22 | `Servicios_Agenda` | 10 | 3 | 1 | 0 | `0001`, `0005` | 9.4 |
-| 23 | `Servicios_Clinicos_Inmunizacion` | 20 | 5 | 0 | 1 | `0001`, `0005` | 9.5 |
-| | **Total** | **363** | **59** | **15** | **17** | | |
+| 15 | `Ventas_Servicios` | 13 | 3 | 1 | 1 | `0033` | 6.6 |
+| 16 | `SUNAT_Series_Fiscales` | 14 | 1 | 2 | 1 | `0001`, `0005`, `0018` | 7.1 |
+| 17 | `SUNAT_Comprobantes_Emitidos` | 25 | 2 | 2 | 0 | `0001`, `0005`, `0018`, `0024` | 7.2 |
+| 18 | `Devoluciones_Cabecera` | 18 | 4 | 1 | 1 | `0001`, `0005`, `0016`, `0020` | 8.1 |
+| 19 | `Devoluciones_Detalle` | 13 | 2 | 0 | 2 | `0001`, `0005`, `0020` | 8.2 |
+| 20 | `Despachos_Delivery` | 16 | 1 | 1 | 1 | `0001`, `0005`, `0021` | 9.1 |
+| 21 | `Magistrales_Ordenes_Produccion` | 17 | 5 | 0 | 0 | `0001`, `0005` | 9.2 |
+| 22 | `Magistrales_Consumo_Insumos` | 13 | 2 | 0 | 0 | `0001`, `0005` | 9.3 |
+| 23 | `Servicios_Agenda` | 10 | 3 | 1 | 0 | `0001`, `0005` | 9.4 |
+| 24 | `Servicios_Clinicos_Inmunizacion` | 20 | 5 | 0 | 1 | `0001`, `0005` | 9.5 |
+| 25 | `Servicios_Citas` | 23 | 2 | 1 | 0 | `0032`, `0033` | 9.6 |
+| | **Total** | **399** | **64** | **17** | **18** | | |
 
-Los 29 scripts:
+Los 33 scripts:
 
 | Script | Dónde quedó |
 |---|---|
-| `0001` a `0029` (los 29) | Una fila por script en la sección 13 (qué hace, por qué, idempotencia y efecto sobre datos). Los que tocan tablas de esta Parte B figuran además en la columna «Scripts que la tocan» de la tabla anterior. |
+| `0001` a `0033` (los 33) | Una fila por script en la sección 13 (qué hace, por qué, idempotencia y efecto sobre datos). Los que tocan tablas de esta Parte B figuran además en la columna «Scripts que la tocan» de la tabla anterior. |
 
 Otros elementos del encargo:
 
 | Elemento | Dónde quedó |
 |---|---|
 | Convenciones comunes (claves, `TenantId`, borrado lógico, auditoría, `RowVersion`) | Enlazadas a la Parte A en la sección 2; resumen por tabla en 2.1 |
-| Diagramas ER: inventario y transferencias; DIGEMID; recetas, ventas, pagos, comprobantes y devoluciones; caja; delivery, magistrales y servicios | 10.1 a 10.5 |
-| Datos sembrados | Sección 11 (ninguno en estas 23 tablas) |
+| Diagramas ER: inventario y transferencias; DIGEMID; recetas, ventas, pagos, servicios cobrados, comprobantes y devoluciones; caja; delivery, magistrales y servicios | 10.1 a 10.5 |
+| Datos sembrados | Sección 11 (ninguno en estas 25 tablas) |
 | Discrepancias entre scripts y EF | Sección 12 (D-01 a D-11) |
 | Columnas que EF mapea y el script no crea | D-01 (`Servicios_Agenda`, confirmado) |
 | Tablas que nadie escribe | `DIGEMID_Actas_Detalle` (4.3) y `Recetas_Digitalizadas_IA` (5.2); resumen en la sección 15 |
 | Cómo registra DbUp los scripts y qué pasa al modificar uno aplicado | Sección 14 (enlaza la guía del desarrollador) |
-| Contraste con `tablas.csv` | Sección 15 |
+| Contraste con `tablas.csv` y `scripts-dbup.csv` | Sección 15 |
 
 ---
 
 ## 17. Fuentes
 
-**Scripts DbUp** (`sofia-apis/src/SOFIA.DbUp/Scripts/`), leídos completos y en orden: `0001_Initial_Schema.sql`, `0002_SeedBaseRoles.sql`, `0003_Digemid_Catalogo.sql`, `0004_Seed_Digemid_Catalogo.sql`, `0005_Empresa_MultiTenant.sql`, `0006_RefreshTokens.sql`, `0007_CuentasSucursales.sql`, `0008_RolesSucursales.sql`, `0009_FormulacionClinica_UnidadMedida.sql`, `0010_PresentacionesVenta.sql`, `0011_PresentacionesVenta_TenantId.sql`, `0012_VentasCabecera_SucursalFechaEstado_Index.sql`, `0013_PresentacionesVenta_UnidadVenta.sql`, `0014_Medicamentos_PrecioVentaBase.sql`, `0015_TenantScoped_UniqueIndexes.sql`, `0016_Devoluciones_Reembolso.sql`, `0017_Permiso_Ventas_Anular.sql`, `0018_SeriesFiscales_UniqueNumbering.sql`, `0019_Concurrency_RowVersion.sql`, `0020_SoftDeleteAware_Uniques_And_Checks.sql`, `0021_Delivery_Unique_Venta.sql`, `0022_Empleados_Email.sql`, `0023_Pacientes_Tipo_Documento.sql`, `0024_VentasDetalle_Comprobantes_Transaccion_Index.sql`, `0025_Receta_Flexible_Verificacion.sql`, `0026_Empleados_Apellido_Materno_Opcional.sql`, `0027_VentasPagos_Transaccion_Index.sql`, `0028_Ventas_Sesion_Anulacion.sql`, `0029_Plataforma_Suscripciones.sql`.
+**Scripts DbUp** (`sofia-apis/src/SOFIA.DbUp/Scripts/`), leídos completos y en orden: `0001_Initial_Schema.sql`, `0002_SeedBaseRoles.sql`, `0003_Digemid_Catalogo.sql`, `0004_Seed_Digemid_Catalogo.sql`, `0005_Empresa_MultiTenant.sql`, `0006_RefreshTokens.sql`, `0007_CuentasSucursales.sql`, `0008_RolesSucursales.sql`, `0009_FormulacionClinica_UnidadMedida.sql`, `0010_PresentacionesVenta.sql`, `0011_PresentacionesVenta_TenantId.sql`, `0012_VentasCabecera_SucursalFechaEstado_Index.sql`, `0013_PresentacionesVenta_UnidadVenta.sql`, `0014_Medicamentos_PrecioVentaBase.sql`, `0015_TenantScoped_UniqueIndexes.sql`, `0016_Devoluciones_Reembolso.sql`, `0017_Permiso_Ventas_Anular.sql`, `0018_SeriesFiscales_UniqueNumbering.sql`, `0019_Concurrency_RowVersion.sql`, `0020_SoftDeleteAware_Uniques_And_Checks.sql`, `0021_Delivery_Unique_Venta.sql`, `0022_Empleados_Email.sql`, `0023_Pacientes_Tipo_Documento.sql`, `0024_VentasDetalle_Comprobantes_Transaccion_Index.sql`, `0025_Receta_Flexible_Verificacion.sql`, `0026_Empleados_Apellido_Materno_Opcional.sql`, `0027_VentasPagos_Transaccion_Index.sql`, `0028_Ventas_Sesion_Anulacion.sql`, `0029_Plataforma_Suscripciones.sql`, `0030_Plataforma_Avisos_Vencimiento.sql`, `0031_Servicios_Catalogo.sql`, `0032_Servicios_Citas.sql`, `0033_Servicios_Atencion.sql`.
 
 **DbUp:** `sofia-apis/src/SOFIA.DbUp/Program.cs`, `sofia-apis/src/SOFIA.DbUp/SOFIA.DbUp.csproj`; documentación XML de los paquetes `dbup-sqlserver` 7.2.0 y `dbup-core` 6.1.1 en el caché local de NuGet (`dbup-sqlserver.xml`, `dbup-core.xml`).
 
-**Historial de commits** (`git -C sofia-apis log` y `git show`, solo lectura): historial por archivo de los 29 scripts y diffs de los commits `6578414`, `77a0e26`, `c166f90`, `5b14dd7`, `513ca79` (sobre `0001`) y `b11f950` (sobre `0006`).
+**Historial de commits** (`git -C sofia-apis log` y `git show`, solo lectura): historial por archivo de los 33 scripts y diffs de los commits `6578414`, `77a0e26`, `c166f90`, `5b14dd7`, `513ca79` (sobre `0001`), `34089ec` (sobre `0003`, `0004` y `0005`), `b11f950` (sobre `0006`), `21d06c8` (`0030`) y `736de09` (`0031`–`0033`).
 
-**Configuraciones de EF** (`sofia-apis/src/SOFIA.Infrastructure/Persistence/`): `ApplicationDbContext.cs`, `Converters/EnumDescriptionConverter.cs` y, en `Configurations/`: `LoteInventarioConfiguration.cs`, `InventarioSucursalConfiguration.cs`, `TransferenciaConfiguration.cs`, `DetalleTransferenciaConfiguration.cs`, `DigemidInventarioCuarentenaConfiguration.cs`, `DigemidActaDestruccionConfiguration.cs`, `DigemidActaDetalleConfiguration.cs`, `RecetaMedicaConfiguration.cs`, `RecetaDigitalizadaIAConfiguration.cs`, `PosSesionCajaConfiguration.cs`, `VentaConfiguration.cs`, `DetalleVentaConfiguration.cs`, `VentaPagoConfiguration.cs`, `VentaReclamoSeguroConfiguration.cs`, `SunatSerieFiscalConfiguration.cs`, `SunatComprobanteEmitidoConfiguration.cs`, `DevolucionCabeceraConfiguration.cs`, `DevolucionDetalleConfiguration.cs`, `DespachoDeliveryConfiguration.cs`, `MagistralOrdenProduccionConfiguration.cs`, `MagistralConsumoInsumoConfiguration.cs`, `ServicioAgendaConfiguration.cs`, `ServicioClinicoInmunizacionConfiguration.cs`.
+**Configuraciones de EF** (`sofia-apis/src/SOFIA.Infrastructure/Persistence/`): `ApplicationDbContext.cs`, `Converters/EnumDescriptionConverter.cs` y, en `Configurations/`: `LoteInventarioConfiguration.cs`, `InventarioSucursalConfiguration.cs`, `TransferenciaConfiguration.cs`, `DetalleTransferenciaConfiguration.cs`, `DigemidInventarioCuarentenaConfiguration.cs`, `DigemidActaDestruccionConfiguration.cs`, `DigemidActaDetalleConfiguration.cs`, `RecetaMedicaConfiguration.cs`, `RecetaDigitalizadaIAConfiguration.cs`, `PosSesionCajaConfiguration.cs`, `VentaConfiguration.cs`, `DetalleVentaConfiguration.cs`, `VentaPagoConfiguration.cs`, `VentaReclamoSeguroConfiguration.cs`, `VentaServicioConfiguration.cs`, `SunatSerieFiscalConfiguration.cs`, `SunatComprobanteEmitidoConfiguration.cs`, `DevolucionCabeceraConfiguration.cs`, `DevolucionDetalleConfiguration.cs`, `DespachoDeliveryConfiguration.cs`, `MagistralOrdenProduccionConfiguration.cs`, `MagistralConsumoInsumoConfiguration.cs`, `ServicioAgendaConfiguration.cs`, `ServicioClinicoInmunizacionConfiguration.cs`, `CitaServicioConfiguration.cs`.
 
-**Dominio** (`sofia-apis/src/SOFIA.Domain/`): `Entities/` de las 23 tablas (`LoteInventario.cs`, `InventarioSucursal.cs`, `Transferencia.cs`, `DetalleTransferencia.cs`, `DigemidInventarioCuarentena.cs`, `DigemidActaDestruccion.cs`, `DigemidActaDetalle.cs`, `RecetaMedica.cs`, `RecetaDigitalizadaIA.cs`, `PosSesionCaja.cs`, `Venta.cs`, `DetalleVenta.cs`, `VentaPago.cs`, `VentaReclamoSeguro.cs`, `SunatSerieFiscal.cs`, `SunatComprobanteEmitido.cs`, `DevolucionCabecera.cs`, `DevolucionDetalle.cs`, `DespachoDelivery.cs`, `MagistralOrdenProduccion.cs`, `MagistralConsumoInsumo.cs`, `ServicioAgenda.cs`, `ServicioClinicoInmunizacion.cs`); `Enums/` `DestinoDevolucion.cs`, `EstadoComprobanteSunat.cs`, `EstadoDespacho.cs`, `EstadoLogistico.cs`, `EstadoResolucionCuarentena.cs`, `EstadoSesion.cs`, `EstadoVenta.cs`, `MetodoPago.cs`, `ModalidadRegistro.cs`, `TipoComprobante.cs`.
+**Dominio** (`sofia-apis/src/SOFIA.Domain/`): `Entities/` de las 25 tablas (`LoteInventario.cs`, `InventarioSucursal.cs`, `Transferencia.cs`, `DetalleTransferencia.cs`, `DigemidInventarioCuarentena.cs`, `DigemidActaDestruccion.cs`, `DigemidActaDetalle.cs`, `RecetaMedica.cs`, `RecetaDigitalizadaIA.cs`, `PosSesionCaja.cs`, `Venta.cs`, `DetalleVenta.cs`, `VentaPago.cs`, `VentaReclamoSeguro.cs`, `VentaServicio.cs`, `SunatSerieFiscal.cs`, `SunatComprobanteEmitido.cs`, `DevolucionCabecera.cs`, `DevolucionDetalle.cs`, `DespachoDelivery.cs`, `MagistralOrdenProduccion.cs`, `MagistralConsumoInsumo.cs`, `ServicioAgenda.cs`, `ServicioClinicoInmunizacion.cs`, `CitaServicio.cs`, `AtencionDatos.cs`); `Enums/` `DestinoDevolucion.cs`, `EstadoCita.cs`, `EstadoComprobanteSunat.cs`, `EstadoDespacho.cs`, `EstadoLogistico.cs`, `EstadoResolucionCuarentena.cs`, `EstadoSesion.cs`, `EstadoVenta.cs`, `MetodoPago.cs`, `ModalidadRegistro.cs`, `OrigenMedicamento.cs`, `TipoComprobante.cs`.
 
-**Aplicación** (para comprobar el uso de cada tabla): `SOFIA.Application/DIGEMID/Commands/GenerarActaDestruccion/GenerarActaDestruccionCommandHandler.cs`, `.../AislarLoteCuarentena/AislarLoteCuarentenaCommandHandler.cs` y su validador, `SOFIA.Application/Magistrales/Commands/IniciarOrdenMagistral/IniciarOrdenMagistralCommandHandler.cs`, `SOFIA.Application/Ventas/Common/VentaSeguroProcessor.cs`, `SOFIA.Application/Ventas/Common/VentaComprobanteGenerator.cs`, `SOFIA.Application/Devoluciones/Commands/ProcesarDevolucion/ProcesarDevolucionCommandHandler.cs`, `SOFIA.Application/Servicios/Commands/AgendarServicio/AgendarServicioCommand.cs` y su handler, `SOFIA.Application/SeriesFiscales/SerieFiscalIndexes.cs`; búsquedas por nombre de cada `DbSet` y de cada entidad en `SOFIA.Application`, `SOFIA.API` y `SOFIA.Infrastructure`.
+**Aplicación** (para comprobar el uso de cada tabla): `SOFIA.Application/DIGEMID/Commands/GenerarActaDestruccion/GenerarActaDestruccionCommandHandler.cs`, `.../AislarLoteCuarentena/AislarLoteCuarentenaCommandHandler.cs` y su validador, `SOFIA.Application/Magistrales/Commands/IniciarOrdenMagistral/IniciarOrdenMagistralCommandHandler.cs`, `SOFIA.Application/Ventas/Common/VentaSeguroProcessor.cs`, `SOFIA.Application/Ventas/Common/VentaComprobanteGenerator.cs`, `SOFIA.Application/Ventas/Common/VentaAtencionProcessor.cs`, `SOFIA.Application/Ventas/Commands/CreateVenta/CreateVentaCommandHandler.cs`, `SOFIA.Application/Ventas/Commands/AnularVenta/AnularVentaCommandHandler.cs`, `SOFIA.Application/Ventas/Queries/GetVentaById/GetVentaByIdQueryHandler.cs`, `SOFIA.Application/Devoluciones/Commands/ProcesarDevolucion/ProcesarDevolucionCommandHandler.cs`, `SOFIA.Application/Servicios/Commands/AgendarServicio/AgendarServicioCommand.cs` y su handler, `SOFIA.Application/Citas/Common/CitaDtoMapper.cs`, `SOFIA.Application/Pacientes/Commands/DeletePaciente/DeletePacienteCommandHandler.cs`, `SOFIA.Application/CatalogoServicios/Commands/DeleteServicioCatalogo/DeleteServicioCatalogoCommandHandler.cs`, `SOFIA.Application/SeriesFiscales/SerieFiscalIndexes.cs`; búsquedas por nombre de cada `DbSet` y de cada entidad en `SOFIA.Application`, `SOFIA.API` y `SOFIA.Infrastructure`.
 
-**Documentos y inventarios:** [tecnico/modelo-de-datos/maestros-y-seguridad.md](maestros-y-seguridad.md), [../../desarrollo/guia-del-desarrollador.md](../../desarrollo/guia-del-desarrollador.md), `docs/_inventario/REGLAS-AGENTES.md`, `docs/_inventario/README.md`, `docs/_inventario/tablas.csv`, `docs/_inventario/scripts-dbup.csv`, `docs/_inventario/rutas-spa.csv`.
+**Frontend:** `sofia-web-spa/src/app/pages/citas/citas.routes.ts`.
+
+**Documentos e inventarios:** [tecnico/modelo-de-datos/maestros-y-seguridad.md](maestros-y-seguridad.md), [../../desarrollo/guia-del-desarrollador.md](../../desarrollo/guia-del-desarrollador.md), `docs/_inventario/REGLAS-AGENTES.md`, `docs/_inventario/README.md`, `docs/_inventario/tablas.csv`, `docs/_inventario/scripts-dbup.csv`, `docs/_inventario/rutas-spa.csv`.
